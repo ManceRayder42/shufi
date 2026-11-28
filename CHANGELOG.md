@@ -9,6 +9,16 @@ All notable changes to this project are documented here. Format follows
 
 - Optional skill `charles-ux-animation` (Charles Liu, MIT, bundled with its LICENSE; off by default), listed under Design > Animation in the setup page.
 
+### Changed
+
+- Setup page motion and touch pass, following `charles-ux-animation`: buttons scale to 0.97 while pressed;
+  hover effects run only on real pointers; the primary button no longer moves under the cursor;
+  `transition: all` replaced by named properties; one pair of easing curves; the side drawer is 280ms in and
+  200ms out; the detail panel animates out; the progress seam animates with `clip-path` instead of `width`;
+  the owl's pose swap no longer dips in opacity; the "new" pulse stops after three beats; the theme switch
+  changes every colour at once; the toggle thumb moves with `translate`; a spinner keeps turning under
+  reduced motion; targets are at least 40px (44px on touch); no more `/favicon.ico` 403 in the console.
+
 ## [0.7.0] - 2026-11-21
 
 ### Added
