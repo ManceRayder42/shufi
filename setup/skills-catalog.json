@@ -148,6 +148,22 @@
       "details": "The animate command inside Impeccable: reviews and refines the motion of a finished interface. Run it after the design skill, not instead of it."
     },
     {
+      "id": "charles-ux-animation",
+      "name": "UX & Animation (Charles Liu)",
+      "description": "Decides how an interface moves and responds, and checks tap targets and flows",
+      "url": "https://github.com/LemonFace0309/charles-skills/tree/main/skills/design/charles-ux-animation",
+      "license": "MIT",
+      "author": "Charles Liu",
+      "note": "Bundled in optional-skills/ with its own LICENSE (Copyright (c) 2026 Charles Liu, read from the file). Off by default. Its description mentions a companion polish skill that is not bundled.",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": false,
+      "category": "design",
+      "subgroup": "animation",
+      "details": "Easing, duration, origin, springs, stagger, press and hover states, tap targets and response time, as steps the agent follows when it builds or reviews an interaction. Asks first whether something should move at all, and checks that reduced-motion still works."
+    },
+    {
       "id": "done",
       "name": "Session Wrap-Up (done)",
       "description": "Saves what happened, so nothing is lost",

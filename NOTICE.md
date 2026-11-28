@@ -14,6 +14,11 @@ unmodified in substance:
   (Obsidian is detected, or absent that, you turn them on yourself), since
   they're dead weight in every session's skill list for anyone without
   Obsidian. See the README's "Optional skills" section.
+- **charles-ux-animation** — Charles Liu, MIT ("Copyright (c) 2026 Charles Liu"). Source:
+  `github.com/LemonFace0309/charles-skills/tree/main/skills/design/charles-ux-animation`.
+  Optional, off by default: it ships in `optional-skills/charles-ux-animation/` with its LICENSE
+  and is copied as is (SKILL.md and `references/` only; the upstream README, images and eval
+  fixtures are left out).
 
 ## Recommended, but NOT bundled
 

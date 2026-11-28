@@ -80,6 +80,7 @@ they're not part of the default set:
 | **`voice`** | Turn a voice message into text, or a reply into speech, via ElevenLabs — **off by default**, needs your own key |
 | **`knowledge-pack`**, **`preflight`** | Listed above; also optional, so switching them off really unloads them |
 | **`release-watch`** | Reads the Claude Code changelog for you and keeps only what changes something for your setup — silence is a normal result |
+| **`charles-ux-animation`** | Decides how an interface moves and responds (easing, durations, press states, tap targets) and reviews a UI against that; MIT, by Charles Liu — **off by default** |
 
 Skills that run locally and need no account load by default. Anything that
 costs money, needs a large first-run download, or is only useful with
