@@ -1,8 +1,8 @@
 #!/bin/sh
 # shufi: the Shufi launcher (https://github.com/ManceRayder42/shufi).
 #
-#   shufi start [--background] [--no-open]   install what is missing, open the setup screen
-#   shufi doctor                             check Node.js, Claude Code, the plugin and a hook
+#   shufi start [--background] [--no-open] [--yes]   install what is missing, open the setup screen
+#   shufi doctor [--fix] [--yes]             check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
 #   shufi update                             update this launcher and the plugin
 #   shufi host <codex|cursor> [args]         wire Codex CLI or Cursor to the memory (--uninstall undoes it)
 #   shufi node                               print the Node.js it would use (installs it if needed)
@@ -12,9 +12,12 @@
 #   1. Node.js: `node` on PATH if it is 18 or newer, else ~/.shufi/runtime/node-v*/bin/node,
 #      else download the pinned official release from nodejs.org, check its SHA-256 against
 #      the release's SHASUMS256.txt AND the hash pinned below (stop on any mismatch), and
-#      unpack it into ~/.shufi/runtime.
-#   2. Claude Code: if `claude` is missing, run Anthropic's official installer.
-#      If it is not signed in, say so and stop (exit 3): sign in by running `claude` once.
+#      unpack it into ~/.shufi/runtime. (About 60 MB; the message says so in plain words.)
+#   2. Claude Code: if `claude` is missing, ASK, then run Anthropic's official installer. Without a
+#      person to ask (no terminal) it installs only with --yes or SHUFI_ASSUME_YES=1, else exit 5.
+#      Claude Code needs a Claude Pro or Max sign-in. If it is not signed in: with a terminal,
+#      explain and launch the sign-in (`claude auth login`), re-check, and carry on; without one,
+#      say so and stop (exit 3).
 #   3. The Shufi plugin: add the marketplace and install it, or update it when installed.
 #      Without git on the machine the marketplace is a tarball unpacked into ~/.shufi/app.
 #   4. Run setup/server.mjs of the installed plugin with that Node.js. It opens the browser.
@@ -22,8 +25,15 @@
 # Nothing is written outside ~/.shufi and ~/.local/bin (plus what Anthropic's installer does
 # for claude). No sudo, no Homebrew.
 #
+# Language: SHUFI_LANG=he|en. When unset it is taken from the OS (macOS: the first entry of
+# `defaults read -g AppleLanguages`; else LC_ALL / LANG) and exported, so setup/server.mjs sees it.
+#
+# "Is there a person to ask?": a prompt is only shown when stderr is a terminal and /dev/tty can
+# be opened. SHUFI_TTY overrides the device (a file with canned answers, for tests);
+# SHUFI_TTY=none (or empty) forces non-interactive. AI agents should set SHUFI_TTY=none.
+#
 # Exit codes: 0 ok, 1 other failure, 2 usage, 3 Claude Code not signed in,
-#             4 Node.js could not be installed or verified, 5 Claude Code install failed,
+#             4 Node.js could not be installed or verified, 5 Claude Code missing or not installed,
 #             6 plugin install or start failed.
 #
 # Environment (all optional; the SHUFI_* ones exist mostly for tests):
@@ -35,7 +45,9 @@
 #   SHUFI_SOURCE_URL         tarball used when git is missing (default: master on GitHub)
 #   SHUFI_FORCE_TARBALL=1    use the tarball even when git exists
 #   SHUFI_SKIP_CLAUDE_INSTALL=1, SHUFI_SKIP_LOGIN_CHECK=1, SHUFI_SKIP_UPDATE=1
+#   SHUFI_ASSUME_YES=1       same as --yes: allow installing Claude Code without asking
 #   SHUFI_NO_OPEN=1          do not open the browser (same as --no-open)
+#   SHUFI_LANG, SHUFI_TTY    see above
 #   SHUFI_RAW_BASE           where `update` fetches this launcher from
 
 PINNED_NODE_VERSION="v26.13.1"
@@ -57,8 +69,82 @@ TAB=$(printf '\t')
 WORK=""
 trap 'if [ -n "$WORK" ]; then rm -rf "$WORK"; fi' EXIT
 
+# --- language -------------------------------------------------------------
+# SHUFI_LANG=he|en. Kept if the caller set it to one of those; else taken from the OS.
+detect_lang() {
+  case ${SHUFI_LANG:-} in he | en) return 0 ;; esac
+  SHUFI_LANG=en
+  first=""
+  if command -v defaults >/dev/null 2>&1; then
+    # macOS: the FIRST entry of the list ("en-IL" before "he-IL" means English).
+    first=$(defaults read -g AppleLanguages 2>/dev/null | grep -v '^[[:space:]]*[()][[:space:]]*$' | head -n 1 | tr -d ' ",')
+  fi
+  if [ -n "$first" ]; then
+    l=$first
+  else
+    l=${LC_ALL:-${LANG:-}}
+  fi
+  case $l in he* | iw*) SHUFI_LANG=he ;; esac
+}
+detect_lang
+export SHUFI_LANG
+
+# msg HEBREW ENGLISH: the one that matches SHUFI_LANG.
+msg() { if [ "$SHUFI_LANG" = he ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+pfx() { if [ "$SHUFI_LANG" = he ]; then printf '%s' 'שופי:'; else printf '%s' 'shufi:'; fi; }
+# say / die: technical lines, always English. say2 / die2 / tell: for the user, in their language.
 say() { printf 'shufi: %s\n' "$*" >&2; }
 die() { code=$1; shift; printf 'shufi: %s\n' "$*" >&2; exit "$code"; }
+say2() { printf '%s %s\n' "$(pfx)" "$(msg "$1" "$2")" >&2; }
+die2() { code=$1; shift; say2 "$@"; exit "$code"; }
+tell() { printf '%s\n' "$(msg "$1" "$2")" >&2; }
+
+# Where the launcher shows users how to run it again: absolute, because a shell that was open
+# during the install has not re-read its startup file and may not find a bare `shufi`.
+LAUNCHER_REF='~/.local/bin/shufi'
+
+# --- is there a person to ask? ---------------------------------------------
+ASSUME_YES="${SHUFI_ASSUME_YES:-}"
+TTY_DEV=/dev/tty
+have_tty() {
+  if [ "${SHUFI_TTY+set}" = set ]; then
+    case $SHUFI_TTY in '' | none) return 1 ;; esac
+    TTY_DEV=$SHUFI_TTY
+  else
+    [ -t 2 ] || return 1
+    TTY_DEV=/dev/tty
+  fi
+  ( : <"$TTY_DEV" ) 2>/dev/null
+}
+
+# A native macOS dialog shows Hebrew correctly even in a Terminal that cannot do right-to-left text.
+# 0 = yes, 1 = no, 2 = no dialog (fall back to the terminal prompt). Hebrew only, and never in tests.
+dialog_yes() { # dialog_yes TEXT
+  [ "$SHUFI_LANG" = he ] || return 2
+  [ -z "${SHUFI_TTY+set}" ] || return 2
+  [ "$(uname -s)" = Darwin ] || return 2
+  command -v osascript >/dev/null 2>&1 || return 2
+  r=$(osascript -e 'on run argv' \
+    -e 'display dialog (item 1 of argv) buttons {"לא עכשיו", "המשך"} default button 2 cancel button 1 with title "שופי" giving up after 600' \
+    -e 'end run' -- "$1" 2>&1)
+  case $r in
+    *'button returned:המשך'*) case $r in *'gave up:true'*) return 2 ;; esac; return 0 ;;
+    *'-128'*) return 1 ;;
+  esac
+  return 2
+}
+
+# ask_yes HE_PROMPT EN_PROMPT [HE_DIALOG_TEXT]. Enter, y, yes, כן, כ = yes; anything else = no.
+# Only call it when have_tty succeeded.
+ask_yes() {
+  dialog_yes "${3:-$1}"
+  case $? in 0) return 0 ;; 1) return 1 ;; esac
+  printf '%s' "$(msg "$1" "$2")" >&2
+  ans=""
+  IFS= read -r ans <"$TTY_DEV" || { printf '\n' >&2; return 1; }
+  case $ans in '' | y | Y | yes | YES | Yes | כן | כ) return 0 ;; esac
+  return 1
+}
 
 # SHA-256 of the official Node.js release tarballs, copied from
 # https://nodejs.org/dist/v26.13.1/SHASUMS256.txt when this version was pinned.
@@ -160,9 +246,11 @@ install_runtime() {
   rm -rf "$WORK"
   mkdir -p "$WORK/x" || die 4 "cannot create $WORK"
 
-  say "Node.js $NODE_MIN_MAJOR or newer not found. Downloading the official Node.js $NODE_VERSION ($P_OS-$P_ARCH) from nodejs.org into $RUNTIME_DIR (no sudo, nothing outside ~/.shufi)."
-  fetch "$dist/$NODE_VERSION/$file" "$WORK/$file" progress || die 4 "download failed: $dist/$NODE_VERSION/$file"
-  fetch "$dist/$NODE_VERSION/SHASUMS256.txt" "$WORK/SHASUMS256.txt" || die 4 "download failed: $dist/$NODE_VERSION/SHASUMS256.txt"
+  say2 'מורידים רכיב עזר קטן ש-שופי צריך (כ-60 מגה, בערך 1 עד 3 דקות). הוא נשמר רק בתיקייה ~/.shufi, ושום דבר אחר במחשב לא משתנה. אפשר לחכות בנחת.' \
+       "Downloading a small helper program Shufi needs (about 60 MB, roughly 1 to 3 minutes). It is kept only in ~/.shufi; nothing else on this computer changes. Please wait."
+  say "(technical: official Node.js $NODE_VERSION $P_OS-$P_ARCH from nodejs.org into $RUNTIME_DIR; none found at version $NODE_MIN_MAJOR or newer)"
+  fetch "$dist/$NODE_VERSION/$file" "$WORK/$file" progress || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/$file)" "download failed: $dist/$NODE_VERSION/$file"
+  fetch "$dist/$NODE_VERSION/SHASUMS256.txt" "$WORK/SHASUMS256.txt" || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/SHASUMS256.txt)" "download failed: $dist/$NODE_VERSION/SHASUMS256.txt"
 
   want=$(awk -v f="$file" '$2 == f { print $1 }' "$WORK/SHASUMS256.txt")
   [ -n "$want" ] || die 4 "SHASUMS256.txt has no entry for $file; refusing to install."
@@ -175,9 +263,9 @@ install_runtime() {
     die 4 "CHECKSUM MISMATCH for $file: the download is $got, the hash pinned in this launcher is $pin. Nothing was installed."
   fi
   if [ -n "$pin" ]; then
-    say "checksum verified (SHASUMS256.txt and the pinned hash agree): sha256 $got"
+    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית ולערך שקבוע בשופי)" "Checked that the download is genuine and unchanged (sha256 $got matches the official list and the value built into Shufi)."
   else
-    say "checksum verified against SHASUMS256.txt (no pinned hash for $NODE_VERSION): sha256 $got"
+    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית)" "Checked that the download is genuine (sha256 $got matches the official list; no value built into Shufi for $NODE_VERSION)."
   fi
 
   tar -xzf "$WORK/$file" -C "$WORK/x" || die 4 "could not unpack $file"
@@ -189,7 +277,7 @@ install_runtime() {
   mv "$WORK/x/$base" "$RUNTIME_DIR/node-$NODE_VERSION" || die 4 "cannot move Node.js into $RUNTIME_DIR"
   rm -rf "$WORK"
   WORK=""
-  say "Node.js $NODE_VERSION is ready in $RUNTIME_DIR/node-$NODE_VERSION"
+  say2 "רכיב העזר מוכן." "The helper program is ready ($RUNTIME_DIR/node-$NODE_VERSION)."
 }
 
 ensure_node() {
@@ -221,24 +309,88 @@ ensure_claude() {
   if [ "${SHUFI_SKIP_CLAUDE_INSTALL:-}" = 1 ]; then
     die 5 "Claude Code is not installed and SHUFI_SKIP_CLAUDE_INSTALL=1 is set."
   fi
-  say "Claude Code is not installed. Running Anthropic's official installer: curl -fsSL https://claude.ai/install.sh | bash"
+  # Never install silently: either a person says yes, or the caller said --yes / SHUFI_ASSUME_YES=1.
+  if [ "$ASSUME_YES" = 1 ]; then
+    say2 "מתקינים את Claude Code (ההתקנה הרשמית של Anthropic, בערך דקה עד שתיים). אם יקפוץ חלון שמציע 'להתקין כלי מפתחים', לחצו ביטול: אין בו צורך." \
+         "Installing Claude Code with Anthropic's official installer (about 1 to 2 minutes). If a window offers to install developer tools, press Cancel: it is not needed."
+  elif have_tty; then
+    tell 'Claude Code עוד לא מותקן במחשב הזה.
+ההגדרה של שופי משתמשת ב-Claude Code, העוזר של Anthropic. כדי להשתמש בו צריך להתחבר עם מנוי Claude Pro או Max.
+אפשר להתקין אותו עכשיו עם ההתקנה הרשמית של Anthropic. זה לוקח בערך דקה עד שתיים.
+אם יקפוץ חלון שמציע "להתקין כלי מפתחים" - לחצו "ביטול". אין בו צורך.' \
+         "Claude Code is not installed on this computer.
+Shufi's setup uses Claude Code, Anthropic's assistant. To use it you sign in with a Claude Pro or Max subscription.
+I can install it now with Anthropic's own official installer. It takes about 1 to 2 minutes.
+If a window pops up offering to \"install developer tools\", press Cancel: it is not needed."
+    ask_yes 'להתקין עכשיו? לחצו Enter להמשך, או הקלידו n לביטול: ' 'Install Claude Code now? Press Enter to continue, or type n to cancel: ' \
+      'Claude Code עוד לא מותקן. להתקין אותו עכשיו עם ההתקנה הרשמית של Anthropic? זה לוקח בערך דקה עד שתיים. אם יקפוץ חלון שמציע להתקין כלי מפתחים - לחצו ביטול.' \
+      || die2 5 "לא התקנו את Claude Code, לבקשתכם. כשתרצו, הריצו שוב: $LAUNCHER_REF start" "Claude Code was not installed, as you asked. Run again when you are ready: $LAUNCHER_REF start"
+  else
+    die2 5 "Claude Code לא מותקן, ושופי לא מתקין אותו בלי אישור. כדי לאשר, הריצו: $LAUNCHER_REF start --yes" \
+           "Claude Code is not installed, and Shufi will not install it without a yes. To allow it, run: $LAUNCHER_REF start --yes (or set SHUFI_ASSUME_YES=1). Manual steps: https://claude.com/claude-code"
+  fi
   command -v bash >/dev/null 2>&1 || die 5 "bash is needed to run Anthropic's installer."
-  curl -fsSL https://claude.ai/install.sh | bash || die 5 "Anthropic's installer failed. See https://claude.com/claude-code for manual steps."
+  say "running Anthropic's official installer: curl -fsSL https://claude.ai/install.sh | bash"
+  curl -fsSL https://claude.ai/install.sh | bash || die2 5 "ההתקנה של Claude Code לא הצליחה. הוראות ידניות: https://claude.com/claude-code" "Anthropic's installer failed. See https://claude.com/claude-code for manual steps."
   find_claude || die 5 "the installer finished but claude is not on PATH or in ~/.local/bin."
+}
+
+login_state() { # prints in, out or unknown
+  ls_out=$("$CLAUDE" auth status 2>&1)
+  case $ls_out in
+    *'"loggedIn": false'* | *'"loggedIn":false'*) echo out ;;
+    *'"loggedIn": true'* | *'"loggedIn":true'*) echo in ;;
+    *) echo unknown ;;
+  esac
+}
+
+# Claude Code is installed but signed out, and a person is here: explain, launch the sign-in, re-check once.
+sign_in() {
+  if "$CLAUDE" auth login --help >/dev/null 2>&1; then
+    use_login=1
+    tell 'Claude Code מותקן, אבל עוד לא התחברתם.
+עכשיו ייפתח דף התחברות בדפדפן. היכנסו עם החשבון של Claude (צריך מנוי Claude Pro או Max).
+כשהדף אומר שהתחברתם, חזרו לחלון הזה: ההגדרה תמשיך לבד.' \
+         "Claude Code is installed, but you are not signed in yet.
+A sign-in page is about to open in your browser. Sign in with your Claude account (it needs a Claude Pro or Max subscription).
+When the page says you are signed in, come back to this window: setup carries on by itself."
+  else
+    use_login=0
+    tell 'Claude Code מותקן, אבל עוד לא התחברתם.
+עכשיו ייפתח Claude Code בחלון הזה. התחברו כשהוא מבקש (צריך מנוי Claude Pro או Max).
+כשסיימתם, הקלידו /exit ולחצו Enter (או לחצו Ctrl+C פעמיים) כדי לצאת ממנו: ההגדרה תמשיך לבד.' \
+         "Claude Code is installed, but you are not signed in yet.
+Claude Code is about to open in this window. Sign in when it asks (it needs a Claude Pro or Max subscription).
+When you are done, type /exit and press Enter (or press Ctrl+C twice) to leave it: setup carries on by itself."
+  fi
+  ask_yes 'לחצו Enter כדי להתחבר, או הקלידו n כדי לעצור כאן: ' 'Press Enter to sign in, or type n to stop here: ' \
+    'Claude Code צריך שתתחברו עם חשבון Claude (מנוי Pro או Max). לפתוח עכשיו את ההתחברות?' \
+    || die2 3 "עצרנו כאן. כשתרצו להמשיך, הריצו: $LAUNCHER_REF start" "Stopped here. When you are ready, run: $LAUNCHER_REF start"
+  trap : INT # Ctrl+C belongs to Claude while it runs; it must not end this launcher
+  if [ "$use_login" = 1 ]; then
+    "$CLAUDE" auth login <"$TTY_DEV"
+  else
+    "$CLAUDE" <"$TTY_DEV"
+  fi
+  trap - INT
+  if [ "$(login_state)" = out ]; then
+    die2 3 "עדיין לא מחוברים. כשתהיו מוכנים, הריצו שוב: $LAUNCHER_REF start" "Still not signed in. When you are ready, run again: $LAUNCHER_REF start"
+  fi
+  say2 "התחברתם. ממשיכים." "Signed in. Carrying on."
 }
 
 check_login() {
   if [ "${SHUFI_SKIP_LOGIN_CHECK:-}" = 1 ]; then
     return 0
   fi
-  out=$("$CLAUDE" auth status 2>&1)
-  case $out in
-    *'"loggedIn": false'* | *'"loggedIn":false'*)
-      say "Claude Code is installed but you are not signed in."
-      say "Run: claude    (sign in when it asks), then close it and run: shufi start"
-      exit 3
-      ;;
-  esac
+  if [ "$(login_state)" = out ]; then
+    if have_tty; then
+      sign_in
+    else
+      die2 3 "Claude Code מותקן אבל לא מחובר (צריך מנוי Claude Pro או Max). פתחו טרמינל, הריצו: claude, התחברו, ואז הקלידו /exit. אחר כך הריצו: $LAUNCHER_REF start" \
+             "Claude Code is installed but you are not signed in (it needs a Claude Pro or Max subscription). Run: claude  (sign in when it asks, then type /exit), then run: $LAUNCHER_REF start"
+    fi
+  fi
   return 0
 }
 
@@ -260,7 +412,7 @@ fetch_app() {
   WORK="$SHUFI_HOME/tmp.app.$$"
   rm -rf "$WORK"
   mkdir -p "$WORK/x" || return 1
-  say "Downloading Shufi into $APP_DIR"
+  say2 "מורידים את שופי..." "Downloading Shufi into $APP_DIR"
   fetch "$SOURCE_URL" "$WORK/app.tgz" || { say "download failed: $SOURCE_URL"; return 1; }
   tar -xzf "$WORK/app.tgz" -C "$WORK/x" || { say "could not unpack the Shufi download"; return 1; }
   top=$(ls "$WORK/x" | head -n 1)
@@ -309,12 +461,13 @@ install_plugin() {
     if [ "${SHUFI_FORCE_TARBALL:-}" != 1 ] && have_git; then
       src="$MARKETPLACE_REPO"
     else
-      say "git is not available; installing Shufi from a downloaded copy instead."
+      say2 "מורידים את שופי ישירות (בלי כלי הפיתוח של Apple). אם יקפוץ חלון שמציע להתקין אותם - לחצו ביטול, אין בהם צורך." \
+         "git is not available; installing Shufi from a downloaded copy instead. (If a window offers to install developer tools, press Cancel: it is not needed.)"
       fetch_app || return 1
       src="$APP_DIR"
     fi
   fi
-  say "Adding the Shufi marketplace: $src"
+  say2 "מוסיפים את שופי ל-Claude Code..." "Adding the Shufi marketplace: $src"
   if ! "$CLAUDE" plugin marketplace add "$src"; then
     if [ "$src" = "$MARKETPLACE_REPO" ]; then
       say "Could not add it from GitHub; trying a downloaded copy."
@@ -324,7 +477,7 @@ install_plugin() {
       return 1
     fi
   fi
-  say "Installing the Shufi plugin"
+  say2 "מתקינים את התוסף של שופי..." "Installing the Shufi plugin"
   "$CLAUDE" plugin install shufi@shufi || return 1
 }
 
@@ -342,7 +495,7 @@ ensure_plugin() {
   info=$(plugin_info)
   if [ -n "$info" ]; then
     if [ "${SHUFI_SKIP_UPDATE:-}" != 1 ]; then
-      say "Shufi plugin is installed; checking for updates."
+      say2 "שופי כבר מותקן. בודקים אם יש עדכון..." "Shufi plugin is installed; checking for updates."
       update_plugin
       info=$(plugin_info)
     fi
@@ -356,16 +509,8 @@ ensure_plugin() {
 
 # ---------------------------------------------------------------- commands
 
-cmd_start() {
-  background=0
-  while [ $# -gt 0 ]; do
-    case $1 in
-      --background) background=1 ;;
-      --no-open) SHUFI_NO_OPEN=1 ;;
-      *) die 2 "unknown option for start: $1" ;;
-    esac
-    shift
-  done
+# Steps 1 to 3 of `start`: everything is installed and signed in, or this exits with its own code.
+start_prepare() {
   ensure_node
   # The server and the installers below see the private Node.js (and its npm) first.
   if [ "$NODE_SRC" = runtime ]; then
@@ -375,12 +520,26 @@ cmd_start() {
   ensure_claude
   check_login
   ensure_plugin
+}
+
+cmd_start() {
+  background=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --background) background=1 ;;
+      --no-open) SHUFI_NO_OPEN=1 ;;
+      --yes | -y) ASSUME_YES=1 ;;
+      *) die 2 "unknown option for start: $1" ;;
+    esac
+    shift
+  done
+  start_prepare
   if [ "${SHUFI_NO_OPEN:-}" = 1 ]; then
     JARVIS_NO_OPEN=1
     export JARVIS_NO_OPEN
   fi
-  say "Starting the setup screen (Node.js $("$NODE" -v), $NODE_SRC)."
   if [ "$background" = 1 ]; then
+    say "Starting the setup screen (Node.js $("$NODE" -v), $NODE_SRC)."
     mkdir -p "$SHUFI_HOME"
     log="$SHUFI_HOME/setup.log"
     : >"$log"
@@ -389,7 +548,8 @@ cmd_start() {
     i=0
     url=""
     while [ "$i" -lt 20 ]; do
-      url=$(grep -o 'http://127.0.0.1:[0-9]*/?t=[A-Za-z0-9]*' "$log" 2>/dev/null | head -n 1)
+      # the page may append "&lang=he" to the token; keep the whole URL
+      url=$(grep -o 'http://127.0.0.1:[0-9]*/?t=[A-Za-z0-9_&=-]*' "$log" 2>/dev/null | head -n 1)
       [ -n "$url" ] && break
       kill -0 "$pid" 2>/dev/null || break
       sleep 1
@@ -401,6 +561,8 @@ cmd_start() {
     printf 'Plugin root: %s\n' "$PLUGIN_ROOT"
     return 0
   fi
+  say2 "פותחים את מסך ההגדרה בדפדפן. השאירו את החלון הזה פתוח עד שתסיימו שם." \
+       "Starting the setup screen (Node.js $("$NODE" -v), $NODE_SRC)."
   exec "$NODE" "$PLUGIN_ROOT/setup/server.mjs"
 }
 
@@ -449,10 +611,10 @@ cmd_update() {
     say "could not fetch a new launcher; keeping this one."
   fi
   ensure_node
-  find_claude || die 5 "Claude Code is not installed; run: shufi start"
+  find_claude || die 5 "Claude Code is not installed; run: $LAUNCHER_REF start"
   info=$(plugin_info)
   if [ -z "$info" ]; then
-    say "the plugin is not installed; run: shufi start"
+    say "the plugin is not installed; run: $LAUNCHER_REF start"
     return 0
   fi
   update_plugin
@@ -468,61 +630,96 @@ cmd_uninstall_runtime() {
   fi
 }
 
-cmd_doctor() {
+doctor_report() {
   bad=0
-  row() { printf '  %-9s %s\n' "$1" "$2"; }
-  echo "shufi doctor"
-  row launcher "$0"
-  if resolve_node; then
-    row node "$("$NODE" -v) ($NODE_SRC: $NODE)"
+  if [ "$SHUFI_LANG" = he ]; then
+    row() { printf '  %s: %s\n' "$1" "$2"; }
+    L_launcher='שופי'; L_node='רכיב עזר'; L_claude='Claude Code'; L_login='התחברות'; L_plugin='תוסף'; L_hook='בדיקת הפעלה'
+    FIX="לתיקון: $LAUNCHER_REF doctor --fix"
   else
-    row node "MISSING (need $NODE_MIN_MAJOR or newer). Fix: shufi start"
+    row() { printf '  %-9s %s\n' "$1" "$2"; }
+    L_launcher=launcher; L_node=node; L_claude=claude; L_login=login; L_plugin=plugin; L_hook=hook
+    FIX="Fix: $LAUNCHER_REF doctor --fix"
+  fi
+  echo "shufi doctor"
+  row "$L_launcher" "$0"
+  if resolve_node; then
+    row "$L_node" "$("$NODE" -v) ($NODE_SRC: $NODE)"
+  else
+    row "$L_node" "$(msg "חסר (צריך Node.js $NODE_MIN_MAJOR ומעלה). $FIX" "MISSING (need $NODE_MIN_MAJOR or newer). $FIX")"
     bad=1
   fi
   if find_claude; then
-    row claude "$("$CLAUDE" --version 2>/dev/null | head -n 1) ($CLAUDE)"
-    out=$("$CLAUDE" auth status 2>&1)
-    case $out in
-      *'"loggedIn": false'* | *'"loggedIn":false'*) row login "NOT signed in. Fix: run claude once and sign in"; bad=1 ;;
-      *'"loggedIn": true'* | *'"loggedIn":true'*) row login "signed in" ;;
-      *) row login "unknown" ;;
+    row "$L_claude" "$("$CLAUDE" --version 2>/dev/null | head -n 1) ($CLAUDE)"
+    case $(login_state) in
+      out) row "$L_login" "$(msg "לא מחוברים. $FIX" "NOT signed in. $FIX")"; bad=1 ;;
+      in) row "$L_login" "$(msg 'מחוברים' 'signed in')" ;;
+      *) row "$L_login" "$(msg 'לא ידוע' 'unknown')" ;;
     esac
     if [ -n "$NODE" ]; then
       info=$(plugin_info)
       if [ -n "$info" ]; then
         PLUGIN_ROOT=${info#found"$TAB"}
         if [ -f "$PLUGIN_ROOT/bin/shufi-node" ]; then
-          row plugin "shufi@shufi at $PLUGIN_ROOT"
+          row "$L_plugin" "shufi@shufi at $PLUGIN_ROOT"
           hook_out=$(printf '{}' | sh "$PLUGIN_ROOT/bin/shufi-node" --hook "$PLUGIN_ROOT/hooks/session-start.mjs" 2>&1)
           hook_rc=$?
           if [ "$hook_rc" = 0 ]; then
-            row hook "ok: session-start through the shim, exit 0"
+            row "$L_hook" "$(msg 'תקין' 'ok: session-start through the shim, exit 0')"
           else
-            row hook "FAILED (exit $hook_rc): $hook_out"
+            row "$L_hook" "$(msg "נכשלה (קוד $hook_rc). $FIX" "FAILED (exit $hook_rc): $hook_out")"
             bad=1
           fi
         else
-          row plugin "shufi@shufi at $PLUGIN_ROOT, but it has no bin/shufi-node (an older release). Fix: shufi update; if that is not enough: claude plugin uninstall shufi, then shufi start"
+          row "$L_plugin" "$(msg "shufi@shufi ב-$PLUGIN_ROOT, אבל זו גרסה ישנה. $FIX" "shufi@shufi at $PLUGIN_ROOT, but it has no bin/shufi-node (an older release). $FIX; if that is not enough: claude plugin uninstall shufi, then shufi start")"
           bad=1
         fi
       else
-        row plugin "not installed. Fix: shufi start"
+        row "$L_plugin" "$(msg "לא מותקן. $FIX" "not installed. $FIX")"
         bad=1
       fi
     fi
   else
-    row claude "MISSING. Fix: shufi start"
+    row "$L_claude" "$(msg "חסר. $FIX" "MISSING. $FIX")"
     bad=1
   fi
-  if [ "$bad" = 0 ]; then echo "all good"; else echo "something needs fixing (see above)"; fi
+  if [ "$bad" = 0 ]; then
+    msg 'הכול תקין' 'all good'; echo
+  else
+    msg 'משהו דורש תיקון (ראו למעלה)' 'something needs fixing (see above)'; echo
+  fi
   return "$bad"
+}
+
+cmd_doctor() {
+  fix=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --fix) fix=1 ;;
+      --yes | -y) ASSUME_YES=1 ;;
+      *) die 2 "unknown option for doctor: $1" ;;
+    esac
+    shift
+  done
+  doctor_report
+  rc=$?
+  if [ "$rc" != 0 ] && [ "$fix" = 1 ]; then
+    echo
+    say2 "מתקנים את מה שחסר..." "Fixing what is missing..."
+    start_prepare
+    echo
+    doctor_report
+    return $?
+  fi
+  return "$rc"
 }
 
 usage() {
   cat >&2 <<'EOF'
 usage: shufi <command>
-  start [--background] [--no-open]   install what is missing and open the setup screen
-  doctor                             check Node.js, Claude Code, the plugin and a hook
+  start [--background] [--no-open] [--yes]   install what is missing and open the setup screen
+                                             (--yes: allow installing Claude Code without asking)
+  doctor [--fix] [--yes]             check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
   update                             update this launcher and the plugin
   host <codex|cursor> [options]      wire Codex CLI or Cursor to the Shufi memory
   host <codex|cursor> --uninstall    undo that
@@ -536,7 +733,7 @@ main() {
   [ $# -gt 0 ] && shift
   case $cmd in
     start) cmd_start "$@" ;;
-    doctor) cmd_doctor ;;
+    doctor) cmd_doctor "$@" ;;
     update) cmd_update ;;
     host) cmd_host "$@" ;;
     node) cmd_node ;;

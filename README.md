@@ -22,10 +22,36 @@
 
 ## Quick start
 
-No account, no API key, nothing to pay for, and no Node.js to install: Shufi brings its own
-when the computer has none.
+Shufi costs nothing and needs no API key. Its setup runs through Claude Code, and **Claude Code needs
+you to sign in with a Claude Pro or Max subscription**; that is Anthropic's rule, not Shufi's. Setup
+walks you through the sign-in. You do not need to install Node.js: Shufi brings its own when the
+computer has none.
 
-**The easy way: let Claude do it.** Paste this into any Claude Code session:
+**On a Mac, easiest: two clicks, no typing.**
+
+1. Download the ZIP: [github.com/ManceRayder42/shufi](https://github.com/ManceRayder42/shufi) > green **Code** button > **Download ZIP**, then double-click the ZIP to unpack it.
+2. Open the unpacked folder and double-click **`Install Shufi.command`**.
+
+A Terminal window opens, explains in Hebrew (with an English line) what will happen and about how long it
+takes (3 to 6 minutes, mostly downloads), and asks for your yes before it installs anything. At the end
+it says you can close the window, and the setup page is open in your browser.
+
+If macOS says the file "cannot be opened" because it is from an unidentified developer: on recent
+macOS open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to the
+message about `Install Shufi.command`, and double-click the file again. On older macOS, right-click
+the file, choose **Open**, then **Open** again. (Download the ZIP rather than the single file: a lone
+downloaded file loses the permission that makes the double-click work.)
+
+<div dir="rtl" lang="he">
+
+**בעברית:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים לחיצה
+כפולה על **`Install Shufi.command`**. נפתח חלון שמסביר מה יקרה ובערך כמה זמן זה לוקח, ושואל אם
+להמשיך. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
+אבטחה ופרטיות, **Open Anyway** ("לפתוח בכל זאת"), ואז שוב לחיצה כפולה.
+
+</div>
+
+**Or let Claude do it.** Paste this into any Claude Code session:
 
 ```
 Set up Shufi for me: follow https://github.com/ManceRayder42/shufi/blob/master/docs/onboarding.md step by step.
@@ -37,12 +63,14 @@ Set up Shufi for me: follow https://github.com/ManceRayder42/shufi/blob/master/d
 curl -fsSL https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.sh | sh
 ```
 
-It puts a small `shufi` launcher in `~/.local/bin`, then runs `shufi start`, which installs
-whatever is missing and opens the setup screen in your browser: Node.js (a private copy in
-`~/.shufi`, checked against its published checksum, only if you have none), Claude Code (Anthropic's own
-installer, only if missing) and the Shufi plugin. No sudo, no Homebrew. If Claude Code asks you
-to sign in, run `claude` once, sign in, and run `shufi start` again. Run `shufi start` any time
-to reopen the setup screen; `shufi doctor` checks that everything is in place.
+It puts a small `shufi` launcher in `~/.local/bin`, then runs `~/.local/bin/shufi start`, which installs
+whatever is missing and opens the setup screen in your browser: a small helper program (about 60 MB, a
+private copy in `~/.shufi`, checked against its published checksum, only if you have none), Claude Code
+(Anthropic's own installer; it asks you first) and the Shufi plugin. No sudo, no Homebrew. If Claude
+Code is not signed in, Shufi explains and opens the sign-in for you, then carries on by itself. Run
+`~/.local/bin/shufi start` any time to reopen the setup screen (a new terminal window finds plain
+`shufi`). `shufi doctor` checks that everything is in place, and `shufi doctor --fix` repairs what is
+missing. The messages are in Hebrew when your Mac's language is Hebrew (`SHUFI_LANG=he` or `en` overrides).
 
 When the page is done, restart Claude Code. Rather skip the page? Restart Claude Code and say
 "set me up": Claude creates your memory folder, turns on the default skills and connects the free

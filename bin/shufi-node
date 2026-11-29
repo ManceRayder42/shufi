@@ -46,7 +46,7 @@ for p in "$SHUFI_HOME"/runtime/node-v*/bin/node; do
   fi
 done
 
-msg="Shufi needs Node.js $NODE_MIN_MAJOR or newer and found none. Run: shufi start"
+msg="Shufi needs Node.js $NODE_MIN_MAJOR or newer and found none. Run: ~/.local/bin/shufi start"
 if [ "$hook" = 1 ]; then
   printf '[shufi] %s\n' "$msg" >&2
   stamp="$SHUFI_HOME/.no-node-nudge"
