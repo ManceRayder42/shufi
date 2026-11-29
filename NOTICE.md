@@ -4,12 +4,20 @@ This plugin is MIT (see LICENSE). Several of the skills it bundles were
 written by other people and are included under their own MIT terms,
 unmodified in substance:
 
-- **defuddle** — Steph Ango, MIT. Source: `github.com/kepano/obsidian-skills`.
-- **qmd** — Tobi Lütke, MIT. Source: `github.com/tobi/qmd`. The bundled copy is
-  a trimmed fork of v2.0.0; upstream has moved on to 2.2.0. Same tool and scope,
-  shorter prose. If you want the current text, install from upstream.
+- **defuddle** — Steph Ango, MIT ("Copyright (c) 2026 Steph Ango (@kepano)"). Source:
+  `github.com/obsidianmd/obsidian-skills` (formerly `kepano/obsidian-skills`, which now
+  redirects there), `plugins/obsidian/skills/defuddle/`, at commit
+  `9c9560a870fd490b0e1a847f2c8401a50e2d931d`. Copied unmodified; a licence notice sits
+  below the frontmatter.
+- **qmd** — Tobi Lutke, MIT ("Copyright (c) 2024-2026 Tobi Lutke"). Source:
+  `github.com/tobi/qmd`, `skills/qmd/`, at tag `v2.9.0` (commit
+  `aa247d0ee2e5dc3b83e1270714c0f06ca94e2514`). Copied unmodified, including
+  `references/mcp-setup.md`; a licence notice sits below the frontmatter. (Earlier
+  releases of this plugin shipped a trimmed fork of v2.0.0; that fork is gone.)
 - **obsidian-markdown**, **obsidian-bases**, **json-canvas**, **obsidian-cli**
-  — Steph Ango, MIT. Same source as `defuddle`: `github.com/kepano/obsidian-skills`.
+  — Steph Ango, MIT. Same source and commit as `defuddle`
+  (`github.com/obsidianmd/obsidian-skills`, `plugins/obsidian/skills/<name>/`, SKILL.md
+  and `references/` copied unmodified, plus the licence notice below the frontmatter).
   These four are optional — they only appear once you enable Obsidian support
   (Obsidian is detected, or absent that, you turn them on yourself), since
   they're dead weight in every session's skill list for anyone without
@@ -30,13 +38,30 @@ reasons, not quality ones.
   after Andrej Karpathy's LLM Council. Its repository ships no license file,
   which means no grant to redistribute it. Install it yourself from the source
   above.
-- **nano-banana** — image generation and editing, with a free tier. Licensed
-  MIT again since 2026-09-30 (upstream LICENSE and LICENSING.md), after a short
-  AGPL-3.0 period. It stays a separate install, listed in the skills catalog.
+- **nano-banana** — image generation and editing, with a free tier. By Ibrahim
+  (`github.com/Ibrahim-3d/nano-banana-claude-plugin`). Licence history, checked in
+  a clone of the upstream repository (`git log -- LICENSE`): MIT at first release
+  (`fd8873d`), changed to AGPL-3.0 in commit `0e881fd` (2026-04-08), and MIT again
+  from commit `aef3402` (2026-09-30, "restore MIT and document historical grants";
+  its LICENSING.md says the restore is prospective and does not rewrite history).
+  MIT today (upstream LICENSE at `aef3402`, "Copyright (c) 2026 Ibrahim-3d"). It
+  stays a separate install, listed in the skills catalog, and is not bundled here.
+  Anyone who installs a copy from the AGPL window (2026-04-08 to 2026-09-30) gets it
+  under AGPL-3.0, so install the current release.
+
+## Tools these skills call (not bundled)
+
+- **yt-dlp** — Unlicense (public domain), `github.com/yt-dlp/yt-dlp`, checked against
+  the upstream LICENSE at commit `da452a569fb3d04091468d920f9b9e68512e0373`. The
+  `video-download` skill only runs the user's own installed copy. Note that
+  yt-dlp's own README says its PyInstaller-bundled release executables include
+  GPLv3+ code; the git repository and the PyPI source/wheel packages are
+  Unlicense only.
 
 ## Original to this project
 
-**council**, **knowledge-pack**, **preflight**, **release-watch** and the
+**council**, **knowledge-pack**, **preflight**, **release-watch**, **video-download**,
+**video-analysis** and the
 `working-rules.md` memory template are original work of this project, MIT.
 `council` is an independent implementation of a publicly described method
 (independent advisors, anonymous peer review, a chair's verdict); it contains no

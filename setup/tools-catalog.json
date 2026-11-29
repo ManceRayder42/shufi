@@ -108,6 +108,19 @@
       "docs": "https://ffmpeg.org"
     },
     {
+      "id": "yt-dlp",
+      "name": "yt-dlp",
+      "why": "Downloads a video, its audio or its subtitles from YouTube and hundreds of other sites, so Claude can work on the file.",
+      "kind": "cli",
+      "category": "media",
+      "bundle": "content",
+      "default": false,
+      "detect": { "command": "yt-dlp" },
+      "install": { "brew": ["install", "yt-dlp"], "winget": "yt-dlp.yt-dlp", "url": "https://github.com/yt-dlp/yt-dlp/wiki/Installation" },
+      "secret": null,
+      "docs": "https://github.com/yt-dlp/yt-dlp"
+    },
+    {
       "id": "obsidian",
       "name": "Obsidian",
       "why": "Read your memory folder as linked notes, with search and a graph view.",

@@ -339,10 +339,8 @@ file.
 
 - **Vendored as-is (MIT):** `defuddle`, `obsidian-markdown`, `obsidian-bases`,
   `json-canvas`, and `obsidian-cli` (Steph Ango / kepano, all from the same
-  `kepano/obsidian-skills` source, current upstream at time of vendoring),
-  and `qmd` (Tobi Lütke). The bundled `qmd` is **not current upstream** — a
-  trimmed fork of v2.0.0, while `github.com/tobi/qmd` is at v2.2.0 and has
-  since added a few extra features. Treat it as a known-older excerpt. The
+  `obsidianmd/obsidian-skills` source, commit `9c9560a`, refreshed 2026-11-30),
+  and `qmd` (Tobi Lütke, upstream v2.9.0, commit `aa247d0`). The
   four Obsidian skills are optional — see [Optional skills](#optional-skills).
 - **Ported and rewritten to remove anything personal**, from one person's own
   workflow skills: `done`, `memory-consolidation`, `wiki-article`, `learn`,
