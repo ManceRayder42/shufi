@@ -630,8 +630,38 @@ cmd_uninstall_runtime() {
   fi
 }
 
+# One line per part (brain, memory, skills, tools, connections) and the
+# "N ready, M to set up, K broken" total. The plugin computes it (setup/layers.mjs
+# through agent.mjs, the same function the setup page shows); before the plugin
+# is there, only the brain can be judged, and the rest is plainly "to set up".
+# Never changes doctor's exit code: that still comes from the rows above it.
+doctor_layers() {
+  echo
+  msg 'לפי חלקים:' 'Part by part:'; echo
+  if [ -n "${NODE:-}" ] && [ -n "${PLUGIN_ROOT:-}" ] && [ -f "$PLUGIN_ROOT/setup/agent.mjs" ] && [ -f "$PLUGIN_ROOT/setup/layers.mjs" ]; then
+    # exit 1 only means "something is broken", and the lines were printed; anything else falls back
+    out=$("$NODE" "$PLUGIN_ROOT/setup/agent.mjs" layers --lang "$SHUFI_LANG" --brain "$1" 2>/dev/null)
+    lrc=$?
+    if { [ "$lrc" = 0 ] || [ "$lrc" = 1 ]; } && [ -n "$out" ]; then printf '%s\n' "$out"; return 0; fi
+  fi
+  case $1 in
+    ready) b="✓ $(msg 'מוח (Claude Code): מוכן. מותקן' 'Brain (Claude Code): ready. installed')"; r=1; k=0 ;;
+    hook | old) b="✗ $(msg 'מוח (Claude Code): שבור. צריך תיקון' 'Brain (Claude Code): broken. needs a fix')"; r=0; k=1 ;;
+    signed-out) b="· $(msg 'מוח (Claude Code): להגדיר. מותקן, עוד לא מחוברים' 'Brain (Claude Code): to set up. installed, not signed in yet')"; r=0; k=0 ;;
+    *) b="· $(msg 'מוח (Claude Code): להגדיר. עוד לא מותקן' 'Brain (Claude Code): to set up. not installed yet')"; r=0; k=0 ;;
+  esac
+  echo "  $b"
+  for part in "$(msg 'זיכרון' 'Memory')" "$(msg 'מיומנויות' 'Skills')" "$(msg 'כלים' 'Tools')" "$(msg 'חיבורים' 'Connections')"; do
+    echo "  · $part: $(msg 'להגדיר. אחרי ששופי מותקן' 'to set up. after Shufi is installed')"
+  done
+  s=$((5 - r - k))
+  echo "  $(msg "$r מוכנים, $s להגדיר, $k שבורים" "$r ready, $s to set up, $k broken")"
+}
+
 doctor_report() {
   bad=0
+  brain=missing
+  PLUGIN_ROOT=
   if [ "$SHUFI_LANG" = he ]; then
     row() { printf '  %s: %s\n' "$1" "$2"; }
     L_launcher='שופי'; L_node='רכיב עזר'; L_claude='Claude Code'; L_login='התחברות'; L_plugin='תוסף'; L_hook='בדיקת הפעלה'
@@ -652,9 +682,9 @@ doctor_report() {
   if find_claude; then
     row "$L_claude" "$("$CLAUDE" --version 2>/dev/null | head -n 1) ($CLAUDE)"
     case $(login_state) in
-      out) row "$L_login" "$(msg "לא מחוברים. $FIX" "NOT signed in. $FIX")"; bad=1 ;;
-      in) row "$L_login" "$(msg 'מחוברים' 'signed in')" ;;
-      *) row "$L_login" "$(msg 'לא ידוע' 'unknown')" ;;
+      out) row "$L_login" "$(msg "לא מחוברים. $FIX" "NOT signed in. $FIX")"; bad=1; brain=signed-out ;;
+      in) row "$L_login" "$(msg 'מחוברים' 'signed in')"; brain=ready ;;
+      *) row "$L_login" "$(msg 'לא ידוע' 'unknown')"; brain=ready ;;
     esac
     if [ -n "$NODE" ]; then
       info=$(plugin_info)
@@ -668,11 +698,11 @@ doctor_report() {
             row "$L_hook" "$(msg 'תקין' 'ok: session-start through the shim, exit 0')"
           else
             row "$L_hook" "$(msg "נכשלה (קוד $hook_rc). $FIX" "FAILED (exit $hook_rc): $hook_out")"
-            bad=1
+            bad=1; brain=hook
           fi
         else
           row "$L_plugin" "$(msg "shufi@shufi ב-$PLUGIN_ROOT, אבל זו גרסה ישנה. $FIX" "shufi@shufi at $PLUGIN_ROOT, but it has no bin/shufi-node (an older release). $FIX; if that is not enough: claude plugin uninstall shufi, then shufi start")"
-          bad=1
+          bad=1; PLUGIN_ROOT=
         fi
       else
         row "$L_plugin" "$(msg "לא מותקן. $FIX" "not installed. $FIX")"
@@ -688,6 +718,7 @@ doctor_report() {
   else
     msg 'משהו דורש תיקון (ראו למעלה)' 'something needs fixing (see above)'; echo
   fi
+  doctor_layers "$brain"
   return "$bad"
 }
 

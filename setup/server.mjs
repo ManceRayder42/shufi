@@ -16,6 +16,7 @@
 // mid-way.
 
 import http from 'node:http';
+import { computeLayers } from './layers.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1053,15 +1054,36 @@ async function materializeSkill(skillId, enabled) {
 // GET /api/skills -- the catalog plus live state: whether each skill is
 // currently materialized into skills/ (installed) and, where the catalog
 // declares a `detect` key, whether its precondition currently holds.
-function handleSkillsList(req, res) {
-  const skills = SKILLS_CATALOG.map((s) => {
+function skillRows() {
+  return SKILLS_CATALOG.map((s) => {
     // A recommended external install (`install` array) has no directory here:
     // it is never "enabled" from this server, the page shows its commands.
     const enabled = !s.install && fs.existsSync(path.join(PLUGIN_ROOT, 'skills', s.id));
     const preconditionMet = s.detect === 'obsidian' ? detectObsidian().present : null;
-    return { ...s, enabled, precondition_met: preconditionMet };
+    // A folder that is there but has no SKILL.md (or a dangling link) is damaged: Claude cannot load it.
+    const damaged = enabled && !fs.existsSync(path.join(PLUGIN_ROOT, 'skills', s.id, 'SKILL.md'));
+    return { ...s, enabled, damaged, precondition_met: preconditionMet };
   });
-  sendJSON(res, 200, { ok: true, skills });
+}
+function handleSkillsList(req, res) {
+  sendJSON(res, 200, { ok: true, skills: skillRows() });
+}
+
+// GET /api/layers?lang=he|en -- one line per part (brain, memory, skills,
+// tools, connections) and the "N ready, M to set up, K broken" summary. The
+// same function prints `shufi doctor`'s summary (via agent.mjs layers).
+function handleLayers(req, res, url) {
+  const lang = url.searchParams.get('lang') === 'he' ? 'he' : 'en';
+  const hubExists = Boolean(config.hub && fs.existsSync(path.join(config.hub, 'MEMORY.md')));
+  const hubRecorded = Boolean((process.env.JARVIS_HUB || '').trim()) || fs.existsSync(path.join(os.homedir(), '.jarvis-hub-path'));
+  const mcpState = readMcpState();
+  const snap = {
+    cfg: { hub: config.hub, hub_exists: hubExists, hub_recorded: hubRecorded },
+    preflight: PREFLIGHT, skills: skillRows(), tools: TOOLS_CATALOG.map((t) => toolStatus(t, mcpState)),
+  };
+  const brain = url.searchParams.get('brain');
+  if (['ready', 'missing', 'old', 'signed-out', 'hook'].includes(brain)) snap.brain = brain;
+  sendJSON(res, 200, { ok: true, ...computeLayers(snap, lang) });
 }
 
 // POST /api/skills {id, enabled} -- toggle one skill. See the materializer
@@ -1110,6 +1132,7 @@ const server = http.createServer(async (req, res) => {
     const font = req.method === 'GET' && /^\/assets\/fonts\/([A-Za-z0-9._%-]+)\.woff2$/.exec(url.pathname);
     if (font) return serveFont(res, font[1]);
     if (req.method === 'GET' && url.pathname === '/api/state') return serveState(res);
+    if (req.method === 'GET' && url.pathname === '/api/layers') return handleLayers(req, res, url);
     if (req.method === 'GET' && url.pathname === '/api/preflight') {
       // ?refresh=1 re-runs every check live (a few subprocess spawns, tens
       // of ms) instead of returning the snapshot taken at server startup --
@@ -1387,6 +1410,13 @@ function readMcpState() {
   return { servers, plugins };
 }
 
+// A Claude Code plugin from the catalog (kind: plugin) counts as present when
+// settings.json enables it under its full name, e.g. composio@composio.
+function isPluginPresent(tool, state) {
+  const name = String((tool.detect && tool.detect.plugin) || (tool.plugin && tool.plugin.name) || '').toLowerCase();
+  return Boolean(name) && state.plugins.includes(name);
+}
+
 function isMcpPresent(tool, state) {
   const name = (tool.detect && tool.detect.mcp) || tool.id;
   if (state.servers.has(name)) return true;
@@ -1451,6 +1481,16 @@ function toolStatus(tool, mcpState) {
       row.detail = claudeOk ? 'Not connected yet' : 'Claude Code CLI not found';
       if (tool.mcp && tool.mcp.header_secret) row.detail += ' — needs a key';
     }
+    return row;
+  }
+
+  if (tool.kind === 'plugin') {
+    const claudeOk = hasCommand('claude');
+    row.installed = isPluginPresent(tool, mcpState || readMcpState());
+    if (row.installed) { row.state = 'ready'; row.detail = 'Installed'; return row; }
+    row.can_install = claudeOk;
+    row.state = claudeOk ? 'missing' : 'no-installer';
+    row.detail = claudeOk ? 'Not installed' : 'Claude Code CLI not found';
     return row;
   }
 
@@ -1531,6 +1571,24 @@ async function handleToolsInstall(req, res) {
       });
     }
     return sendJSON(res, 200, { ok: true, ...fresh({ detail: 'Downloaded to ' + dest }) });
+  }
+
+  // A Claude Code plugin: both names come from the catalog, never from the
+  // browser, and this runs only on an explicit press (setup-all never does).
+  if (tool.kind === 'plugin') {
+    const pl = tool.plugin || {};
+    if (!pl.marketplace || !pl.name) return sendJSON(res, 400, { ok: false, error: 'tool has no plugin source' });
+    if (isPluginPresent(tool, readMcpState())) return sendJSON(res, 200, { ok: true, tool: toolStatus(tool), detail: 'Already installed' });
+    if (!hasCommand('claude')) return sendJSON(res, 200, { ok: false, error: 'Claude Code CLI not found', tool: toolStatus(tool) });
+    const m = await runAsync('claude', ['plugin', 'marketplace', 'add', pl.marketplace], { timeout: 180_000 });
+    // Adding a marketplace that is already there is not a failure.
+    if (!m.ok && !/already/i.test((m.output || '') + ' ' + (m.error || ''))) {
+      return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(m.output || m.error), tool: toolStatus(tool) });
+    }
+    const r = await runAsync('claude', ['plugin', 'install', pl.name], { timeout: 180_000 });
+    const row = toolStatus(tool);
+    if (!r.ok) return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(r.output || r.error), tool: row });
+    return sendJSON(res, 200, { ok: true, tool: row, detail: tool.after || 'Installed' });
   }
 
   // cli / app

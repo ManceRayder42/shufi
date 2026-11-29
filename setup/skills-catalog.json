@@ -5,6 +5,10 @@
       "id": "shufi-design",
       "name": "Shufi Design (main design skill)",
       "description": "Designs a site or screen as live directions you pick from",
+      "say": {
+        "he": ["תעצב לי דף נחיתה לעסק שלי","תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור"],
+        "en": ["Design a landing page for my business","You get live directions to click through and choose from"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/shufi-design/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -20,6 +24,10 @@
       "id": "design-modern-web-guidance",
       "name": "Modern Web Guidance (Google Chrome)",
       "description": "Keeps generated web code on current browser features and best practices",
+      "say": {
+        "he": ["תבנה לי דף אינטרנט","הקוד ייכתב עם יכולות הדפדפן של היום, לא עם טריקים ישנים"],
+        "en": ["Build me a web page","The code uses today's browser features, not old tricks"]
+      },
       "url": "https://github.com/GoogleChrome/modern-web-guidance",
       "license": "Apache-2.0",
       "author": "Google Chrome",
@@ -39,6 +47,10 @@
       "id": "animation-gsap",
       "name": "GSAP skills (official)",
       "description": "Scroll animation, timelines and SVG: the default for page motion",
+      "say": {
+        "he": ["תוסיף לאתר אנימציה שזזה בזמן גלילה","העמוד יזוז בעדינות כשגוללים בו"],
+        "en": ["Add a scroll animation to my page","The page moves smoothly as you scroll"]
+      },
       "url": "https://github.com/greensock/gsap-skills",
       "license": "MIT",
       "author": "GreenSock",
@@ -57,6 +69,10 @@
       "id": "animation-motion",
       "name": "Motion (official)",
       "description": "Micro-interactions, springs and gestures in React and Vue",
+      "say": {
+        "he": ["תן לכפתור הזה תחושת לחיצה חלקה","הכפתור יגיב בתנועה רכה ומדויקת"],
+        "en": ["Make this button feel smooth when pressed","It reacts with a soft, springy motion"]
+      },
       "url": "https://github.com/motiondivision/ai-kit",
       "license": "MIT (declared in the npm package)",
       "author": "Motion",
@@ -76,6 +92,10 @@
       "id": "animation-motion-design",
       "name": "Motion design principles (LottieFiles)",
       "description": "Timing, easing and choreography rules before you animate",
+      "say": {
+        "he": ["איך כדאי שהתנועות באתר ירגישו?","תקבלו כללי קצב ותנועה לפני שמתחילים לבנות"],
+        "en": ["How should the motion on my site feel?","You get timing and movement rules before anything is built"]
+      },
       "url": "https://github.com/LottieFiles/motion-design-skill",
       "license": "MIT",
       "author": "LottieFiles",
@@ -94,6 +114,10 @@
       "id": "animation-rive",
       "name": "Rive (official)",
       "description": "Interactive animation that reacts to the user, built from text",
+      "say": {
+        "he": ["תבנה לי אנימציה שמגיבה ללחיצה","תקבלו אנימציה אינטראקטיבית שנבנית מתיאור"],
+        "en": ["Build an animation that reacts to taps","An interactive animation, built from your description"]
+      },
       "url": "https://github.com/rive-app/skills",
       "license": "MIT",
       "author": "Rive",
@@ -113,6 +137,10 @@
       "id": "animation-threejs",
       "name": "Three.js skills",
       "description": "3D scenes, shaders and glTF animation on the web",
+      "say": {
+        "he": ["תבנה לי סצנה תלת-ממדית לאתר","תקבלו עולם תלת-ממדי שאפשר להסתכל בו מכל זווית"],
+        "en": ["Build a 3D scene for my site","A 3D scene you can look around in, right on the page"]
+      },
       "url": "https://github.com/CloudAI-X/threejs-skills",
       "license": "MIT",
       "author": "CloudAI-X",
@@ -132,6 +160,10 @@
       "id": "animation-impeccable",
       "name": "Impeccable animate pass",
       "description": "Polishes motion on an interface that already exists",
+      "say": {
+        "he": ["תלטש את התנועה באתר שכבר בניתי","התנועות ייבדקו ויעודנו עד שירגישו טבעיות"],
+        "en": ["Polish the motion on my finished site","Its movements get checked and refined until they feel natural"]
+      },
       "url": "https://github.com/pbakaus/impeccable",
       "license": "Apache-2.0",
       "author": "Paul Bakaus",
@@ -151,6 +183,10 @@
       "id": "charles-ux-animation",
       "name": "UX & Animation (Charles Liu)",
       "description": "Decides how an interface moves and responds, and checks tap targets and flows",
+      "say": {
+        "he": ["תבדוק איך התנועות והלחיצות באפליקציה מרגישות","תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול"],
+        "en": ["Review how my app's motion and taps feel","You get a fix list for movement, tap size and flow"]
+      },
       "url": "https://github.com/LemonFace0309/charles-skills/tree/main/skills/design/charles-ux-animation",
       "license": "MIT",
       "author": "Charles Liu",
@@ -167,6 +203,10 @@
       "id": "done",
       "name": "Session Wrap-Up (done)",
       "description": "Saves what happened, so nothing is lost",
+      "say": {
+        "he": ["סיימנו להיום, תסכם ת'סשן (/done)","הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה"],
+        "en": ["We're done for today (/done)","The session is saved, so tomorrow you pick up where you stopped"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/done/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -181,6 +221,10 @@
       "id": "setup-for-me",
       "name": "Setup For Me",
       "description": "Claude does the setup itself; you only do keys and sign-ins",
+      "say": {
+        "he": ["תגדיר לי הכל","ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם"],
+        "en": ["Set me up","The setup is done for you; you only handle sign-ins and keys"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/setup-for-me/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -195,6 +239,10 @@
       "id": "memory-consolidation",
       "name": "Memory Consolidation",
       "description": "Turns recent sessions into lasting memory",
+      "say": {
+        "he": ["תרכז את מה שלמדת מהשיחות האחרונות","הדברים החשובים משיחות אחרונות נשמרים בזיכרון"],
+        "en": ["Run memory consolidation","The important bits of recent chats become lasting memory"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/memory-consolidation/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -209,6 +257,10 @@
       "id": "wiki-article",
       "name": "Wiki Article",
       "description": "Keeps what you figured out as a short note",
+      "say": {
+        "he": ["תכתוב מאמר בוויקי על הפרויקט הזה","מה שהבנו על הפרויקט נשמר כמאמר קצר"],
+        "en": ["Write a wiki article about this project","What we figured out is saved as a short note"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/wiki-article/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -223,6 +275,10 @@
       "id": "grill-me",
       "name": "Grill Me",
       "description": "Questions your plan until it holds up",
+      "say": {
+        "he": ["תעשה לי grill me על התוכנית","תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים"],
+        "en": ["Grill me on this plan","You get one question after another until the plan holds up"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/grill-me/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -237,6 +293,10 @@
       "id": "learn",
       "name": "Learn",
       "description": "Keeps takeaways from books and courses",
+      "say": {
+        "he": ["מה שלמדתי היום מהספר: ...","המסקנות נשמרות בארכיון הלמידה שלכם"],
+        "en": ["What I learned today from the book: ...","Your takeaways are saved to your learning archive"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/learn/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -251,6 +311,10 @@
       "id": "eli5",
       "name": "ELI5 Visual Explainer",
       "description": "Explains with pictures instead of walls of text",
+      "say": {
+        "he": ["תסביר לי כאילו אני בן 5: איך עובד אינטרנט","תקבלו הסבר בתמונות גדולות ובמעט מילים"],
+        "en": ["Explain it like I'm 5: how does the internet work","You get big pictures and few words"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/eli5/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -266,6 +330,10 @@
       "id": "defuddle",
       "name": "Defuddle",
       "description": "Turns a web page into clean, readable text",
+      "say": {
+        "he": ["תקרא את הדף הזה: <קישור>","תקבלו את הטקסט נקי, בלי פרסומות ותפריטים"],
+        "en": ["Read this page: <link>","You get the clean text, without ads and menus"]
+      },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/defuddle",
       "license": "MIT",
       "author": "Steph Ango (@kepano)",
@@ -281,6 +349,10 @@
       "id": "qmd",
       "name": "QMD",
       "description": "Searches everything you have written",
+      "say": {
+        "he": ["תחפש בפתקים שלי מה כתבתי על ...","הפתקים הרלוונטיים עולים, גם כשהמילים שונות"],
+        "en": ["Search my notes for what I wrote about ...","Matching notes come up, even when the words differ"]
+      },
       "url": "https://github.com/tobi/qmd",
       "license": "MIT",
       "author": "Tobi Lutke",
@@ -296,6 +368,10 @@
       "id": "research-notebook",
       "name": "Research Notebook",
       "description": "Researches a topic and cites its sources",
+      "say": {
+        "he": ["תחקור לי את הנושא: ...","נאספים מקורות חדשים, ותקבלו סיכום עם הפניות"],
+        "en": ["Research this for me: ...","It gathers fresh sources and answers with citations"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/research-notebook/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -312,6 +388,10 @@
       "id": "media-gen",
       "name": "Media Gen",
       "description": "Makes images and video from a description",
+      "say": {
+        "he": ["תהפוך את התמונה הזו לסרטון קצר","תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם"],
+        "en": ["Animate this image","You get a short video made from it, saved on your computer"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/media-gen/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -329,6 +409,10 @@
       "id": "playwright-cli",
       "name": "Playwright CLI",
       "description": "Checks a website and takes screenshots",
+      "say": {
+        "he": ["תבדוק את האתר שלי ותצלם מסך","תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים"],
+        "en": ["Check my site and take screenshots","You get screenshots and a short report of errors and broken links"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/playwright-cli/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -344,6 +428,10 @@
       "id": "obsidian-cli",
       "name": "Obsidian CLI",
       "description": "Reads and writes notes in Obsidian",
+      "say": {
+        "he": ["תחפש באובסידיאן פתק על ...","הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם"],
+        "en": ["Find my Obsidian note about ...","It reads or creates the note in your open Obsidian"]
+      },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-cli",
       "license": "MIT",
       "author": "Steph Ango (@kepano)",
@@ -359,6 +447,10 @@
       "id": "obsidian-markdown",
       "name": "Obsidian Markdown",
       "description": "Writes notes the way Obsidian expects",
+      "say": {
+        "he": ["תכתוב לי פתק באובסידיאן עם קישורים","הפתק נכתב בדיוק כמו ש-Obsidian מצפה"],
+        "en": ["Write me an Obsidian note with links","The note is written the way Obsidian expects"]
+      },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-markdown",
       "license": "MIT",
       "author": "Steph Ango (@kepano)",
@@ -374,6 +466,10 @@
       "id": "obsidian-bases",
       "name": "Obsidian Bases",
       "description": "Builds live tables from your notes",
+      "say": {
+        "he": ["תבנה לי טבלה מהפתקים שלי באובסידיאן","תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים"],
+        "en": ["Build a table view of my Obsidian notes","A live table that updates as your notes change"]
+      },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-bases",
       "license": "MIT",
       "author": "Steph Ango (@kepano)",
@@ -389,6 +485,10 @@
       "id": "json-canvas",
       "name": "JSON Canvas",
       "description": "Builds mind maps and flowcharts as notes",
+      "say": {
+        "he": ["תבנה לי מפת חשיבה על ...","תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian"],
+        "en": ["Make a mind map of ...","You get a canvas of boxes and arrows to open in Obsidian"]
+      },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/json-canvas",
       "license": "MIT",
       "author": "Steph Ango (@kepano)",
@@ -404,6 +504,10 @@
       "id": "video-download",
       "name": "Video Download",
       "description": "Downloads a video, its audio or subtitles from a link",
+      "say": {
+        "he": ["תוריד לי סרטון מהקישור הזה","הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ"],
+        "en": ["Download this video: <link>","The video, audio or subtitles are saved as a file"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/video-download/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -420,6 +524,10 @@
       "id": "video-analysis",
       "name": "Video Analysis",
       "description": "Lets Claude look inside a video file",
+      "say": {
+        "he": ["מה יש בסרטון הזה?","הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים"],
+        "en": ["What's in this video?","It looks through the frames and tells you what it sees"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/video-analysis/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -436,6 +544,10 @@
       "id": "voice",
       "name": "Voice",
       "description": "Talk to it, and hear it answer",
+      "say": {
+        "he": ["תתמלל את ההודעה הקולית הזו","תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול"],
+        "en": ["Transcribe this voice message","You get it as text, and can ask for the reply spoken"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/voice/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -450,9 +562,32 @@
       "bundle": "content"
     },
     {
+      "id": "connect-app",
+      "name": "Connect your apps",
+      "description": "Connects your Gmail, calendar, Drive and more to your assistant",
+      "say": {
+        "he": ["חבר את היומן שלי","תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה"],
+        "en": ["Connect my Gmail","You approve once with a link, then it can work with that app"]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/connect-app/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "note": "Original to this project. Works through the Composio plugin (MIT, Copyright (c) 2026 Composio; read from the upstream LICENSE on 2026-11-30).",
+      "requires": [],
+      "requires_tool": "Composio",
+      "detect": null,
+      "default": false,
+      "category": "apps",
+      "details": "Links one of your own apps (Gmail, Calendar, Drive, Slack, Notion, GitHub) so your assistant can work with it. You approve each one with a link, and it proves the connection with a harmless read. It never sends, posts or deletes without your yes. Composio's free plan is $0, no credit card, 10,000 actions a month, and your data passes through Composio's hosted service."
+    },
+    {
       "id": "council",
       "name": "Council",
       "description": "Pressure-tests a big decision from several angles",
+      "say": {
+        "he": ["תעשה council על ההחלטה הזו","כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין"],
+        "en": ["Council this: should I hire or outsource?","Several advisors weigh in, then you get one verdict"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/council/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -467,6 +602,10 @@
       "id": "knowledge-pack",
       "name": "Knowledge Pack",
       "description": "Builds a lasting reference on one subject",
+      "say": {
+        "he": ["תבנה חבילת ידע על ...","תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד"],
+        "en": ["Build a knowledge pack on ...","A sourced, organised reference you can always come back to"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/knowledge-pack/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -481,6 +620,10 @@
       "id": "preflight",
       "name": "Preflight",
       "description": "Checks env files and paths before you deploy",
+      "say": {
+        "he": ["/preflight לפני שאני מעלה את האתר","קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר"],
+        "en": ["/preflight","Your config files and paths are checked before you go live"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/preflight/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -495,6 +638,10 @@
       "id": "release-watch",
       "name": "Release Watch",
       "description": "Tells you only what is new and relevant in Claude Code",
+      "say": {
+        "he": ["מה חדש ב-Claude Code?","תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט"],
+        "en": ["What's new in Claude Code?","Only what matters to you; if nothing does, it stays quiet"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/release-watch/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -509,6 +656,10 @@
       "id": "recall",
       "name": "Session Recall (experimental)",
       "description": "Finds what you decided in earlier sessions",
+      "say": {
+        "he": ["מה החלטנו בפעם הקודמת לגבי ...?","התשובה מגיעה מהסשנים הקודמים שלכם"],
+        "en": ["What did we decide about ...?","The answer comes from your earlier sessions"]
+      },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/recall/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
@@ -523,6 +674,10 @@
       "id": "media-nano-banana",
       "name": "Nano Banana (image generation)",
       "description": "Makes and edits images with Google Gemini",
+      "say": {
+        "he": ["תיצור לי תמונה של ...","תקבלו תמונה חדשה, או עריכה של תמונה שיש לכם"],
+        "en": ["Generate an image of ...","You get a new image, or an edit of one you have"]
+      },
       "url": "https://github.com/Ibrahim-3d/nano-banana-claude-plugin",
       "license": "MIT",
       "author": "Ibrahim",
@@ -544,6 +699,10 @@
       "id": "research-last30days",
       "name": "last30days (what people say now)",
       "description": "Summarizes the last 30 days of posts on any topic",
+      "say": {
+        "he": ["/last30days <נושא>","סיכום מה אנשים כתבו על הנושא ב-30 הימים האחרונים"],
+        "en": ["/last30days <topic>","A summary of what people posted about it in the last 30 days"]
+      },
       "url": "https://github.com/mvanhorn/last30days-skill",
       "license": "MIT",
       "author": "Matt Van Horn",

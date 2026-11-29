@@ -122,6 +122,77 @@ work session properly so nothing is forgotten, researching a topic with
 citations, or turning a long explanation into a simple visual page instead of
 a wall of text. [The full list](docs/details.md#the-full-skill-list) is in the details.
 
+## Say this, and this happens
+
+You never need a command. Talk to Claude the way you would to a person; these are examples of
+what each skill listens for. Optional ones are switched on in the setup screen (`shufi start`).
+
+<!-- say-table:start -->
+| Say | What happens | Skill |
+|---|---|---|
+| "Design a landing page for my business" | You get live directions to click through and choose from | `shufi-design` |
+| "We're done for today (/done)" | The session is saved, so tomorrow you pick up where you stopped | `done` |
+| "Set me up" | The setup is done for you; you only handle sign-ins and keys | `setup-for-me` |
+| "Run memory consolidation" | The important bits of recent chats become lasting memory | `memory-consolidation` |
+| "Write a wiki article about this project" | What we figured out is saved as a short note | `wiki-article` |
+| "Grill me on this plan" | You get one question after another until the plan holds up | `grill-me` |
+| "What I learned today from the book: ..." | Your takeaways are saved to your learning archive | `learn` |
+| "Explain it like I'm 5: how does the internet work" | You get big pictures and few words | `eli5` |
+| "Read this page: &lt;link&gt;" | You get the clean text, without ads and menus | `defuddle` |
+| "Search my notes for what I wrote about ..." | Matching notes come up, even when the words differ | `qmd` |
+| "Research this for me: ..." | It gathers fresh sources and answers with citations | `research-notebook` |
+| "Council this: should I hire or outsource?" | Several advisors weigh in, then you get one verdict | `council` |
+| "Review how my app's motion and taps feel" | You get a fix list for movement, tap size and flow | `charles-ux-animation` (optional) |
+| "Animate this image" | You get a short video made from it, saved on your computer | `media-gen` (optional) |
+| "Check my site and take screenshots" | You get screenshots and a short report of errors and broken links | `playwright-cli` (optional) |
+| "Find my Obsidian note about ..." | It reads or creates the note in your open Obsidian | `obsidian-cli` (optional) |
+| "Write me an Obsidian note with links" | The note is written the way Obsidian expects | `obsidian-markdown` (optional) |
+| "Build a table view of my Obsidian notes" | A live table that updates as your notes change | `obsidian-bases` (optional) |
+| "Make a mind map of ..." | You get a canvas of boxes and arrows to open in Obsidian | `json-canvas` (optional) |
+| "Download this video: &lt;link&gt;" | The video, audio or subtitles are saved as a file | `video-download` (optional) |
+| "What's in this video?" | It looks through the frames and tells you what it sees | `video-analysis` (optional) |
+| "Transcribe this voice message" | You get it as text, and can ask for the reply spoken | `voice` (optional) |
+| "Connect my Gmail" | You approve once with a link, then it can work with that app | `connect-app` (optional) |
+| "Build a knowledge pack on ..." | A sourced, organised reference you can always come back to | `knowledge-pack` (optional) |
+| "/preflight" | Your config files and paths are checked before you go live | `preflight` (optional) |
+| "What's new in Claude Code?" | Only what matters to you; if nothing does, it stays quiet | `release-watch` (optional) |
+| "What did we decide about ...?" | The answer comes from your earlier sessions | `recall` (optional) |
+
+<details><summary>בעברית: תגיד ← מה קורה</summary>
+
+| תגיד | מה קורה | מיומנות |
+|---|---|---|
+| "תעצב לי דף נחיתה לעסק שלי" | תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור | `shufi-design` |
+| "סיימנו להיום, תסכם ת'סשן (/done)" | הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה | `done` |
+| "תגדיר לי הכל" | ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם | `setup-for-me` |
+| "תרכז את מה שלמדת מהשיחות האחרונות" | הדברים החשובים משיחות אחרונות נשמרים בזיכרון | `memory-consolidation` |
+| "תכתוב מאמר בוויקי על הפרויקט הזה" | מה שהבנו על הפרויקט נשמר כמאמר קצר | `wiki-article` |
+| "תעשה לי grill me על התוכנית" | תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים | `grill-me` |
+| "מה שלמדתי היום מהספר: ..." | המסקנות נשמרות בארכיון הלמידה שלכם | `learn` |
+| "תסביר לי כאילו אני בן 5: איך עובד אינטרנט" | תקבלו הסבר בתמונות גדולות ובמעט מילים | `eli5` |
+| "תקרא את הדף הזה: &lt;קישור&gt;" | תקבלו את הטקסט נקי, בלי פרסומות ותפריטים | `defuddle` |
+| "תחפש בפתקים שלי מה כתבתי על ..." | הפתקים הרלוונטיים עולים, גם כשהמילים שונות | `qmd` |
+| "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
+| "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
+| "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
+| "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
+| "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |
+| "תחפש באובסידיאן פתק על ..." | הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם | `obsidian-cli` (לא חובה) |
+| "תכתוב לי פתק באובסידיאן עם קישורים" | הפתק נכתב בדיוק כמו ש-Obsidian מצפה | `obsidian-markdown` (לא חובה) |
+| "תבנה לי טבלה מהפתקים שלי באובסידיאן" | תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים | `obsidian-bases` (לא חובה) |
+| "תבנה לי מפת חשיבה על ..." | תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian | `json-canvas` (לא חובה) |
+| "תוריד לי סרטון מהקישור הזה" | הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ | `video-download` (לא חובה) |
+| "מה יש בסרטון הזה?" | הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים | `video-analysis` (לא חובה) |
+| "תתמלל את ההודעה הקולית הזו" | תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול | `voice` (לא חובה) |
+| "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |
+| "תבנה חבילת ידע על ..." | תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד | `knowledge-pack` (לא חובה) |
+| "/preflight לפני שאני מעלה את האתר" | קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר | `preflight` (לא חובה) |
+| "מה חדש ב-Claude Code?" | תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט | `release-watch` (לא חובה) |
+| "מה החלטנו בפעם הקודמת לגבי ...?" | התשובה מגיעה מהסשנים הקודמים שלכם | `recall` (לא חובה) |
+
+</details>
+<!-- say-table:end -->
+
 ## It keeps your memory honest
 
 A fact in memory (a path, a version, "this is broken") is true the day you write it, not forever.

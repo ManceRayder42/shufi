@@ -707,6 +707,17 @@ body.offline #stepfoot{opacity:.55;pointer-events:none}
 /* extras cards */
 .xlist{display:grid;gap:.7rem}
 .xcard header{align-items:flex-start}
+.say{display:grid;gap:.15rem;padding:.5rem .7rem;border-radius:10px;border:1.5px dashed var(--stitch);font-size:.84rem;line-height:1.35}
+.say-h{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--amber-ink)}
+.say-q{font-weight:600}
+.say-a{color:var(--muted)}
+.saytab{width:100%;border-collapse:collapse;font-size:.86rem}
+.saytab td{padding:.4rem .5rem;border-bottom:1px solid var(--stitch);vertical-align:top;text-align:start}
+.saytab td:first-child{font-weight:600;width:48%}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.ly{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;font-size:.86rem}
+.ly .ln{color:var(--muted);flex-basis:100%;padding-inline-start:1.1rem}
+.lysum{font-weight:600}
 .xcard .meta{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.78rem;color:var(--muted)}
 .xcard .meta b{font-weight:600;color:var(--ink)}
 .chip.ok-soft{color:var(--ok);border-style:solid;border-color:transparent}
@@ -865,7 +876,9 @@ const I18N = {
     f_bMem: 'A folder of plain notes I read at the start of every chat', f_bLead: 'One press sets up your memory folder and these everyday skills. Nothing else on this computer changes.', f_bWhat: 'What you get', f_bWhere: 'Where should the memory folder live?', f_bSummary: 'Choose another folder (most people never do)', f_bDoneH: 'What I just did', f_bQuiet: 'Not needed on this computer', f_bTech: 'Details for someone who can help', f_bReady: 'Ready',
     f_s_basicsOk: 'Ready', f_s_basicsIdle: 'Not set up yet',
     f_xLead: 'Each one says what it gives you, how long it takes, and whether it needs a key or a sign-in. Pick only what you like.', f_xNone: 'Nothing to add right now. Everything recommended is already here.', f_xFreeH: 'No key needed', f_xKeyH: 'Needs a key', f_xTime: 'Time: {0}', f_xKeyFirst: 'Add the key first, then install.', f_xKeyMissing: 'Still needs its key.',
-    b_key: 'Needs a key', b_sign: 'Needs a sign-in', b_none: 'No key needed',
+    b_key: 'Needs a key', b_sign: 'Needs a sign-in', b_none: 'No key needed', b_browser: 'Approve in the browser',
+    sayH: 'Say → what happens', sayArrow: '→', f_fSayH: 'Say → what happens', f_fSayM: 'Type one of these in Claude Code, in your own words:', f_lyH: 'Part by part',
+    f_xBrowser: 'No key and no password: the first time you ask for an app (mail, calendar, Drive…), Claude gives you a link and you click Allow.',
     eta_0: 'under a minute', eta_1: 'about a minute', eta_2: '1 to 3 minutes', eta_3: '3 to 5 minutes, including getting the key',
     f_aLead: 'All of this is optional. Open one part at a time, and stop whenever you like.', f_aAllH: 'Every skill and tool', f_aAllM: 'The tree beside this shows everything by topic. You can also search the full list.', f_aAllBtn: 'Open the full list', f_aObsH: 'See your memory in Obsidian', f_aHandH: 'Needs a sign-in or a manual install', f_aHandM: 'These need something I cannot do from this page, like signing in on another site. Each one says what.', f_aAfter: 'After installing: {0}', f_aNone: 'Nothing here right now.', f_aByHand: 'Install by hand',
     k_open: 'Open {0}', k_check: 'Check', k_checking: 'Checking…', k_badShape: 'That does not look like a key. Copy the whole key and paste it again.', k_rejected: 'The service did not accept that key. Check you copied all of it, or make a new one.',
@@ -952,7 +965,9 @@ const I18N = {
     f_bMem: 'תיקייה של פתקים פשוטים שאני קורא בתחילת כל שיחה', f_bLead: 'לחיצה אחת מסדרת את תיקיית הזיכרון שלכם ואת היכולות היומיומיות האלה. שום דבר אחר במחשב לא משתנה.', f_bWhat: 'מה מקבלים', f_bWhere: 'איפה תהיה תיקיית הזיכרון?', f_bSummary: 'לבחור תיקייה אחרת (רוב האנשים לא צריכים)', f_bDoneH: 'מה עשיתי עכשיו', f_bQuiet: 'לא צריך במחשב הזה', f_bTech: 'פרטים למי שיעזור לכם', f_bReady: 'מוכן',
     f_s_basicsOk: 'מוכן', f_s_basicsIdle: 'עוד לא הוקם',
     f_xLead: 'כל אחת אומרת מה היא נותנת לכם, כמה זמן זה לוקח, ואם צריך מפתח או התחברות. בחרו רק מה שאתם אוהבים.', f_xNone: 'אין מה להוסיף כרגע. כל המומלץ כבר כאן.', f_xFreeH: 'בלי מפתח', f_xKeyH: 'צריך מפתח', f_xTime: 'זמן: {0}', f_xKeyFirst: 'קודם מוסיפים את המפתח, ואז מתקינים.', f_xKeyMissing: 'עדיין חסר לזה מפתח.',
-    b_key: 'צריך מפתח', b_sign: 'צריך התחברות', b_none: 'בלי מפתח',
+    b_key: 'צריך מפתח', b_sign: 'צריך התחברות', b_none: 'בלי מפתח', b_browser: 'אישור בדפדפן',
+    sayH: 'תגיד ← מה קורה', sayArrow: '←', f_fSayH: 'תגיד ← מה קורה', f_fSayM: 'כתבו אחד מאלה ב-Claude Code, במילים שלכם:', f_lyH: 'לפי חלקים',
+    f_xBrowser: 'בלי מפתח ובלי סיסמה: בפעם הראשונה שמבקשים אפליקציה (מייל, יומן, Drive…), Claude נותן קישור ולוחצים "אישור".',
     eta_0: 'פחות מדקה', eta_1: 'בערך דקה', eta_2: '1 עד 3 דקות', eta_3: '3 עד 5 דקות, כולל השגת המפתח',
     f_aLead: 'כל זה אופציונלי. פותחים חלק אחד בכל פעם, ועוצרים מתי שרוצים.', f_aAllH: 'כל היכולות והכלים', f_aAllM: 'העץ שלידכם מראה הכול לפי נושאים. אפשר גם לחפש ברשימה המלאה.', f_aAllBtn: 'לפתוח את הרשימה המלאה', f_aObsH: 'לראות את הזיכרון ב-Obsidian', f_aHandH: 'צריך התחברות או התקנה ידנית', f_aHandM: 'לאלה צריך משהו שאני לא יכול לעשות מהדף הזה, כמו להתחבר באתר אחר. כל אחד אומר מה.', f_aAfter: 'אחרי ההתקנה: {0}', f_aNone: 'אין כאן כלום כרגע.', f_aByHand: 'התקנה ידנית',
     k_open: 'לפתוח את {0}', k_check: 'בדוק', k_checking: 'בודק…', k_badShape: 'זה לא נראה כמו מפתח. העתיקו את המפתח כולו והדביקו שוב.', k_rejected: 'השירות לא קיבל את המפתח הזה. בדקו שהעתקתם אותו כולו, או צרו מפתח חדש.',
@@ -1052,14 +1067,18 @@ const DEFAULT_PROFILE = {
   steps: ['machine', 'memory', 'skills', 'tools', 'phone', 'finish'],
   finish: { headline: "You're set.", lines: ['Open Claude Code in any folder — it already knows you.', 'Say "done" when you finish working, so it remembers.'] },
 };
-async function refresh(parts = ['cfg', 'preflight', 'skills', 'tools', 'telegram']) {
+async function refresh(parts = ['cfg', 'preflight', 'skills', 'tools', 'telegram', 'layers']) {
   const jobs = {
     cfg: async () => { state.cfg = await api('/api/state'); (state.cfg.secrets_set || []).forEach((k) => state.savedKeys.add(k)); state.profile = { ...DEFAULT_PROFILE, ...((state.cfg && state.cfg.profile) || {}) }; },
     preflight: async () => { state.preflight = (await api('/api/preflight')).checks || []; },
     skills: async () => { state.skills = (await api('/api/skills')).skills || []; },
     tools: async () => { state.tools = (await api('/api/tools')).tools || []; },
     telegram: async () => { state.telegram = await api('/api/telegram-status'); },
+    /* the same part-by-part summary `shufi doctor` prints (setup/layers.mjs) */
+    layers: async () => { state.layers = await api('/api/layers?lang=' + LANG); },
   };
+  /* anything that changed the other parts can change the summary too */
+  if (!parts.includes('layers')) parts = parts.concat('layers');
   await Promise.all(parts.map((p) => jobs[p]().catch(() => {})));
   if (!state.profile) state.profile = DEFAULT_PROFILE;
 }
@@ -1162,7 +1181,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const SX = 1.32, SW = 720 * SX;              // the scene is drawn 720 wide and stretched 1.32x horizontally
 const TOPIC_DEF = [
-  { key: 'core', cats: ['core'], slot: 'tL1' },
+  { key: 'core', cats: ['core', 'apps'], slot: 'tL1' },
   { key: 'research', cats: ['research'], slot: 'tL2' },
   { key: 'notes', cats: ['notes', 'obsidian'], slot: 'tL3' },
   { key: 'design', cats: ['design'], slot: 'tR1' },
@@ -1199,6 +1218,8 @@ const ITEM_HE = {
   'tool:obsidian': ['Obsidian', 'קוראים את תיקיית הזיכרון כפתקים מקושרים, עם חיפוש'],
   'tool:supabase': ['Supabase', 'נותן ל-Claude להסתכל על מסדי הנתונים שלכם ולעבוד איתם'],
   'tool:vercel': ['Vercel', 'מעלה אתרים ואפליקציות לאוויר ישר מ-Claude'],
+  'tool:composio': ['לחבר את האפליקציות שלכם (Composio)', 'חיבור אחד למייל, ליומן, ל-Drive ועוד: מאשרים כל אפליקציה בדפדפן, בלי מפתח ובלי סיסמה'],
+  'skill:connect-app': ['חיבור אפליקציה', 'מחברת אפליקציה (מייל, יומן, Drive), בודקת שזה עובד וזוכרת אותה'],
 };
 const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };
 function allItems() {
@@ -1263,7 +1284,9 @@ const extraItems = () => allItems().filter(isRecommended);
 /* what is left for Advanced: things that need a sign-in, a command, or a download page */
 const handItems = () => allItems().filter((it) => !isRecommended(it) && (needsSignIn(it) || itemState(it) === 'external' || itemState(it) === 'manual') && !NOT_AS_EXTRA.has(it.id));
 /* rough time, from what the item is and whether getting a key is part of it */
-const etaOf = (it) => (needsKey(it) ? 'eta_3' : it.kind === 'skill' ? 'eta_0' : it.raw.kind === 'mcp' ? 'eta_1' : 'eta_2');
+const etaOf = (it) => (needsKey(it) ? 'eta_3' : it.kind === 'skill' ? 'eta_0' : it.raw.kind === 'mcp' || it.raw.kind === 'plugin' ? 'eta_1' : 'eta_2');
+/* an app you approve in the browser the first time it is used (no key, no password): still one click here */
+const approvesInBrowser = (it) => it.kind === 'tool' && it.raw.approve_in_browser === true;
 
 /* Where to get each key: the exact address, in the service's own words. The label is read from the service's own
    documentation; the buttons on a page that sits behind a sign-in could not be checked from here. */
@@ -1921,13 +1944,34 @@ function obsidianBlock() {
 }
 /* A closed-summary of what went wrong, for the person who helps: kept out of the main text. */
 const techDetails = (text) => el('details', { className: 'opt' }, el('summary', { textContent: tr('f_bTech') }), el('p', { className: 'note', dir: 'auto', textContent: text }));
+/* "Say -> what happens": one real phrase from the skill's own triggers (catalog `say`), in the page language. */
+const sayOf = (it) => { const s = it.kind === 'skill' && it.raw.say; return s ? (s[LANG] || s.en || null) : null; };
+function sayNode(it) {
+  const p = sayOf(it); if (!p) return [];
+  return [el('div', { className: 'say' }, el('span', { className: 'say-h', textContent: tr('sayH') }),
+    el('div', { className: 'say-q', dir: 'auto', textContent: '“' + p[0] + '”' }),
+    el('div', { className: 'say-a', dir: 'auto', textContent: tr('sayArrow') + ' ' + p[1] }))];
+}
+/* Part by part: brain, memory, skills, tools, connections, then "N ready, M to set up, K broken". */
+function layersBlock() {
+  const L = state.layers; if (!L || !L.layers) return null;
+  const dot = { ready: 'ok', setup: 'idle', broken: 'bad' };
+  const ul = el('ul', { className: 'layers' });
+  L.layers.forEach((l) => ul.append(el('li', { className: 'ly ' + dot[l.state] }, el('i', { className: 'dot ' + dot[l.state] }),
+    el('b', { textContent: l.label }), el('span', { className: 'chip ' + (l.state === 'ready' ? 'ok' : l.state === 'broken' ? 'bad' : ''), textContent: l.word }), el('span', { className: 'ln', dir: 'auto', textContent: l.line }))));
+  return el('div', { className: 'lywrap' }, el('div', { className: 'sl', textContent: tr('f_lyH') }), ul, el('p', { className: 'note lysum', textContent: L.summary }));
+}
 /* A recommended-extra card: what it gives, how long, key or sign-in, then its own button. */
 function extraCard(it) {
   const st = itemState(it), done = st === 'installed', key = needsKey(it), ing = INSTALLING.has(it.key), isMcp = it.kind === 'tool' && it.raw.kind === 'mcp';
   const card = el('div', { className: 'tcard xcard' }); card.dataset.state = done ? 'ready' : 'idle'; card.dataset.item = it.key;
-  const badge = done ? el('span', { className: 'chip ok', textContent: tr(isMcp ? 'connected' : 'installed') }) : el('span', { className: 'chip' + (key ? ' warn' : ' ok-soft'), textContent: tr(key ? 'b_key' : 'b_none') });
+  const badge = done ? el('span', { className: 'chip ok', textContent: tr(isMcp ? 'connected' : 'installed') }) : el('span', { className: 'chip' + (key ? ' warn' : ' ok-soft'), textContent: tr(key ? 'b_key' : approvesInBrowser(it) ? 'b_browser' : 'b_none') });
   card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: it.name }), badge), el('div', { className: 'why', dir: 'auto', textContent: it.desc }));
   if (!done) card.append(el('div', { className: 'meta' }, el('span', { textContent: tr('f_xTime', tr(etaOf(it))) })));
+  const cost = it.raw.cost && (it.raw.cost[LANG] || it.raw.cost.en);
+  if (cost) card.append(el('div', { className: 'note', dir: 'auto', textContent: cost }));
+  if (approvesInBrowser(it)) card.append(el('div', { className: 'note', textContent: tr('f_xBrowser') }));
+  sayNode(it).forEach((n) => card.append(n));
   const names = key ? (keyNamesOf(it).length ? keyNamesOf(it) : []) : [];
   const keysReady = names.every((k) => state.savedKeys.has(k));
   names.forEach((k) => card.append(secretField(k, tr('k_label', it.name))));   // shows "saved" once the key is on this computer
@@ -2008,6 +2052,7 @@ const FORMS = {
       out.push(frow(dot, friendly(c), '', el('span', { className: 'chip ' + dot, textContent: c.ok ? tr('f_ready') : tr('f_required') })));
       if (!c.ok && c.fix) out.push(manualNode(c.fix));
     });
+    const ly = layersBlock(); if (ly) out.push(ly);
     if (opt.length) {
       const d = el('details', {}, el('summary', { textContent: tr('f_optMore', opt.length) }), el('p', { className: 'note', textContent: tr('f_optNote') }));
       opt.forEach((c) => d.append(frow('warn', friendly(c), '')));
@@ -2190,6 +2235,14 @@ const FORMS = {
     out.push(el('div', { className: 'sl', textContent: tr('f_fHowH') }));
     out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fS1', 'Terminal')), li(2, tf('f_fS2', 'claude'), copyCmd('claude'))));
     out.push(el('div', { className: 'sl', textContent: tr('f_fHabitH') }), el('p', { className: 'note', dir: 'auto', textContent: tr('f_fS3') }));
+    /* Say -> what happens, for the skills that are on now */
+    const on = allItems().filter((i) => i.kind === 'skill' && itemState(i) === 'installed' && sayOf(i));
+    if (on.length) {
+      const tb = el('tbody');
+      on.forEach((i) => { const p = sayOf(i); tb.append(el('tr', {}, el('td', { dir: 'auto', textContent: '“' + p[0] + '”' }), el('td', { dir: 'auto', textContent: p[1] }))); });
+      out.push(el('div', { className: 'sl', textContent: tr('f_fSayH') }), el('p', { className: 'note', textContent: tr('f_fSayM') }), el('table', { className: 'saytab' }, tb));
+    }
+    const ly = layersBlock(); if (ly) out.push(ly);
     out.push(el('div', { className: 'sl', textContent: tr('f_fBackH') }), el('p', { className: 'note', textContent: tr('f_fBackM') }), copyCmd('shufi start'));
     /* an edition that brings its own lines or commands keeps them, after the steps above */
     const own = (p.lines || []).filter((line, i) => d.lines[i] !== line);
@@ -2391,6 +2444,7 @@ function detailNodes(it) {
   <p class="what" dir="auto">${esc(what)}</p>${more && more !== it.desc ? `<p class="more" dir="auto">${esc(more)}</p>` : ''}
   <dl><div><dt>${esc(tr('dStatus'))}</dt><dd class="${st === 'needskey' ? 'sg' : ''}">${esc(stTxt)}</dd></div>${!t && r.license ? `<div><dt>${esc(tr('dLicense'))}</dt><dd>${esc(r.license)}</dd></div>` : ''}${!t && r.author ? `<div><dt>${esc(tr('dAuthor'))}</dt><dd>${esc(r.author)}</dd></div>` : ''}${needs ? `<div class="wide"><dt>${esc(tr('dNeeds'))}</dt><dd>${esc(needs)}</dd></div>` : ''}</dl>`;
   const extra = el('div', { className: 'dx' });
+  sayNode(it).forEach((n) => extra.append(n));
   const msg = el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] || '' });
   if (st === 'needskey' && !ing) {
     const secretIn = el('input', { type: 'password', placeholder: r.secret.placeholder || tr('f_paste'), autocomplete: 'off' });

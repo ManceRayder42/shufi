@@ -111,7 +111,7 @@ test('extras: what is recommended, what needs a key or a sign-in, and the time, 
   for (const l of ['en', 'he']) for (const k of ['eta_0', 'eta_1', 'eta_2', 'eta_3', 'b_key', 'b_sign', 'b_none', 'f_xTime']) assert.ok(I18N[l][k], `${l}.${k}`);
   // no catalog id decides a badge: the only id the extras rules name is the one that lives elsewhere
   const rules = page.slice(page.indexOf('const NOT_AS_EXTRA'), page.indexOf('/* Where to get each key'));
-  const named = [...rules.matchAll(/'([a-z0-9-]{3,})'/g)].map((m) => m[1]).filter((x) => !['skill', 'tool', 'mcp', 'workspace', 'eta_0', 'eta_1', 'eta_2', 'eta_3', 'installed', 'blocked', 'missing', 'external', 'manual', 'no-installer'].includes(x));
+  const named = [...rules.matchAll(/'([a-z0-9-]{3,})'/g)].map((m) => m[1]).filter((x) => !['skill', 'tool', 'mcp', 'workspace', 'eta_0', 'eta_1', 'eta_2', 'eta_3', 'installed', 'blocked', 'missing', 'external', 'manual', 'no-installer', 'plugin'].includes(x));
   assert.deepEqual(named, ['voice']);
 });
 

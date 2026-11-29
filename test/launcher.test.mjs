@@ -632,6 +632,8 @@ test('doctor: translated when SHUFI_LANG=he, and says how to fix', () => {
   assert.match(d.stdout, /רכיב עזר: חסר/);
   assert.match(d.stdout, /doctor --fix/);
   assert.match(d.stdout, /משהו דורש תיקון/);
+  assert.match(d.stdout, /לפי חלקים:/);
+  assert.match(d.stdout, /\d מוכנים, \d להגדיר, \d שבורים/, 'the part-by-part totals');
 });
 
 test('doctor --fix: runs the start flow for what is missing, then reports all good; plain doctor changes nothing', () => {
@@ -646,6 +648,7 @@ test('doctor --fix: runs the start flow for what is missing, then reports all go
   assert.ok(f.calls().includes('plugin install shufi@shufi'), f.calls().join(' | '));
   assert.match(fixed.stdout, /all good/);
   assert.match(fixed.stdout, /hook\s+ok/);
+  assert.match(fixed.stdout, /Part by part:[\s\S]*Brain \(Claude Code\): ready[\s\S]*\d ready, \d to set up, \d broken/);
   assert.doesNotMatch(fixed.stdout + fixed.stderr, /Setup screen/, 'repairs only: no server is started');
 });
 

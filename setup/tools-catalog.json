@@ -1,5 +1,5 @@
 {
-  "_comment": "The Tools (connections) step of /shufi-setup. One entry per external tool or MCP server the page can install or connect. This file is an ALLOWLIST: setup/server.mjs never takes a package name, URL or command from the browser, only an id that must exist here. kind: cli = a binary on PATH, app = a desktop app (also detected by app bundle), mcp = an MCP server added with `claude mcp add -s user`, repo = a git repo cloned with `gh repo clone`. detect: {command} / {app} / {mcp} / {dir}. install (cli/app only): any subset of brew (args after `brew`), winget (package id), npm (args after `npm install`), pip (package), url (manual download page). Installs never run apt/dnf/sudo; those become a copyable line. mcp: {transport:http,url,header_secret} or {transport:stdio,command[]}. secret: only when header_secret is true. Every URL here is a vendor's own endpoint or download page.",
+  "_comment": "The Tools (connections) step of /shufi-setup. One entry per external tool or MCP server the page can install or connect. This file is an ALLOWLIST: setup/server.mjs never takes a package name, URL or command from the browser, only an id that must exist here. kind: cli = a binary on PATH, app = a desktop app (also detected by app bundle), mcp = an MCP server added with `claude mcp add -s user`, repo = a git repo cloned with `gh repo clone`, plugin = a Claude Code plugin added with `claude plugin marketplace add <plugin.marketplace>` then `claude plugin install <plugin.name>` (detect: {plugin}; never in the one-button setup). detect: {command} / {app} / {mcp} / {dir}. install (cli/app only): any subset of brew (args after `brew`), winget (package id), npm (args after `npm install`), pip (package), url (manual download page). Installs never run apt/dnf/sudo; those become a copyable line. mcp: {transport:http,url,header_secret} or {transport:stdio,command[]}. secret: only when header_secret is true. Every URL here is a vendor's own endpoint or download page.",
   "tools": [
     {
       "id": "context7",
@@ -146,6 +146,26 @@
       "secret": null,
       "after": "Sign in the first time you use it: type /mcp in Claude Code",
       "docs": "https://supabase.com/docs/guides/getting-started/mcp"
+    },
+    {
+      "id": "composio",
+      "name": "Connect your apps (Composio)",
+      "why": "One connection for mail, calendar, Drive and 1,000+ more apps. You approve each app in your browser: no key, no password.",
+      "kind": "plugin",
+      "category": "apps",
+      "default": false,
+      "recommended": true,
+      "approve_in_browser": true,
+      "detect": { "plugin": "composio@composio" },
+      "plugin": { "marketplace": "ComposioHQ/composio-plugin-cc", "name": "composio@composio" },
+      "cost": {
+        "en": "Free plan: 10,000 actions a month, no credit card (composio.dev/pricing, read 2026-11-30). Your app data passes through Composio's service.",
+        "he": "תוכנית חינמית: 10,000 פעולות בחודש, בלי כרטיס אשראי (composio.dev/pricing, נבדק 30.11.2026). המידע מהאפליקציות עובר דרך השירות של Composio."
+      },
+      "secret": null,
+      "after": "The first time you ask Claude to use an app, it gives you a link: approve it in your browser.",
+      "license": "MIT (Copyright (c) 2026 Composio), read from the upstream LICENSE on 2026-11-30",
+      "docs": "https://github.com/ComposioHQ/composio-plugin-cc"
     },
     {
       "id": "vercel",

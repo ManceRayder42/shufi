@@ -57,11 +57,16 @@ reasons, not quality ones.
   yt-dlp's own README says its PyInstaller-bundled release executables include
   GPLv3+ code; the git repository and the PyPI source/wheel packages are
   Unlicense only.
+- **Composio plugin** — MIT ("Copyright (c) 2026 Composio"),
+  `github.com/ComposioHQ/composio-plugin-cc` (marketplace `composio`, plugin
+  `composio@composio`), license read from the upstream LICENSE on 2026-11-30. The
+  `connect-app` skill only drives the user's own installed copy; nothing from it is
+  bundled here.
 
 ## Original to this project
 
 **council**, **knowledge-pack**, **preflight**, **release-watch**, **video-download**,
-**video-analysis** and the
+**video-analysis**, **connect-app** and the
 `working-rules.md` memory template are original work of this project, MIT.
 `council` is an independent implementation of a publicly described method
 (independent advisors, anonymous peer review, a chair's verdict); it contains no
