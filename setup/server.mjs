@@ -5,13 +5,15 @@
 // writes the hub config, and shuts itself down. Never forks, never
 // detaches, never listens on anything but 127.0.0.1.
 //
-// Lifecycle: born from `/shufi-setup`, gets a long grace period (180s) to
-// receive its FIRST heartbeat -- that's the agent-to-human round trip
-// (print URL, human switches app, opens browser), which routinely takes
-// longer than a browser tab-close detection should. Once a heartbeat has
-// landed, it tightens to the normal 90s idle timeout (tab closed). Dies
-// after 10 minutes regardless, or when the terminal that spawned it is
-// killed (SIGINT/SIGTERM/parent exit).
+// Lifecycle: born from `shufi start` (or `/shufi-setup`), gets a long grace
+// period (15 minutes) to receive its FIRST heartbeat -- that's the
+// agent-to-human round trip (print URL, human switches app, opens browser),
+// which for a first-time user can take a while. Once a heartbeat has landed,
+// it tightens to a 5 minute idle timeout (tab closed). Dies after 60 minutes
+// regardless, or when the terminal that spawned it is killed
+// (SIGINT/SIGTERM/parent exit). A person doing this for the first time reads
+// every step and fetches keys from other sites: a short cap cut them off
+// mid-way.
 
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -23,13 +25,20 @@ import { spawn, execFile, execFileSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// 90s, not 15s: Chrome throttles timers in a hidden tab to about one wake-up
-// per minute, so a tab the user just switched away from (to read the terminal)
-// would look closed and the server would die under them.
-const HEARTBEAT_IDLE_MS = 90_000; // no heartbeat for this long -> exit, once one has arrived
-const FIRST_HEARTBEAT_GRACE_MS = 180_000; // how long we wait for the FIRST heartbeat ever
+// Minutes, not seconds: Chrome throttles timers in a hidden tab to about one
+// wake-up per minute, and a person fetching a key from another site leaves this
+// tab in the background for a while. A tab switched away from must not look closed.
+const HEARTBEAT_IDLE_MS = 5 * 60 * 1000; // no heartbeat for this long -> exit, once one has arrived
+const FIRST_HEARTBEAT_GRACE_MS = 15 * 60 * 1000; // how long we wait for the FIRST heartbeat ever
 const HEARTBEAT_CHECK_MS = 2_000; // how often we check for idleness
-const HARD_CAP_MS = 10 * 60 * 1000; // exit after this, no matter what
+const HARD_CAP_MS = 60 * 60 * 1000; // exit after this, no matter what
+const minutes = (ms) => Math.round(ms / 60_000);
+
+// The page language. The launcher exports SHUFI_LANG ('he' | 'en') from the OS
+// locale; anything else means "let the page decide" and no lang is put on the URL.
+const SHUFI_LANG = /^(he|en)$/.test(process.env.SHUFI_LANG || '') ? process.env.SHUFI_LANG : '';
+// A line for the terminal in the language the person chose.
+const say = (en, he) => (SHUFI_LANG === 'he' ? he : en);
 
 const PLUGIN_ROOT = path.join(__dirname, '..');
 const MEMORY_TEMPLATE_DIR = path.join(PLUGIN_ROOT, 'memory-template');
@@ -357,11 +366,20 @@ function serveFont(res, name) {
   });
 }
 
+// Which keys are already saved, by NAME only (never the value): the page uses this to show
+// "key saved" instead of asking again. Only names the catalog accepts are reported.
+function savedSecretNames() {
+  try {
+    return fs.readFileSync(path.join(config.hub, '.env'), 'utf8').split('\n')
+      .map((l) => l.split('=')[0].trim()).filter((n) => ALLOWED_SECRETS.has(n));
+  } catch { return []; }
+}
+
 function serveState(res) {
   // hub_exists lets the page tell "memory chosen" apart from "memory created":
   // a fresh machine has a default hub path in config before anything is on disk.
   const hubExists = Boolean(config.hub && fs.existsSync(path.join(config.hub, 'MEMORY.md')));
-  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists });
+  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists, secrets_set: savedSecretNames() });
 }
 
 async function handleConfig(req, res) {
@@ -628,11 +646,14 @@ const PACKAGES = {
   obsidian: { brew: ['install', '--cask', 'obsidian'],    apt: null,     dnf: null,     winget: 'Obsidian.Obsidian',  url: 'https://obsidian.md/download' },
 };
 
-// The line to show someone when we cannot run the install for them.
+// The line to show someone when we cannot run the install for them. On a Mac it is
+// the program's own download page, never a Homebrew command: a fresh Mac has no
+// Homebrew, and the person reading this has never heard of it. The page turns a
+// "see <url>" line into an "Open the download page" button.
 function manualInstall(tool) {
   const pkg = PACKAGES[tool];
   if (!pkg) return null;
-  if (IS_MAC) return 'brew ' + pkg.brew.join(' ');
+  if (IS_MAC) return 'see ' + pkg.url;
   if (IS_WIN) return pkg.winget ? 'winget install ' + pkg.winget : ('download it from ' + pkg.url);
   if (pkg.apt) return 'sudo apt install ' + pkg.apt + '   (or: sudo dnf install ' + pkg.dnf + ')';
   return 'see ' + pkg.url;
@@ -681,9 +702,6 @@ function runPreflight() {
     if (!name.ok || !name.output) missing.push('user.name');
     if (!email.ok || !email.output) missing.push('user.email');
     if (missing.length) {
-      const fixes = [];
-      if (missing.includes('user.name')) fixes.push('git config --global user.name "Your Name"');
-      if (missing.includes('user.email')) fixes.push('git config --global user.email "you@example.com"');
       // Not "required" any more: setup sets a repo-local author on the hub
       // itself when the machine has no global one, so this can never block a
       // person who has never configured git. Still reported, because someone
@@ -691,7 +709,7 @@ function runPreflight() {
       checks.push({
         id: 'git-identity', label: 'git identity', required: false, ok: false,
         detail: 'not set on this machine -- setup will use a local name for the memory folder',
-        fix: fixes.join(' && '),
+        // No `fix`: setup never needs one, so nobody is sent to a terminal for it.
       });
     } else {
       checks.push({ id: 'git-identity', label: 'git identity', required: false, ok: true, detail: name.output + ' <' + email.output + '>' });
@@ -759,6 +777,8 @@ function writeSecretToEnvFile(hub, name, value) {
   const filtered = lines.filter((l) => !l.startsWith(`${name}=`));
   filtered.push(`${name}=${value}`);
   fs.writeFileSync(envPath, filtered.join('\n') + '\n', { mode: 0o600 });
+  // `mode` only applies when the file is created; a file that already existed keeps its old permissions.
+  fs.chmodSync(envPath, 0o600);
 
   // Belt-and-suspenders: if the hub ever becomes a git repo, .env never
   // gets committed from under the user.
@@ -771,6 +791,10 @@ function writeSecretToEnvFile(hub, name, value) {
   }
 }
 
+// A pasted key is one token: 8-512 characters, no whitespace of any kind (a newline in a
+// header value is an injection, and a stray space is just a mistake).
+const KEY_SHAPE = /^\S{8,512}$/;
+
 async function handleSecret(req, res) {
   let body;
   try {
@@ -781,12 +805,15 @@ async function handleSecret(req, res) {
   }
 
   const name = typeof body.name === 'string' ? body.name : '';
-  const value = typeof body.value === 'string' ? body.value : '';
+  const value = typeof body.value === 'string' ? body.value.trim() : '';
 
   // Never let a request body reach a log line, an error message, or a
   // stack trace below this point.
   if (!ALLOWED_SECRETS.has(name) || value.length === 0) {
     return sendJSON(res, 400, { ok: false, error: 'unsupported secret name or empty value' });
+  }
+  if (!KEY_SHAPE.test(value)) {
+    return sendJSON(res, 400, { ok: false, error: 'that does not look like a key (8-512 characters, no spaces)' });
   }
 
   try {
@@ -797,6 +824,65 @@ async function handleSecret(req, res) {
 
   const masked = value.length > 4 ? '•'.repeat(value.length - 4) + value.slice(-4) : value;
   sendJSON(res, 200, { ok: true, masked });
+}
+
+// POST /api/secret/check { name, value } -- says whether a pasted key looks right, and
+// where the provider has a free "who am I" endpoint, whether the provider accepts it.
+// It saves nothing: the page saves through /api/secret afterwards. The key travels only
+// in a header to the provider's own fixed URL (the table below; the caller never names a
+// URL). verdict: 'invalid' (the provider said no, or the shape is wrong), 'valid' (the
+// provider said yes), 'format' (the shape is fine but there is no online check for this
+// provider), 'unknown' (the provider could not be reached, so nothing is claimed).
+// Nothing here ever returns the key.
+const KEY_CHECKS = {
+  ELEVENLABS_API_KEY: {
+    url: 'https://api.elevenlabs.io/v1/user', header: 'xi-api-key',
+    judge: (status, json) => (status === 200 ? 'valid' : (json && json.detail && json.detail.code === 'invalid_api_key') ? 'invalid' : 'unknown'),
+  },
+  GEMINI_API_KEY: {
+    url: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', header: 'x-goog-api-key',
+    judge: (status, json) => (status === 200 ? 'valid' : (json && json.error && Array.isArray(json.error.details) && json.error.details.some((d) => d && d.reason === 'API_KEY_INVALID')) ? 'invalid' : 'unknown'),
+  },
+  // Telegram's bot API takes the token in the path, so it is built per request below.
+  TELEGRAM_BOT_TOKEN: {
+    shape: /^\d{5,}:[A-Za-z0-9_-]{20,}$/,
+    build: (value) => ({ url: 'https://api.telegram.org/bot' + value + '/getMe', header: null }),
+    judge: (status) => (status === 200 ? 'valid' : status === 401 || status === 404 ? 'invalid' : 'unknown'),
+  },
+  // FAL_KEY and any other catalog key: no free endpoint is known, so only the shape is checked.
+};
+
+async function handleSecretCheck(req, res) {
+  let body;
+  try {
+    const raw = await readBody(req);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    return sendJSON(res, 400, { ok: false, error: 'invalid JSON' });
+  }
+  const name = typeof body.name === 'string' ? body.name : '';
+  const value = typeof body.value === 'string' ? body.value.trim() : '';
+  if (!(ALLOWED_SECRETS.has(name) || name === 'TELEGRAM_BOT_TOKEN') || value.length === 0) {
+    return sendJSON(res, 400, { ok: false, error: 'unsupported secret name or empty value' });
+  }
+  const spec = KEY_CHECKS[name] || {};
+  if (!KEY_SHAPE.test(value) || (spec.shape && !spec.shape.test(value))) {
+    return sendJSON(res, 200, { ok: true, verdict: 'invalid', reason: 'shape' });
+  }
+  if (!spec.judge) return sendJSON(res, 200, { ok: true, verdict: 'format' });
+
+  const target = spec.build ? spec.build(value) : { url: spec.url, header: spec.header };
+  try {
+    const r = await fetch(target.url, {
+      headers: target.header ? { [target.header]: value } : {},
+      signal: AbortSignal.timeout(8000),
+    });
+    let json = null;
+    try { json = await r.json(); } catch { /* not JSON */ }
+    return sendJSON(res, 200, { ok: true, verdict: spec.judge(r.status, json), reason: 'provider' });
+  } catch {
+    return sendJSON(res, 200, { ok: true, verdict: 'unknown', reason: 'offline' });
+  }
 }
 
 // POST /api/git-init -- the `done` skill commits the hub, which fails
@@ -1035,6 +1121,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/config') return await handleConfig(req, res);
     if (req.method === 'POST' && url.pathname === '/api/heartbeat') return handleHeartbeat(req, res);
     if (req.method === 'POST' && url.pathname === '/api/secret') return await handleSecret(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/secret/check') return await handleSecretCheck(req, res);
     if (req.method === 'POST' && url.pathname === '/api/git-init') return await handleGitInit(req, res);
     if (req.method === 'POST' && url.pathname === '/api/telegram-install') return await handleTelegramInstall(req, res);
     if (req.method === 'GET' && url.pathname === '/api/telegram-status') return handleTelegramStatus(req, res);
@@ -1339,7 +1426,7 @@ function pickInstaller(tool) {
 function manualFor(tool) {
   const inst = tool.install || {};
   if (PACKAGES[tool.id] && !(inst.npm || inst.pip)) return manualInstall(tool.id);
-  if (IS_MAC && inst.brew) return 'brew ' + inst.brew.join(' ');
+  // No Homebrew line on a Mac (see manualInstall): npm / pip lines or the download page instead.
   if (IS_WIN && inst.winget) return 'winget install ' + inst.winget;
   if (inst.npm) return 'npm ' + inst.npm.join(' ');
   if (inst.pip) return 'pipx install ' + inst.pip + '   (or: python3 -m pip install --user ' + inst.pip + ')';
@@ -1621,19 +1708,21 @@ function shutdown(code) {
 const idleChecker = setInterval(() => {
   // Before the first heartbeat, "idle" just means the human hasn't opened
   // the link yet -- that round trip (read the URL, switch apps, open a
-  // browser) routinely takes longer than 15s, so it gets a 180s grace.
-  // Once a heartbeat has landed we know a tab is open, so the normal 90s
-  // idle timeout (tab closed) applies.
+  // browser) can take a first-time user a while, so it gets a long grace.
+  // Once a heartbeat has landed we know a tab is open, so the shorter idle
+  // timeout (tab closed) applies.
   const limit = heartbeatReceived ? HEARTBEAT_IDLE_MS : FIRST_HEARTBEAT_GRACE_MS;
   if (Date.now() - lastHeartbeat > limit) {
-    const reason = heartbeatReceived ? 'no heartbeat for 90s (tab closed)' : 'no heartbeat within 180s of starting (link never opened)';
+    const reason = heartbeatReceived
+      ? `no heartbeat for ${minutes(HEARTBEAT_IDLE_MS)} minutes (tab closed)`
+      : `no heartbeat within ${minutes(FIRST_HEARTBEAT_GRACE_MS)} minutes of starting (link never opened)`;
     console.log(`[shufi-setup] ${reason} -- shutting down.`);
     shutdown(0);
   }
 }, HEARTBEAT_CHECK_MS);
 
 const hardCap = setTimeout(() => {
-  console.log('[shufi-setup] 10 minute hard cap reached -- shutting down.');
+  console.log(`[shufi-setup] ${minutes(HARD_CAP_MS)} minute hard cap reached -- shutting down.`);
   shutdown(0);
 }, HARD_CAP_MS);
 
@@ -1643,15 +1732,22 @@ process.on('SIGTERM', () => shutdown(0));
 server.listen(0, '127.0.0.1', () => {
   port = server.address().port;
   lastHeartbeat = Date.now();
-  const url = `http://127.0.0.1:${port}/?t=${TOKEN}`;
-  console.log('Shufi setup is running:');
+  // The token stays first so every reader of this line (agent.mjs, bin/shufi) still matches
+  // `?t=<token>`; the language rides after it.
+  const url = `http://127.0.0.1:${port}/?t=${TOKEN}${SHUFI_LANG ? '&lang=' + SHUFI_LANG : ''}`;
+  console.log(say('Shufi setup is running:', 'ההתקנה של Shufi רצה:'));
   console.log('');
   console.log(`  ${url}`);
   console.log('');
-  console.log('Open that in a browser. This waits up to 180s for that first open, then');
-  console.log('drops to a 90s grace after the tab closes, and shuts down after 10 minutes');
-  console.log('no matter what. Closing this terminal also stops it. Reopen anytime with');
-  console.log('/shufi-setup.');
+  console.log(say(
+    `Open that in a browser. This waits up to ${minutes(FIRST_HEARTBEAT_GRACE_MS)} minutes for that first open, then\n`
+    + `waits ${minutes(HEARTBEAT_IDLE_MS)} minutes after the tab closes, and shuts down after ${minutes(HARD_CAP_MS)} minutes\n`
+    + 'no matter what. Closing this terminal also stops it. To come back, run\n'
+    + '`shufi start` again.',
+    `פתחו את הקישור בדפדפן. ההתקנה מחכה עד ${minutes(FIRST_HEARTBEAT_GRACE_MS)} דקות לפתיחה הראשונה,\n`
+    + `ואחרי סגירת הלשונית עוד ${minutes(HEARTBEAT_IDLE_MS)} דקות, ונסגרת לגמרי אחרי ${minutes(HARD_CAP_MS)} דקות.\n`
+    + 'כדי לחזור, פתחו שוב את ההתקנה (shufi start).',
+  ));
 
   // commands/shufi-setup.md tells the AGENT not to open this link itself
   // (it's a page the human interacts with, not something to fetch) -- this

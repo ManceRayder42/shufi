@@ -141,7 +141,6 @@ kbd{font:500 .72rem var(--body);border:1px solid var(--stitch);border-bottom-wid
 .sh-actions{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
 .sh-actions .btn.ghost{min-height:2.4rem;font-weight:500;font-size:.9rem}
 .sh-links{display:flex;gap:1.2rem;align-items:center}
-#shufi-sec .kk{margin-left:.4rem}
 
 /* ---------- catalog ---------- */
 .cat-head{display:flex;flex-direction:column;gap:.55rem}
@@ -312,9 +311,9 @@ html{background:var(--sky-a)}
 #scene>*{position:absolute}
 .layer{left:0;top:0;width:720px;height:780px;overflow:visible;pointer-events:none}
 #shufi{padding-top:.2rem}
-#shufi .sh-win{width:min(17.4rem,30vh);height:min(17.6rem,30.4vh);border-radius:8.7rem 8.7rem 1rem 1rem}
-#shufi .sh-win::after{border-radius:8.5rem 8.5rem .8rem .8rem}
-#shufi .sh-win .glass{border-radius:8.2rem 8.2rem .5rem .5rem}
+#shufi .sh-win{width:min(13.8rem,25vh);height:min(14rem,25.4vh);border-radius:6.9rem 6.9rem 1rem 1rem}   /* a little smaller than the tree-only page: the step now sits under the owl */
+#shufi .sh-win::after{border-radius:6.7rem 6.7rem .8rem .8rem}
+#shufi .sh-win .glass{border-radius:6.4rem 6.4rem .5rem .5rem}
 #shufi .sh-stage{justify-items:start;padding-left:.3rem}
 #detail{position:fixed;z-index:31;right:calc(1.4rem + 23rem + .8rem);top:4.2rem;width:25rem;max-height:calc(100vh - 5.6rem);animation:slide 220ms var(--ease-out)}
 @keyframes slide{from{opacity:0;transform:translateX(12px)}}
@@ -624,7 +623,6 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
 :root[dir="rtl"] #more-text{border-left:0;border-right:2px dashed var(--stitch);padding:.1rem .8rem .1rem 0}
 :root[dir="rtl"] .row-main{text-align:right}
 :root[dir="rtl"] .seg button+button{border-left:0;border-right:1.5px solid var(--line)}
-:root[dir="rtl"] #shufi-sec .kk{margin-left:0;margin-right:.4rem}
 :root[dir="rtl"] .ibtn.is-installed::before{margin-right:0;margin-left:.35rem}
 :root[dir="rtl"] #perm{padding:.75rem 2.4rem .75rem .9rem}
 :root[dir="rtl"] #perm li::before{left:auto;right:-1.55rem}
@@ -681,6 +679,48 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
 .theme-changing,.theme-changing *,.theme-changing *::before,.theme-changing *::after{transition:none!important}
 /* a spinner is the one thing that keeps moving under reduced motion: a frozen one looks like a hang */
 @media (prefers-reduced-motion:reduce){.spin{animation:spn .7s linear infinite!important}}
+
+/* ===== easy setup: three tiers, step counter, Back / Next, key cards ===== */
+/* step counter above the owl */
+.stepmeta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;font-size:.92rem;font-weight:700}
+.stepmeta .chip{font-weight:600}
+.stepmeta .chip.tier-basic{border-style:solid;border-color:var(--amber);color:var(--amber-ink)}
+.stepmeta .chip.tier-extras{color:var(--ink)}
+/* what is done / optional / "you can stop here": a calm three-line note under the step */
+.stepnote{display:grid;gap:.15rem;margin:0;padding:.1rem .15rem;font-size:.78rem;line-height:1.35;color:var(--muted)}
+.stepnote li{position:relative;padding-inline-start:1.25rem}
+.stepnote li::before{position:absolute;inset-inline-start:0;top:0;width:1rem;text-align:center;color:var(--amber-ink);font-weight:700}
+.stepnote li.sn-done::before{content:"\2713"}
+.stepnote li.sn-opt::before{content:"\25CB"}
+.stepnote li.sn-stop::before{content:"\21BA"}
+/* Back / Next stays at the bottom of the column while the step scrolls */
+.stepfoot{position:sticky;inset-block-end:0;z-index:6;display:grid;gap:.5rem;margin-block-start:auto;padding:1.2rem .1rem .5rem;background:linear-gradient(to bottom,transparent,var(--bg) 1.2rem)}
+.stepnav{display:flex;gap:.6rem;justify-content:space-between}
+.stepnav .btn{flex:1 1 0;min-width:0}
+.stepnav .btn[disabled]{opacity:.45;cursor:default}
+.stepnav .btn svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root[dir="rtl"] .stepnav .btn svg{transform:scaleX(-1)}
+.stepnav .btn.sec{background:var(--bg)}
+body.offline #stepfoot{opacity:.55;pointer-events:none}
+/* the one big button of the Basic tier */
+#shufi .sh-actions .btn.pri.big{min-height:3.6rem;font-size:1.2rem;min-width:100%}
+/* extras cards */
+.xlist{display:grid;gap:.7rem}
+.xcard header{align-items:flex-start}
+.xcard .meta{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.78rem;color:var(--muted)}
+.xcard .meta b{font-weight:600;color:var(--ink)}
+.chip.ok-soft{color:var(--ok);border-style:solid;border-color:transparent}
+.kguide{display:grid;gap:.55rem;padding:.6rem .7rem;border:1.5px dashed var(--stitch);border-radius:.7rem}
+.kstep{display:flex;gap:.6rem;align-items:flex-start;font-size:.84rem;line-height:1.4}
+.kstep .k{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--stitch);font-weight:600;font-size:.76rem}
+.kstep>div{display:grid;gap:.3rem;min-width:0;flex:1}
+.kstep .inline{align-items:center}
+.sbtn.pri[disabled]{opacity:.55}
+details.opt{border:1.5px dashed var(--stitch);border-radius:.7rem;padding:.5rem .8rem}
+details.opt>summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);min-height:2rem;display:flex;align-items:center}
+details.opt[open]>summary{margin-block-end:.5rem}
+details.opt .body{display:grid;gap:.6rem}
+.rlist{display:grid;gap:.1rem}
 </style>
 </head>
 <body>
@@ -703,6 +743,7 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
   <main id="main">
     <div id="leftcol">
       <aside id="shufi" aria-label="Shufi">
+        <div class="stepmeta" id="stepmeta"><span id="stepof"></span><span class="chip" id="steptier"></span></div>
         <div class="sh-stage"><button type="button" class="sh-win felt" id="sh-win"><span class="glass"><span id="shufiImgs"></span></span><span class="sill"></span></button></div>
         <h1 class="sr" id="title"></h1><p class="sr" id="subtitle"></p>
         <div class="sh-who"><i></i><b id="who-name">Shufi</b><span id="who-sub"></span></div>
@@ -714,6 +755,8 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
         <div class="sh-links"><button class="lnk" id="read-more" type="button" aria-expanded="false"></button></div>
         <div id="installlog-d" role="status" aria-live="polite"></div>
         <section id="stepform" class="felt" hidden></section>
+        <div id="stepfoot" class="stepfoot"><ul id="stepnote" class="stepnote"></ul>
+        <nav id="stepnav" class="stepnav"><button type="button" class="btn sec" id="nav-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><button type="button" class="btn" id="nav-next"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav></div>
       </aside>
       <section id="topic" class="felt" hidden></section>
     </div>
@@ -740,20 +783,21 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
    =========================================================================== */
 
 /* ---- language -------------------------------------------------------------
-   Hebrew (right to left) on a Hebrew browser or ?lang=he; English otherwise.
-   The shell, the tree, its panels, the catalog and the details are translated.
-   The step forms (computer checks, nest, tools, phone) stay English and keep
-   left to right inside a Hebrew page. */
+   Hebrew (right to left) when the address says &lang=he (the launcher sets it from
+   the computer's language) or the browser is Hebrew; English otherwise. Everything
+   is translated: the shell, the tree, its panels, the catalog, the details and every
+   step form. Commands, paths and addresses are isolated left to right inside a
+   Hebrew sentence. */
 const LANG = document.documentElement.lang === 'he' ? 'he' : 'en';
 const I18N = {
   en: {
-    linkOff: 'Setup closed. Run /shufi-setup again.',
+    linkOff: 'Setup closed. To come back, run `shufi start` again.',
     langLabel: 'Switch language to Hebrew', themeLabel: 'Switch between dark and light', themeLight: 'Switch to light mode', themeDark: 'Switch to night mode',
-    s_machine: 'Your computer', s_memory: 'Your nest', s_skills: 'Skills', s_tools: 'Tools', s_workspace: 'Team workspace', s_phone: 'Phone & voice', s_finish: 'Start using it',
+    s_machine: 'Your computer', s_memory: 'Your memory', s_skills: 'Skills', s_tools: 'Tools', s_workspace: 'Team workspace', s_phone: 'Phone & voice', s_finish: 'Start using it',
     optional: 'optional', setup: 'Setup', setsUp: 'sets up with you', yourReply: 'Your reply', skip: 'Skip this', notNow: 'Not now', cont: 'Continue', back: 'Back',
     readMore: 'Read more', readLess: 'Read less',
-    lookAt: 'Look at this computer', checkAgain: 'Check again', makeNest: 'Make my nest', addKit: "Add {0}'s kit", installX: 'Install {0}', skipNow: 'Skip for now', goTo: 'Go to {0}', browse: 'Browse more tools',
-    working: 'Working…', looking: 'Looking…', makingNest: 'Making it…',
+    lookAt: 'Look at this computer', checkAgain: 'Check again', makeNest: 'Set up my memory', addKit: "Add {0}'s kit", installX: 'Install {0}', skipNow: 'Skip for now', goTo: 'Go to {0}', browse: 'Browse more tools',
+    working: 'Working…', looking: 'Looking…', makingNest: 'Setting it up…',
     permLine: 'First, may I look at your computer?',
     perm: [['I only look first.', ' Nothing on this computer changes yet.'], ['I install only what you pick.', ' Nothing else, nowhere else.'], ['Your notes and keys are saved here,', ' on this computer.']],
     notNowLine: 'No problem. Look around freely, I will wait.',
@@ -778,44 +822,69 @@ const I18N = {
     stInstalled: 'Installed', stMissing: 'Not installed', stHand: 'Installs from its own source', stKey: 'Needs a key', stBlocked: 'Needs {0} first',
     SAY_machine: 'Let me look around your computer. I only read.',
     DONE_machine: 'Your computer is ready for me.', FIX_machine: 'One thing needs fixing before I can go on.',
-    SAY_memory: 'Now my nest: one folder of plain notes I read every chat.', DONE_memory: 'The nest is ready. It is yours to open any time.',
+    SAY_memory: 'Now my memory: one folder of plain notes I read every chat.', DONE_memory: 'Your memory folder is ready. It is yours to open any time.',
     SAY_skills: 'My usual kit is ready. Or pick a branch: each one is a bundle.', DONE_skills: 'Skills are in. Browse the rest whenever you like.',
     SAY_tools: 'Tools live on the same branches. Tap a topic to see what it holds.', DONE_tools: 'Tools are in. Add a bundle, or just one.',
     SAY_workspace: "Let's plug in your team's workspace.", DONE_workspace: 'The team workspace is connected.',
     SAY_phone: 'Optional: want to talk to me from your phone? Pick Telegram or WhatsApp.', SAY_phoneWa: 'WhatsApp is not ready yet. Telegram works today.', DONE_phone: 'Phone is linked.',
-    DONE_finish: 'All set. Open Claude Code in any folder. I already know you.',
-    MORE_machine: 'I check what Claude Code needs on your computer: Node.js, Claude Code itself, and a few optional extras like git. I only read, I change nothing. If something is missing, I show how to fix it.',
-    MORE_memory: 'The nest is one folder of plain text notes. Claude reads it at the start of every session, in any project. The files are yours, and you can open them any time.',
+    DONE_finish: 'All set! Now open Claude Code. I already know you.',
+    MORE_machine: 'I check that Claude Code can run on your computer, and look for a few optional extras. I only read, I change nothing. If something is missing, I show you what to do.',
+    MORE_memory: 'Your memory is one folder of plain text notes. Claude reads it at the start of every session, in any project. The files are yours, and you can open them any time.',
     MORE_skills: 'Skills are things I can do for you, like researching with sources or turning a web page into clean notes. My kit is the usual set. Every skill has its own page, so you can add just one.',
     MORE_tools: 'Tools let me act on your computer, like opening websites or putting a site online. A topic installs a group at once, or you can pick a single tool. A few need a key or a sign-in once.',
     MORE_workspace: 'Connect to the shared team knowledge and code.',
     MORE_phone: 'This step is optional. A private link lets you message me from your phone. You can skip it and still use everything else.',
-    MORE_finish: 'Come back to this page any time: it opens right where you are now. Or skip the page and ask me in Claude Code to add tools or skills.',
+    MORE_finish: 'To come back to this page, run `shufi start` again: it opens right where you are now. Or ask me in Claude Code to add tools or skills.',
     f_copy: 'Copy', f_copied: 'Copied', f_select: 'Select it', f_failed: 'Didn’t work', f_save: 'Save', f_saving: 'Saving', f_saved: 'Saved on this computer.', f_savedShort: 'Saved.', f_paste: 'Paste it here', f_pasteFirst: 'Paste {0} first.', f_theKey: 'the key', f_secret: 'Secret',
-    f_installing: 'Installing', f_working: 'Working', f_connecting: 'Connecting', f_linking: 'Linking', f_download: 'Download', f_downloaded: 'Downloaded', f_recommended: 'Recommended', f_optChip: 'Optional', f_ready: 'Ready', f_required: 'Required', f_docs: 'What is this?', f_check: 'Check', f_files: 'Files in the nest',
+    f_installing: 'Installing', f_working: 'Working', f_connecting: 'Connecting', f_linking: 'Linking', f_download: 'Download', f_downloaded: 'Downloaded', f_recommended: 'Recommended', f_optChip: 'Optional', f_ready: 'Ready', f_required: 'Required', f_docs: 'What is this?', f_check: 'Check', f_files: 'Files in your memory folder',
     f_s_checking: 'Checking…', f_s_fix: '{0} thing to fix', f_s_ready: '{0} of {1} ready', f_s_notMade: 'Not created yet', f_s_on: '{0} of {1} on', f_s_none: 'None on yet', f_s_conn: '{0} of {1} connected', f_s_opt: 'Optional', f_s_voice: 'voice', f_s_ready1: 'Ready', f_s_next: 'What to do next',
     f_mBad: '{0} required item needs attention. Fix it below, then press Check again.', f_mOk: 'Everything required is here.', f_mOpt: '{0} optional extra(s) are missing, fine to skip.', f_mNone: 'Nothing missing.',
-    f_fr_node: '{0} — what {1} runs on', f_fr_claude: '{0}', f_fr_git: '{0} — keeps a history of your memory (optional)', 'f_fr_git-identity': 'A name for saved changes (optional)', f_fr_bun: '{0} — only for the Telegram bridge', f_fr_tmux: '{0} — only for always-on mode', f_fr_ffmpeg: '{0} — only for voice', f_fr_obsidian: '{0} — read your memory as notes',
+    f_fr_node: 'What Claude Code runs on', f_fr_claude: '{0}', f_fr_git: 'A history of your memory, so nothing is lost (optional)', 'f_fr_git-identity': 'A name for saved changes (optional)', f_fr_bun: 'A small helper for the phone chat (optional)', f_fr_tmux: 'Keeps things running in the background (optional)', f_fr_ffmpeg: '{0}: a sound and video helper, only for voice (optional)', f_fr_obsidian: '{0}: read your memory as notes (optional)',
     f_nLead: 'One folder of plain text files that Claude reads at the start of every session, in any project. This is your second brain.', f_nWhere: 'Where to keep it', f_nDefault: 'The default is fine. You can open this folder in Obsidian later.', f_nRerun: 'Run setup again', f_nSafe: 'Safe to run twice.', f_nCreates: 'Creates the folder, turns on history and the basic skills, and connects the free tools. Safe to run twice.', f_nFail: 'That didn’t work', f_done: 'Done', f_look: 'Needs a look', f_skipped: 'Skipped: {0}',
     f_st_folder: 'Making a place for its memory', f_st_history: 'Turning on its history', f_st_notes: 'Looking for Obsidian', f_st_skills: 'Switching on the basics', f_st_tools: 'Connecting the basics', f_st_checkup: 'Checking your Mac',
     f_oTitle: 'Optional: see it in Obsidian', f_oPh: 'Path to your Obsidian vault, e.g. ~/Documents/Notes', f_oAria: 'Obsidian vault path', f_oLink: 'Link', f_oOk: 'Linked. Your Shufi memory now shows up as a folder inside your vault.', f_oBad: 'Couldn’t link that folder.', f_oNone: 'Obsidian isn’t installed', f_oNoneMeta: 'Optional. Install it from the Tools step if you want to browse your memory as notes.',
-    f_tLead: 'Programs and connections Claude can use for you. Press Install or Connect: each one says what it’s for. Skip any you don’t need.', f_tNoList: 'Couldn’t read the tool list', f_tRestart: 'Restart setup with {0}.', f_tCount: '{0} of {1} ready. Recommended ones are marked; the rest are for when you need them.',
+    f_tLead: 'Programs and connections Claude can use for you. Press Install or Connect: each one says what it’s for. Skip any you don’t need.', f_tNoList: 'Couldn’t read the tool list', f_tRestart: 'Close this page and open the setup again (shufi start).', f_tCount: '{0} of {1} ready. Recommended ones are marked; the rest are for when you need them.',
     f_k_cli: 'program', f_k_app: 'app', f_k_mcp: 'connection', f_k_repo: 'code',
     f_wLead: 'Connect to the shared team knowledge and code.', f_wFirst: 'Your first message to Claude', f_wFirstNote: 'Open Claude Code and paste this. It reads the team briefing and tells you where things stand.',
     f_pChoose: 'Optional. Pick where you want to talk to Claude when you are away from your desk.', f_pTgName: 'Telegram', f_pWaName: 'WhatsApp', f_pTgM: 'Works today. Takes a few minutes.', f_pSoon: 'Coming soon', f_pBack: 'Choose another app', f_pWaHead: 'WhatsApp is not available yet', f_pWaBody: 'Shufi can’t talk to you on WhatsApp yet, and nothing on this page connects to it. Telegram works today.', f_pWaBtn: 'Back to the choice',
     f_pLead: 'Optional. Message Claude from Telegram when you’re away from your desk, and talk to it instead of typing.', f_p1: '1 · Make a bot', f_p1m: 'In Telegram, message BotFather and send {0}.', f_p1b: 'Open BotFather', f_p2: '2 · Paste the token it gives you', f_p3: '3 · Connect it', f_p3m: 'Runs on this computer.', f_p4: '4 · Say hello to your bot', f_p4m: 'Send it any message, then press Check.', f_pAria: 'Telegram bot token', f_pLast: 'Last step: paste this into Claude Code:', f_pNone: 'Nothing yet. Send your bot a message first.', f_pKnow: 'One thing worth knowing', f_pKnowBody: 'Telegram lets only one program listen to a bot. Run this on one computer only: a second one silently swallows messages.', f_pVoice: 'Voice', f_pVoiceN: 'Talk to it, hear it answer', f_pVoiceM: 'Speech recognition runs on your own computer. Needs {0}.', f_pEleven: 'Nicer voices (ElevenLabs key), optional',
-    f_fHead: "You're set.", f_fLead: 'Close this tab whenever you like. Everything below is how you use it from now on.', f_fOpen: 'Still open: ', f_fCmds: 'Handy commands', f_fL1: 'Open Claude Code in any folder — it already knows you.', f_fL2: 'Say "done" when you finish working, so it remembers.',
+    f_fHead: "You're set.", f_fLead: 'Close this tab whenever you like. Everything below is how you use it from now on.', f_fOpen: 'Still open: ',
     finOpen: 'Almost there. A couple of steps are still open.',
-    tricks: [['cheer', 'Hoo! Still here.'], ['point', 'Pick a branch, any branch.'], ['brush', 'I do love a good design.'], ['camera', 'Say cheese.'], ['key', 'Keys never leave your computer.'], ['celebrate', 'Hooray!'], ['worried', 'Whoa, easy on the clicking!']],
+    /* easy setup: steps, tiers, Back / Next, keys */
+    pageTitle: 'Set up Shufi', pageSub: 'Memory that follows you into every Claude Code session.', s_basics: 'The basics', s_extras: 'Recommended extras', s_advanced: 'Advanced',
+    stepOf: 'Step {0} of {1}', navBack: 'Back', navNext: 'Next', navLabel: 'Back and next',
+    tier_basic: 'Basic', tier_extras: 'Recommended', tier_advanced: 'Advanced',
+    nDone: 'Done so far: {0}', nNoneYet: 'Nothing is done yet, and that is fine.', nStop: 'You can stop here and come back later. What is already installed stays.',
+    nOpt_machine: 'Optional: this check only looks, it changes nothing.', nOpt_basics: 'This is the one important step. Everything after it is optional.', nOpt_extras: 'Optional: add only what sounds useful to you.', nOpt_advanced: 'Optional: all of this is for later, or never.', nOpt_phone: 'Optional: chatting from your phone.', nOpt_finish: 'Nothing left to do. Open Claude Code whenever you like.', nOpt_memory: 'Needed once.', nOpt_skills: 'Optional: add only what you want.', nOpt_tools: 'Optional: add only what you want.', nOpt_workspace: 'Only if your team uses it.',
+    basicsBtn: 'Install the basics', basicsBusy: 'Setting up…', basicsAgain: 'Run it again',
+    SAY_basics: 'One press and I set up the basics: your memory folder and the useful skills below.', DONE_basics: 'The basics are ready. From here on, everything is optional.',
+    MORE_basics: 'The basics are your memory folder (plain notes I read at the start of every chat) and a few everyday skills. Nothing else on this computer changes. You can run it again safely.',
+    SAY_extras: 'Extras make me more useful. Each one says what it gives, how long it takes, and whether it needs a key.', DONE_extras: 'Your extras are ready. You can add more any time.',
+    MORE_extras: 'None of these is required. A key is like a password from another service. I open its page, tell you which button to press, and you paste the key here. Nothing is installed until you press its button.',
+    SAY_advanced: 'This part is for later, or never. Open only what you are curious about.', MORE_advanced: 'Advanced is the full list: every skill and tool, grouped by topic on the tree, plus things that need a sign-in or a manual install. Open one part at a time.',
+    f_bMem: 'A folder of plain notes I read at the start of every chat', f_bLead: 'One press sets up your memory folder and these everyday skills. Nothing else on this computer changes.', f_bWhat: 'What you get', f_bWhere: 'Where should the memory folder live?', f_bSummary: 'Choose another folder (most people never do)', f_bDoneH: 'What I just did', f_bQuiet: 'Not needed on this computer', f_bTech: 'Details for someone who can help', f_bReady: 'Ready',
+    f_s_basicsOk: 'Ready', f_s_basicsIdle: 'Not set up yet',
+    f_xLead: 'Each one says what it gives you, how long it takes, and whether it needs a key or a sign-in. Pick only what you like.', f_xNone: 'Nothing to add right now. Everything recommended is already here.', f_xFreeH: 'No key needed', f_xKeyH: 'Needs a key', f_xTime: 'Time: {0}', f_xKeyFirst: 'Add the key first, then install.', f_xKeyMissing: 'Still needs its key.',
+    b_key: 'Needs a key', b_sign: 'Needs a sign-in', b_none: 'No key needed',
+    eta_0: 'under a minute', eta_1: 'about a minute', eta_2: '1 to 3 minutes', eta_3: '3 to 5 minutes, including getting the key',
+    f_aLead: 'All of this is optional. Open one part at a time, and stop whenever you like.', f_aAllH: 'Every skill and tool', f_aAllM: 'The tree beside this shows everything by topic. You can also search the full list.', f_aAllBtn: 'Open the full list', f_aObsH: 'See your memory in Obsidian', f_aHandH: 'Needs a sign-in or a manual install', f_aHandM: 'These need something I cannot do from this page, like signing in on another site. Each one says what.', f_aAfter: 'After installing: {0}', f_aNone: 'Nothing here right now.', f_aByHand: 'Install by hand',
+    k_open: 'Open {0}', k_check: 'Check', k_checking: 'Checking…', k_badShape: 'That does not look like a key. Copy the whole key and paste it again.', k_rejected: 'The service did not accept that key. Check you copied all of it, or make a new one.',
+    k_okValid: 'The key works and is saved on this computer.', k_okFormat: 'Saved on this computer. It looks right; this service cannot be checked online.', k_okUnknown: 'Saved on this computer, but I could not check it online just now.',
+    k_saved: 'Key saved on this computer.', k_replace: 'Paste a different key', k_label: 'Key for {0}', k_generic: 'Open the service’s website, create an API key there, and paste it below.',
+    kg_FAL_KEY: 'Sign in (or sign up), press “Create Key”, give it any name, then copy the key.', kg_ELEVENLABS_API_KEY: 'Sign in (or sign up), press “Create API Key”, then copy the key.', kg_GEMINI_API_KEY: 'Sign in with Google, press “Create API key”, then copy it.', kg_TELEGRAM_BOT_TOKEN: 'Send BotFather the message /newbot, answer its two questions, then copy the long token it gives you.',
+    f_openPage: 'Open the download page', f_optMore: '{0} optional extras you can do without', f_optNote: 'You can add these later, if you want them.', rowBase: 'Base', rowHistory: 'History',
+    f_fHowH: 'How to open Claude Code', f_fS1: 'Open {0}: press ⌘ and Space together, type {0}, then press Enter. (Or open the Claude app.)', f_fS2: 'Type {0} and press Enter.', f_fHabitH: 'One habit that helps', f_fS3: 'At the end of a chat, say "done" so I save what we learned.', f_fBackH: 'To come back to this page', f_fBackM: 'Open Terminal and run:',
+    SAY_finish: 'Last step: here is how to open Claude Code.',
+    tricks: [['cheer', 'Hoo! Still here.'], ['point', 'Pick a branch, any branch.'], ['brush', 'I do love a good design.'], ['camera', 'Say cheese.'], ['key', 'Your keys are saved only on this computer.'], ['celebrate', 'Hooray!'], ['worried', 'Whoa, easy on the clicking!']],
   },
   he: {
-    linkOff: 'ההגדרה נסגרה. הריצו שוב /shufi-setup.',
+    linkOff: 'ההתקנה נסגרה. כדי לחזור, פתחו שוב את ההתקנה (shufi start).',
     langLabel: 'החלפת שפה לאנגלית', themeLabel: 'מעבר בין מצב כהה לבהיר', themeLight: 'מעבר למצב בהיר', themeDark: 'מעבר למצב לילה',
-    s_machine: 'המחשב שלכם', s_memory: 'הקן שלכם', s_skills: 'סקילים', s_tools: 'כלים', s_workspace: 'סביבת צוות', s_phone: 'טלפון וקול', s_finish: 'מתחילים להשתמש',
+    s_machine: 'המחשב שלכם', s_memory: 'הזיכרון שלכם', s_skills: 'יכולות', s_tools: 'כלים', s_workspace: 'סביבת צוות', s_phone: 'טלפון וקול', s_finish: 'מתחילים להשתמש',
     optional: 'אופציונלי', setup: 'הגדרה', setsUp: 'מגדיר איתכם', yourReply: 'התשובה שלכם', skip: 'לדלג', notNow: 'לא עכשיו', cont: 'להמשיך', back: 'חזרה',
     readMore: 'קראו עוד', readLess: 'פחות',
-    lookAt: 'להציץ במחשב', checkAgain: 'לבדוק שוב', makeNest: 'ליצור את הקן', addKit: 'להוסיף את הערכה של {0}', installX: 'להתקין את {0}', skipNow: 'לדלג בינתיים', goTo: 'לעבור אל {0}', browse: 'עוד כלים',
-    working: 'עובד…', looking: 'מציץ…', makingNest: 'יוצר…',
+    lookAt: 'להציץ במחשב', checkAgain: 'לבדוק שוב', makeNest: 'להקים את הזיכרון', addKit: 'להוסיף את הערכה של {0}', installX: 'להתקין את {0}', skipNow: 'לדלג בינתיים', goTo: 'לעבור אל {0}', browse: 'עוד כלים',
+    working: 'עובד…', looking: 'מציץ…', makingNest: 'מסדר…',
     permLine: 'קודם, מותר לי להציץ במחשב שלכם?',
     perm: [['אני רק מציץ בהתחלה.', ' שום דבר במחשב עוד לא משתנה.'], ['אני מתקין רק מה שתבחרו.', ' שום דבר אחר, בשום מקום אחר.'], ['הפתקים והמפתחות שלכם נשמרים כאן,', ' על המחשב הזה.']],
     notNowLine: 'אין בעיה. הסתכלו חופשי, אני אחכה.',
@@ -824,8 +893,8 @@ const I18N = {
     helper: 'בחרו נושא כדי לראות מה יש בו ולסמן מה להתקין.',
     installAll: 'להתקין הכול', installAllBusy: 'מתקין…', installAllDone: 'הכול מותקן', nothingMore: 'אין עוד מה להתקין',
     allN: 'להתקין {0}', backToShufi: 'חזרה אל Shufi', backToShufiLabel: 'חזרה אל Shufi',
-    skills1: 'סקיל {0}', skillsN: '{0} סקילים', tools1: 'כלי {0}', toolsN: '{0} כלים', ofInst: '{0} מתוך {1} מותקנים',
-    topicSay: '{0}. לחצו על אחד כדי לראות מה הוא עושה.', gSkills: 'סקילים', gTools: 'כלים', gAnim: 'עיצוב › אנימציה',
+    skills1: 'יכולת {0}', skillsN: '{0} יכולות', tools1: 'כלי {0}', toolsN: '{0} כלים', ofInst: '{0} מתוך {1} מותקנים',
+    topicSay: '{0}. לחצו על אחד כדי לראות מה הוא עושה.', gSkills: 'יכולות', gTools: 'כלים', gAnim: 'עיצוב › אנימציה',
     installed: 'מותקן', connected: 'מחובר', installBtn: 'להתקין', connectBtn: 'לחבר', installing: 'מתקין…', byHand: 'ידנית', needsKeyBtn: 'צריך מפתח',
     off: 'כיבוי', needsKey: 'צריך קודם מפתח', needsFirst: 'צריך קודם את {0}', manual: 'התקנה ידנית',
     prog: 'מתקין {0} מתוך {1}: {2}', doneSum: '{0} הותקנו.', failSum: 'לא הצלחנו להתקין:', manualSum: '{0} מותקנים ממקור משלהם: פתחו אחד כדי להעתיק את הפקודה שלו.', keySum: '{0} צריכים קודם מפתח: פתחו אחד כדי להוסיף אותו.',
@@ -834,41 +903,66 @@ const I18N = {
     t_core: 'יסודות', t_research: 'מחקר', t_notes: 'פתקים', t_design: 'עיצוב', t_build: 'בנייה', t_media: 'מדיה', t_animation: 'אנימציה',
     inKit: 'בערכה', inKitDetail: 'בערכת ההתחלה', treeAria: 'עץ של נושאים. כל נושא פותח את רשימת הסקילים והכלים שבו.', topicsAria: 'נושאים',
     advTitle: 'מתקדם · כל האפשרויות', advSub: 'לדלג קדימה: להתקין או לבדוק כל דבר עכשיו. הוא יופיע בעץ.', advClose: 'סגירת כל האפשרויות', advOpen: 'כל האפשרויות',
-    search: 'חיפוש סקילים וכלים', all: 'הכול', kindSkill: 'סקיל', kindTool: 'כלי', chipKit: 'הערכה של {0}', featured: 'מומלץ', featuredSub: 'בראש העץ',
+    search: 'חיפוש יכולות וכלים', all: 'הכול', kindSkill: 'יכולת', kindTool: 'כלי', chipKit: 'הערכה של {0}', featured: 'מומלץ', featuredSub: 'בראש העץ',
     nothingMatches: 'שום דבר לא תואם ל״{0}״. נסו ״מחקר״, ״מפתח״ או שם של נושא.',
     dStatus: 'מצב', dLicense: 'רישיון', dAuthor: 'מחבר', dNeeds: 'צריך', dSource: 'מקור', dMore: 'עוד כאלה', dClose: 'סגירת הפרטים', dHere: 'הנה {0}.',
     stInstalled: 'מותקן', stMissing: 'לא מותקן', stHand: 'מותקן ממקור משלו', stKey: 'צריך מפתח', stBlocked: 'צריך קודם את {0}',
     SAY_machine: 'קודם אבדוק מה כבר יש על המחשב שלכם.',
     DONE_machine: 'המחשב שלכם מוכן בשבילי.', FIX_machine: 'דבר אחד צריך תיקון לפני שנמשיך.',
-    SAY_memory: 'כאן אני זוכר אתכם. תיקייה אחת של טקסט פשוט, והיא נשארת שלכם.', DONE_memory: 'הקן מוכן. הוא שלכם, אפשר לפתוח אותו בכל רגע.',
-    SAY_skills: 'בחרו ענף כדי לראות מה עליו. סמנו מה שבא לכם, או התקינו הכול.', DONE_skills: 'הסקילים בפנים. אפשר לעבור על השאר מתי שבא לכם.',
+    SAY_memory: 'כאן אני זוכר אתכם. תיקייה אחת של טקסט פשוט, והיא נשארת שלכם.', DONE_memory: 'תיקיית הזיכרון מוכנה. היא שלכם, אפשר לפתוח אותה בכל רגע.',
+    SAY_skills: 'בחרו ענף כדי לראות מה עליו. סמנו מה שבא לכם, או התקינו הכול.', DONE_skills: 'היכולות בפנים. אפשר לעבור על השאר מתי שבא לכם.',
     SAY_tools: 'חברו את הכלים שתרצו שאשתמש בהם. אני מתקין אותם בשבילכם.', DONE_tools: 'הכלים בפנים. אפשר להוסיף עוד, או רק אחד.',
     SAY_workspace: 'בואו נחבר את סביבת העבודה של הצוות.', DONE_workspace: 'סביבת הצוות מחוברת.',
     SAY_phone: 'רוצים לדבר איתי מהטלפון? אופציונלי. בחרו טלגרם או וואטסאפ.', SAY_phoneWa: 'וואטסאפ עוד לא מוכן. טלגרם עובד כבר היום.', DONE_phone: 'הטלפון מחובר.',
-    DONE_finish: 'הכול מוכן! פתחו את Claude Code בכל מקום. אני כבר מכיר אתכם.',
-    MORE_machine: 'אני בודק מה Claude Code צריך על המחשב שלכם: Node.js, Claude Code עצמו, וכמה תוספות אופציונליות כמו git. אני רק קורא, לא משנה כלום. אם משהו חסר, אני מראה איך לתקן.',
-    MORE_memory: 'הקן הוא תיקייה אחת של פתקים בטקסט פשוט. Claude קורא אותו בתחילת כל סשן, בכל פרויקט. הקבצים שלכם ואפשר לפתוח אותם בכל רגע.',
-    MORE_skills: 'סקילים הם דברים שאני יכול לעשות בשבילכם, כמו מחקר עם מקורות או הפיכת דף אינטרנט לפתקים נקיים. הערכה היא הסט הרגיל. לכל סקיל יש דף משלו, אז אפשר להוסיף רק אחד.',
+    DONE_finish: 'הכול מוכן! עכשיו פותחים את Claude Code, ואני כבר מכיר אתכם.',
+    MORE_machine: 'אני בודק ש-Claude Code יכול לרוץ על המחשב שלכם, ומחפש כמה תוספות אופציונליות. אני רק קורא, לא משנה כלום. אם משהו חסר, אני מראה מה לעשות.',
+    MORE_memory: 'הזיכרון הוא תיקייה אחת של פתקים בטקסט פשוט. Claude קורא אותו בתחילת כל סשן, בכל פרויקט. הקבצים שלכם ואפשר לפתוח אותם בכל רגע.',
+    MORE_skills: 'יכולות הן דברים שאני יכול לעשות בשבילכם, כמו מחקר עם מקורות או הפיכת דף אינטרנט לפתקים נקיים. הערכה היא הסט הרגיל. לכל יכולת יש דף משלה, אז אפשר להוסיף רק אחת.',
     MORE_tools: 'כלים נותנים לי לפעול על המחשב, כמו לפתוח אתרים או להעלות אתר לאוויר. נושא מתקין קבוצה בבת אחת, או שבוחרים כלי אחד. כמה מהם צריכים מפתח או התחברות פעם אחת.',
     MORE_workspace: 'התחברות לידע ולקוד המשותפים של הצוות.',
     MORE_phone: 'הצעד הזה אופציונלי. קישור פרטי נותן לכם לכתוב לי מהטלפון. אפשר לדלג ועדיין להשתמש בכל השאר.',
-    MORE_finish: 'אפשר לחזור לדף הזה בכל רגע: הוא נפתח בדיוק איפה שאתם עכשיו. או לדלג על הדף ולבקש ממני ב-Claude Code להוסיף כלים וסקילים.',
+    MORE_finish: 'כדי לחזור לדף הזה, פתחו שוב את ההתקנה (shufi start): הוא נפתח בדיוק איפה שאתם עכשיו. או בקשו ממני ב-Claude Code להוסיף כלים ויכולות.',
     f_copy: 'להעתיק', f_copied: 'הועתק', f_select: 'לסמן ידנית', f_failed: 'לא הצליח', f_save: 'לשמור', f_saving: 'שומר', f_saved: 'נשמר על המחשב הזה.', f_savedShort: 'נשמר.', f_paste: 'הדביקו כאן', f_pasteFirst: 'הדביקו קודם: {0}.', f_theKey: 'את המפתח', f_secret: 'סוד',
-    f_installing: 'מתקין', f_working: 'עובד', f_connecting: 'מתחבר', f_linking: 'מקשר', f_download: 'להוריד', f_downloaded: 'הורד', f_recommended: 'מומלץ', f_optChip: 'אופציונלי', f_ready: 'מוכן', f_required: 'חובה', f_docs: 'מה זה?', f_check: 'לבדוק', f_files: 'קבצים בקן',
+    f_installing: 'מתקין', f_working: 'עובד', f_connecting: 'מתחבר', f_linking: 'מקשר', f_download: 'להוריד', f_downloaded: 'הורד', f_recommended: 'מומלץ', f_optChip: 'אופציונלי', f_ready: 'מוכן', f_required: 'חובה', f_docs: 'מה זה?', f_check: 'לבדוק', f_files: 'קבצים בתיקיית הזיכרון',
     f_s_checking: 'בודק…', f_s_fix: '{0} לתיקון', f_s_ready: '{0} מתוך {1} מוכנים', f_s_notMade: 'עוד לא נוצר', f_s_on: '{0} מתוך {1} פעילים', f_s_none: 'עוד אין פעילים', f_s_conn: '{0} מתוך {1} מחוברים', f_s_opt: 'אופציונלי', f_s_voice: 'קול', f_s_ready1: 'מוכן', f_s_next: 'מה לעשות עכשיו',
     f_mBad: '{0} פריט חובה דורש טיפול. תקנו אותו למטה ואז לחצו על לבדוק שוב.', f_mOk: 'כל מה שחובה נמצא כאן.', f_mOpt: '{0} תוספות אופציונליות חסרות, אפשר לדלג.', f_mNone: 'שום דבר לא חסר.',
-    f_fr_node: '{0} — מה ש-{1} רץ עליו', f_fr_claude: '{0}', f_fr_git: '{0} — שומר היסטוריה של הזיכרון שלכם (אופציונלי)', 'f_fr_git-identity': 'שם לשינויים שנשמרים (אופציונלי)', f_fr_bun: '{0} — רק לגשר הטלגרם', f_fr_tmux: '{0} — רק למצב תמיד-פעיל', f_fr_ffmpeg: '{0} — רק לקול', f_fr_obsidian: '{0} — לקרוא את הזיכרון כפתקים',
+    f_fr_node: 'הבסיס שמפעיל את Claude Code', f_fr_claude: '{0}', f_fr_git: 'היסטוריה של הזיכרון שלכם, כדי שלא יאבד כלום (אופציונלי)', 'f_fr_git-identity': 'שם לשינויים שנשמרים (אופציונלי)', f_fr_bun: 'עוזר קטן לצ׳אט בטלפון (אופציונלי)', f_fr_tmux: 'משאיר דברים רצים ברקע (אופציונלי)', f_fr_ffmpeg: '{0}: עוזר לצליל ולוידאו, רק בשביל קול (אופציונלי)', f_fr_obsidian: '{0}: לקרוא את הזיכרון כפתקים (אופציונלי)',
     f_nLead: 'תיקייה אחת של קבצי טקסט פשוטים ש-Claude קורא בתחילת כל סשן, בכל פרויקט. זה המוח השני שלכם.', f_nWhere: 'איפה לשמור אותו', f_nDefault: 'ברירת המחדל מצוינת. אפשר לפתוח את התיקייה ב-Obsidian אחר כך.', f_nRerun: 'להריץ שוב', f_nSafe: 'בטוח להריץ פעמיים.', f_nCreates: 'יוצר את התיקייה, מפעיל היסטוריה ואת הסקילים הבסיסיים, ומחבר את הכלים החינמיים. בטוח להריץ פעמיים.', f_nFail: 'זה לא הצליח', f_done: 'בוצע', f_look: 'דורש מבט', f_skipped: 'דולג: {0}',
     f_st_folder: 'מכין מקום לזיכרון', f_st_history: 'מפעיל היסטוריה', f_st_notes: 'מחפש את Obsidian', f_st_skills: 'מפעיל את הבסיס', f_st_tools: 'מחבר את הבסיס', f_st_checkup: 'בודק את המחשב',
     f_oTitle: 'אופציונלי: לראות אותו ב-Obsidian', f_oPh: 'נתיב לכספת ה-Obsidian שלכם, למשל ~/Documents/Notes', f_oAria: 'נתיב כספת Obsidian', f_oLink: 'לקשר', f_oOk: 'קושר. הזיכרון של Shufi מופיע עכשיו כתיקייה בתוך הכספת שלכם.', f_oBad: 'לא הצלחנו לקשר את התיקייה הזו.', f_oNone: 'Obsidian לא מותקן', f_oNoneMeta: 'אופציונלי. אפשר להתקין אותו בצעד הכלים אם רוצים לדפדף בזיכרון כפתקים.',
-    f_tLead: 'תוכנות וחיבורים ש-Claude יכול להשתמש בהם בשבילכם. לחצו על להתקין או לחבר: כל אחד אומר בשביל מה הוא. אפשר לדלג על מה שלא צריך.', f_tNoList: 'לא הצלחנו לקרוא את רשימת הכלים', f_tRestart: 'הפעילו מחדש את ההגדרה עם {0}.', f_tCount: '{0} מתוך {1} מוכנים. המומלצים מסומנים; השאר למקרה שתצטרכו.',
+    f_tLead: 'תוכנות וחיבורים ש-Claude יכול להשתמש בהם בשבילכם. לחצו על להתקין או לחבר: כל אחד אומר בשביל מה הוא. אפשר לדלג על מה שלא צריך.', f_tNoList: 'לא הצלחנו לקרוא את רשימת הכלים', f_tRestart: 'סגרו את הדף ופתחו שוב את ההתקנה (shufi start).', f_tCount: '{0} מתוך {1} מוכנים. המומלצים מסומנים; השאר למקרה שתצטרכו.',
     f_k_cli: 'תוכנה', f_k_app: 'אפליקציה', f_k_mcp: 'חיבור', f_k_repo: 'קוד',
     f_wLead: 'התחברות לידע ולקוד המשותפים של הצוות.', f_wFirst: 'ההודעה הראשונה שלכם ל-Claude', f_wFirstNote: 'פתחו את Claude Code והדביקו את זה. הוא קורא את תדריך הצוות ומספר איפה הדברים עומדים.',
     f_pChoose: 'אופציונלי. בחרו איפה לדבר עם Claude כשאתם לא ליד המחשב.', f_pTgName: 'טלגרם', f_pWaName: 'וואטסאפ', f_pTgM: 'עובד כבר היום. לוקח כמה דקות.', f_pSoon: 'בקרוב', f_pBack: 'לבחור אפליקציה אחרת', f_pWaHead: 'וואטסאפ עוד לא זמין', f_pWaBody: 'Shufi עוד לא יכול לדבר איתכם בוואטסאפ, ושום דבר בעמוד הזה לא מתחבר אליו. טלגרם עובד כבר היום.', f_pWaBtn: 'חזרה לבחירה',
     f_pLead: 'אופציונלי. אפשר לכתוב ל-Claude מטלגרם כשאתם לא ליד המחשב, ולדבר איתו במקום להקליד.', f_p1: '1 · ליצור בוט', f_p1m: 'בטלגרם, כתבו ל-BotFather ושלחו {0}.', f_p1b: 'לפתוח את BotFather', f_p2: '2 · להדביק את הטוקן שהוא נותן', f_p3: '3 · לחבר אותו', f_p3m: 'רץ על המחשב הזה.', f_p4: '4 · להגיד שלום לבוט', f_p4m: 'שלחו לו הודעה כלשהי, ואז לחצו על לבדוק.', f_pAria: 'טוקן בוט טלגרם', f_pLast: 'צעד אחרון: הדביקו את זה ב-Claude Code:', f_pNone: 'עוד שום דבר. שלחו קודם הודעה לבוט.', f_pKnow: 'דבר אחד שכדאי לדעת', f_pKnowBody: 'טלגרם מאפשרת רק לתוכנה אחת להאזין לבוט. הריצו את זה על מחשב אחד בלבד: מחשב שני בולע הודעות בשקט.', f_pVoice: 'קול', f_pVoiceN: 'לדבר איתו ולשמוע אותו עונה', f_pVoiceM: 'זיהוי הדיבור רץ על המחשב שלכם. צריך {0}.', f_pEleven: 'קולות יפים יותר (מפתח ElevenLabs), אופציונלי',
-    f_fHead: 'הכול מוכן.', f_fLead: 'אפשר לסגור את הלשונית מתי שבא לכם. מה שלמטה הוא איך משתמשים בזה מעכשיו.', f_fOpen: 'עדיין פתוח: ', f_fCmds: 'פקודות שימושיות', f_fL1: 'פתחו את Claude Code בכל תיקייה, הוא כבר מכיר אתכם.', f_fL2: 'תגידו ״done״ כשאתם מסיימים לעבוד, כדי שהוא יזכור.',
+    f_fHead: 'הכול מוכן.', f_fLead: 'אפשר לסגור את הלשונית מתי שבא לכם. מה שלמטה הוא איך משתמשים בזה מעכשיו.', f_fOpen: 'עדיין פתוח: ',
     finOpen: 'כמעט שם. עוד כמה צעדים פתוחים.',
-    tricks: [['cheer', 'הו! אני עדיין כאן.'], ['point', 'בחרו ענף, כל ענף.'], ['brush', 'אני אוהב עיצוב טוב.'], ['camera', 'חייכו לצילום.'], ['key', 'מפתחות לא עוזבים את המחשב שלכם.'], ['celebrate', 'הידד!'], ['worried', 'וואו, לאט עם הלחיצות!']],
+    /* easy setup: steps, tiers, Back / Next, keys */
+    pageTitle: 'התקנת Shufi', pageSub: 'זיכרון שמלווה אתכם לכל שיחה עם Claude Code.', s_basics: 'הבסיס', s_extras: 'תוספות מומלצות', s_advanced: 'מתקדם',
+    stepOf: 'שלב {0} מתוך {1}', navBack: 'חזרה', navNext: 'הבא', navLabel: 'חזרה והבא',
+    tier_basic: 'בסיס', tier_extras: 'מומלץ', tier_advanced: 'מתקדם',
+    nDone: 'מה שכבר מוכן: {0}', nNoneYet: 'עוד שום דבר לא הושלם, וזה בסדר גמור.', nStop: 'אפשר לעצור כאן ולחזור אחר כך. מה שכבר הותקן נשאר.',
+    nOpt_machine: 'לא חובה: הבדיקה רק מסתכלת ולא משנה כלום.', nOpt_basics: 'זה הצעד החשוב היחיד. כל מה שאחריו אופציונלי.', nOpt_extras: 'לא חובה: הוסיפו רק מה שנשמע לכם שימושי.', nOpt_advanced: 'לא חובה: כל זה לאחר כך, או בכלל לא.', nOpt_phone: 'לא חובה: שיחה איתי מהטלפון.', nOpt_finish: 'אין עוד מה לעשות. פותחים את Claude Code מתי שרוצים.', nOpt_memory: 'צריך פעם אחת.', nOpt_skills: 'לא חובה: הוסיפו רק מה שבא לכם.', nOpt_tools: 'לא חובה: הוסיפו רק מה שבא לכם.', nOpt_workspace: 'רק אם הצוות שלכם משתמש בזה.',
+    basicsBtn: 'התקן הכול הבסיסי', basicsBusy: 'מסדר…', basicsAgain: 'להריץ שוב',
+    SAY_basics: 'לחיצה אחת ואני מסדר את הבסיס: תיקיית הזיכרון והיכולות השימושיות שלמטה.', DONE_basics: 'הבסיס מוכן. מכאן הכול אופציונלי.',
+    MORE_basics: 'הבסיס הוא תיקיית הזיכרון שלכם (פתקים פשוטים שאני קורא בתחילת כל שיחה) ועוד כמה יכולות יומיומיות. שום דבר אחר במחשב לא משתנה. אפשר להריץ שוב בלי חשש.',
+    SAY_extras: 'תוספות הופכות אותי ליותר שימושי. כל אחת אומרת מה היא נותנת, כמה זמן זה לוקח, ואם צריך מפתח.', DONE_extras: 'התוספות שבחרתם מוכנות. אפשר להוסיף עוד בכל זמן.',
+    MORE_extras: 'שום דבר מזה לא חובה. מפתח הוא כמו סיסמה משירות אחר. אני פותח את הדף שלו, אומר לכם איזה כפתור ללחוץ, ואתם מדביקים כאן את המפתח. שום דבר לא מותקן עד שתלחצו על הכפתור שלו.',
+    SAY_advanced: 'החלק הזה לאחר כך, או בכלל לא. פתחו רק מה שמסקרן אתכם.', MORE_advanced: 'מתקדם זו הרשימה המלאה: כל היכולות והכלים, מחולקים לפי נושאים בעץ, ועוד דברים שדורשים התחברות או התקנה ידנית. פותחים חלק אחד בכל פעם.',
+    f_bMem: 'תיקייה של פתקים פשוטים שאני קורא בתחילת כל שיחה', f_bLead: 'לחיצה אחת מסדרת את תיקיית הזיכרון שלכם ואת היכולות היומיומיות האלה. שום דבר אחר במחשב לא משתנה.', f_bWhat: 'מה מקבלים', f_bWhere: 'איפה תהיה תיקיית הזיכרון?', f_bSummary: 'לבחור תיקייה אחרת (רוב האנשים לא צריכים)', f_bDoneH: 'מה עשיתי עכשיו', f_bQuiet: 'לא צריך במחשב הזה', f_bTech: 'פרטים למי שיעזור לכם', f_bReady: 'מוכן',
+    f_s_basicsOk: 'מוכן', f_s_basicsIdle: 'עוד לא הוקם',
+    f_xLead: 'כל אחת אומרת מה היא נותנת לכם, כמה זמן זה לוקח, ואם צריך מפתח או התחברות. בחרו רק מה שאתם אוהבים.', f_xNone: 'אין מה להוסיף כרגע. כל המומלץ כבר כאן.', f_xFreeH: 'בלי מפתח', f_xKeyH: 'צריך מפתח', f_xTime: 'זמן: {0}', f_xKeyFirst: 'קודם מוסיפים את המפתח, ואז מתקינים.', f_xKeyMissing: 'עדיין חסר לזה מפתח.',
+    b_key: 'צריך מפתח', b_sign: 'צריך התחברות', b_none: 'בלי מפתח',
+    eta_0: 'פחות מדקה', eta_1: 'בערך דקה', eta_2: '1 עד 3 דקות', eta_3: '3 עד 5 דקות, כולל השגת המפתח',
+    f_aLead: 'כל זה אופציונלי. פותחים חלק אחד בכל פעם, ועוצרים מתי שרוצים.', f_aAllH: 'כל היכולות והכלים', f_aAllM: 'העץ שלידכם מראה הכול לפי נושאים. אפשר גם לחפש ברשימה המלאה.', f_aAllBtn: 'לפתוח את הרשימה המלאה', f_aObsH: 'לראות את הזיכרון ב-Obsidian', f_aHandH: 'צריך התחברות או התקנה ידנית', f_aHandM: 'לאלה צריך משהו שאני לא יכול לעשות מהדף הזה, כמו להתחבר באתר אחר. כל אחד אומר מה.', f_aAfter: 'אחרי ההתקנה: {0}', f_aNone: 'אין כאן כלום כרגע.', f_aByHand: 'התקנה ידנית',
+    k_open: 'לפתוח את {0}', k_check: 'בדוק', k_checking: 'בודק…', k_badShape: 'זה לא נראה כמו מפתח. העתיקו את המפתח כולו והדביקו שוב.', k_rejected: 'השירות לא קיבל את המפתח הזה. בדקו שהעתקתם אותו כולו, או צרו מפתח חדש.',
+    k_okValid: 'המפתח עובד ונשמר על המחשב הזה.', k_okFormat: 'נשמר על המחשב הזה. הוא נראה תקין; את השירות הזה אי אפשר לבדוק אונליין.', k_okUnknown: 'נשמר על המחשב הזה, אבל לא הצלחתי לבדוק אותו אונליין כרגע.',
+    k_saved: 'המפתח שמור על המחשב הזה.', k_replace: 'להדביק מפתח אחר', k_label: 'מפתח עבור {0}', k_generic: 'פתחו את האתר של השירות, צרו שם מפתח (API key) והדביקו אותו כאן למטה.',
+    kg_FAL_KEY: 'התחברו (או הירשמו), לחצו על ״Create Key״, תנו לו שם כלשהו והעתיקו את המפתח.', kg_ELEVENLABS_API_KEY: 'התחברו (או הירשמו), לחצו על ״Create API Key״ והעתיקו את המפתח.', kg_GEMINI_API_KEY: 'התחברו עם חשבון Google, לחצו על ״Create API key״ והעתיקו אותו.', kg_TELEGRAM_BOT_TOKEN: 'שלחו ל-BotFather את ההודעה /newbot, ענו על שתי השאלות שלו, והעתיקו את הטוקן הארוך שהוא נותן.',
+    f_openPage: 'לפתוח את דף ההורדה', f_optMore: '{0} תוספות אופציונליות, אפשר בלעדיהן', f_optNote: 'אפשר להוסיף אותן אחר כך, אם תרצו.', rowBase: 'בסיס', rowHistory: 'היסטוריה',
+    f_fHowH: 'איך פותחים את Claude Code', f_fS1: 'פתחו את {0}: לחצו יחד על ⌘ ורווח, הקלידו {0} ולחצו Enter. (או פתחו את אפליקציית Claude.)', f_fS2: 'הקלידו {0} ולחצו Enter.', f_fHabitH: 'הרגל אחד שעוזר', f_fS3: 'בסוף שיחה, כתבו ״סיימתי״ (done) כדי שאשמור מה שלמדנו.', f_fBackH: 'כדי לחזור לדף הזה', f_fBackM: 'פתחו את Terminal והריצו:',
+    SAY_finish: 'הצעד האחרון: ככה פותחים את Claude Code.',
+    tricks: [['cheer', 'הו! אני עדיין כאן.'], ['point', 'בחרו ענף, כל ענף.'], ['brush', 'אני אוהב עיצוב טוב.'], ['camera', 'חייכו לצילום.'], ['key', 'המפתחות שלכם נשמרים רק על המחשב הזה.'], ['celebrate', 'הידד!'], ['worried', 'וואו, לאט עם הלחיצות!']],
   },
 };
 function tr(key, ...args) {
@@ -952,7 +1046,7 @@ setInterval(beat, 3000); beat();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
 window.addEventListener('focus', beat);
 
-const state = { cfg: null, profile: null, preflight: [], skills: [], tools: [], telegram: null, current: null, setupResult: null, scanned: false, reach: 0, online: true, busy: false, over: null, more: false };
+const state = { advOpen: {}, savedKeys: new Set(), cfg: null, profile: null, preflight: [], skills: [], tools: [], telegram: null, current: null, setupResult: null, scanned: false, reach: 0, online: true, busy: false, over: null, more: false };
 const DEFAULT_PROFILE = {
   product: 'Shufi', title: 'Set up Shufi', subtitle: 'Memory that follows you into every Claude Code session.',
   steps: ['machine', 'memory', 'skills', 'tools', 'phone', 'finish'],
@@ -960,7 +1054,7 @@ const DEFAULT_PROFILE = {
 };
 async function refresh(parts = ['cfg', 'preflight', 'skills', 'tools', 'telegram']) {
   const jobs = {
-    cfg: async () => { state.cfg = await api('/api/state'); state.profile = { ...DEFAULT_PROFILE, ...((state.cfg && state.cfg.profile) || {}) }; },
+    cfg: async () => { state.cfg = await api('/api/state'); (state.cfg.secrets_set || []).forEach((k) => state.savedKeys.add(k)); state.profile = { ...DEFAULT_PROFILE, ...((state.cfg && state.cfg.profile) || {}) }; },
     preflight: async () => { state.preflight = (await api('/api/preflight')).checks || []; },
     skills: async () => { state.skills = (await api('/api/skills')).skills || []; },
     tools: async () => { state.tools = (await api('/api/tools')).tools || []; },
@@ -971,13 +1065,17 @@ async function refresh(parts = ['cfg', 'preflight', 'skills', 'tools', 'telegram
 }
 
 /* ---- steps ------------------------------------------------------------------ */
+/* `tier` groups the steps for the person doing them: Basic (one press), Recommended extras (cards), Advanced (opt in). */
 const STEP_DEFS = {
-  machine: { title: 'Your computer', optional: false },
-  memory: { title: 'Your nest', optional: false },
+  machine: { title: 'Your computer', optional: false, tier: 'basic' },
+  basics: { title: 'The basics', optional: false, tier: 'basic' },
+  extras: { title: 'Recommended extras', optional: true, tier: 'extras' },
+  advanced: { title: 'Advanced', optional: true, tier: 'advanced' },
+  memory: { title: 'Your memory', optional: false },
   skills: { title: 'Skills', optional: false },
   tools: { title: 'Tools', optional: false },
   workspace: { title: 'Team workspace', optional: false },
-  phone: { title: 'Phone & voice', optional: true },
+  phone: { title: 'Phone & voice', optional: true, tier: 'advanced' },
   finish: { title: 'Start using it', optional: false },
 };
 const isOwlEdition = (p) => /^Shufi$/.test((p && p.product) || 'Shufi');
@@ -988,7 +1086,13 @@ function stepTitle(id, english) {
   return (LANG === 'he' && !english && I18N.he['s_' + id]) || (STEP_DEFS[id] && STEP_DEFS[id].title) || id;
 }
 const productName = () => (state.profile && state.profile.product) || 'Shufi';
-function stepList() { return ((state.profile && state.profile.steps) || DEFAULT_PROFILE.steps).filter((id) => STEP_DEFS[id]); }
+/* The Shufi edition walks the three tiers whatever the profile lists: the old memory / skills / tools steps
+   became Basics, Extras and Advanced. An edition that is not Shufi keeps the steps its profile names. */
+function stepList() {
+  const p = state.profile || {}, ids = (p.steps || DEFAULT_PROFILE.steps).filter((id) => STEP_DEFS[id]);
+  if (!isOwlEdition(p)) return ids;
+  return ['machine', 'basics', 'extras', 'advanced'].concat(ids.includes('workspace') ? ['workspace'] : [], ids.includes('phone') ? ['phone'] : [], ['finish']);
+}
 function teamTools() { return state.tools.filter((t) => t.category === 'workspace'); }
 function generalTools() { return state.tools.filter((t) => t.category !== 'workspace'); }
 function hubReady() { if (state.setupResult) return true; return Boolean(state.cfg && state.cfg.hub_exists); }
@@ -1004,6 +1108,16 @@ function stepStatus(id) {
       if (!pf.length) return { s: 'idle', line: tr('f_s_checking') };
       return bad ? { s: 'warn', line: tr('f_s_fix', bad) } : { s: 'ok', line: tr('f_s_ready', ok, pf.length) };
     }
+    case 'basics': {
+      if (!hubReady()) return { s: 'idle', line: tr('f_s_basicsIdle') };
+      return installable(kitItems()).length ? { s: 'warn', line: tr('f_s_basicsIdle') } : { s: 'ok', line: tr('f_s_basicsOk') };
+    }
+    case 'extras': {
+      const list = extraItems(), on = list.filter((i) => itemState(i) === 'installed').length;
+      if (!list.length) return { s: 'ok', line: '—' };
+      return { s: on === list.length ? 'ok' : (on ? 'warn' : 'idle'), line: tr('f_s_on', on, list.length) };
+    }
+    case 'advanced': return { s: 'idle', line: tr('f_s_opt') };
     case 'memory': return hubReady() ? { s: 'ok', line: shortPath(state.cfg.hub) } : { s: 'idle', line: tr('f_s_notMade') };
     case 'skills': {
       const own = state.skills.filter((s) => !s.install);
@@ -1058,10 +1172,39 @@ const TOPIC_DEF = [
 const topicLabel = (key) => tr('t_' + key);
 const SUBNAMES = { animation: 'Animation' };   // catalog `subgroup` -> label, so search finds a twig by its name
 
+/* Hebrew name and one-line description for the items a first-time user meets by default (basics and
+   recommended extras). Anything not listed keeps the catalog's own English text. */
+const ITEM_HE = {
+  'skill:shufi-design': ['Shufi Design (עיצוב)', 'מתכננת אתר או מסך כחמישה-שישה כיוונים חיים, ואתם בוחרים'],
+  'skill:done': ['סיכום שיחה', 'שומרת מה שקרה, כדי שלא יאבד כלום'],
+  'skill:setup-for-me': ['הגדרה בשבילכם', 'Claude מגדיר הכול בעצמו; אתם רק עושים מפתחות והתחברויות'],
+  'skill:memory-consolidation': ['איחוד זיכרון', 'הופכת שיחות אחרונות לזיכרון מתמשך'],
+  'skill:wiki-article': ['מאמר ידע', 'שומרת מה שהבנתם כפתק קצר'],
+  'skill:grill-me': ['חקירת תוכנית', 'שואלת על התוכנית שלכם עד שהיא מחזיקה מים'],
+  'skill:learn': ['למידה', 'שומרת תובנות מספרים וקורסים'],
+  'skill:eli5': ['הסבר עם תמונות', 'מסבירה עם תמונות במקום קירות של טקסט'],
+  'skill:defuddle': ['ניקוי דף אינטרנט', 'הופכת דף אינטרנט לטקסט נקי וקריא'],
+  'skill:qmd': ['חיפוש בכל מה שכתבתם', 'מחפשת בכל הפתקים והמסמכים שלכם'],
+  'skill:research-notebook': ['מחקר עם מקורות', 'חוקרת נושא ומצטטת את המקורות'],
+  'skill:council': ['מועצת יועצים', 'בוחנת החלטה גדולה מכמה זוויות'],
+  'skill:media-gen': ['יצירת תמונות ווידאו', 'יוצרת תמונות ווידאו מתיאור במילים'],
+  'tool:playwright': ['דפדפן ל-Claude', 'נותן ל-Claude לגלוש באתרים אמיתיים: לפתוח דפים, ללחוץ ולמלא טפסים'],
+  'tool:context7': ['תיעוד עדכני', 'תיעוד עדכני לכל ספריית קוד, כדי שהתשובות לא יתיישנו'],
+  'tool:qmd': ['חיפוש בפתקים', 'מחפש בכל מה שכתבתם, לפי משמעות ולפי מילים'],
+  'tool:defuddle': ['ניקוי דפי אינטרנט', 'הופך דף אינטרנט לטקסט נקי, כדי ש-Claude יקרא רק את העיקר'],
+  'tool:git': ['היסטוריית שמירות', 'שומר היסטוריה של תיקיית הזיכרון, כדי שלא יאבד כלום'],
+  'tool:github': ['GitHub', 'עבודה עם GitHub מתוך Claude'],
+  'tool:notebooklm': ['NotebookLM', 'מחקר עמוק עם תשובות מצוטטות מהמקורות שנתתם'],
+  'tool:ffmpeg': ['עיבוד שמע ווידאו', 'ממיר וחותך וידאו ואודיו ומוציא מהם צליל'],
+  'tool:obsidian': ['Obsidian', 'קוראים את תיקיית הזיכרון כפתקים מקושרים, עם חיפוש'],
+  'tool:supabase': ['Supabase', 'נותן ל-Claude להסתכל על מסדי הנתונים שלכם ולעבוד איתם'],
+  'tool:vercel': ['Vercel', 'מעלה אתרים ואפליקציות לאוויר ישר מ-Claude'],
+};
+const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };
 function allItems() {
   const out = [];
-  state.skills.forEach((s) => out.push({ key: 'skill:' + s.id, kind: 'skill', id: s.id, name: s.name, desc: s.description || '', cat: s.category || 'core', sub: s.subgroup || null, raw: s }));
-  state.tools.filter((t) => t.category !== 'workspace').forEach((t) => out.push({ key: 'tool:' + t.id, kind: 'tool', id: t.id, name: t.name, desc: t.why || '', cat: t.category || 'core', sub: null, raw: t }));
+  state.skills.forEach((s) => { const t = heText('skill', s.id, s.name, s.description || ''); out.push({ key: 'skill:' + s.id, kind: 'skill', id: s.id, name: t.name, desc: t.desc, cat: s.category || 'core', sub: s.subgroup || null, raw: s }); });
+  state.tools.filter((t) => t.category !== 'workspace').forEach((tl) => { const t = heText('tool', tl.id, tl.name, tl.why || ''); out.push({ key: 'tool:' + tl.id, kind: 'tool', id: tl.id, name: t.name, desc: t.desc, cat: tl.category || 'core', sub: null, raw: tl }); });
   return out;
 }
 const itemByKey = (key) => allItems().find((i) => i.key === key);
@@ -1095,6 +1238,41 @@ const countTxt = (list) => {
 const doneCount = (list) => list.filter((i) => itemState(i) === 'installed').length;
 const installable = (list) => list.filter((i) => itemState(i) === 'missing');
 const kitItems = () => allItems().filter((i) => i.raw.default && i.kind === 'skill');
+
+/* ---- recommended extras: everything is read from the catalogs' own fields ---------
+   A card is only offered when this page can really finish it with one click (or when it is already
+   installed): a skill that is switched on here, a tool that can be installed or connected here. What
+   needs a sign-in on another site, or a command, lives in Advanced and says so. */
+const NOT_AS_EXTRA = new Set(['voice']);   // voice lives in the phone step, which is its own opt-in
+const keyNamesOf = (it) => (it.kind === 'skill' ? (it.raw.requires || []) : []);
+const needsKey = (it) => keyNamesOf(it).length > 0 || (it.kind === 'tool' && Boolean(it.raw.secret || (it.raw.mcp && it.raw.mcp.header_secret)));
+const needsSignIn = (it) => it.kind === 'tool' && /sign.?in|log.?in|התחבר/i.test(it.raw.after || '');
+function oneClick(it) {
+  const st = itemState(it);
+  if (st === 'installed') return true;
+  if (it.kind === 'skill') return !it.raw.install && st !== 'blocked';
+  return it.raw.kind === 'mcp' ? it.raw.can_connect !== false : it.raw.can_install !== false && it.raw.state !== 'no-installer';
+}
+function isRecommended(it) {
+  const r = it.raw;
+  if (it.cat === 'workspace' || NOT_AS_EXTRA.has(it.id) || needsSignIn(it) || !oneClick(it)) return false;
+  if (it.kind === 'skill') return !r.default && !r.install && !r.detect && (r.recommended === true || needsKey(it));   // default skills are the basics
+  return Boolean(r.default || r.featured || r.recommended);
+}
+const extraItems = () => allItems().filter(isRecommended);
+/* what is left for Advanced: things that need a sign-in, a command, or a download page */
+const handItems = () => allItems().filter((it) => !isRecommended(it) && (needsSignIn(it) || itemState(it) === 'external' || itemState(it) === 'manual') && !NOT_AS_EXTRA.has(it.id));
+/* rough time, from what the item is and whether getting a key is part of it */
+const etaOf = (it) => (needsKey(it) ? 'eta_3' : it.kind === 'skill' ? 'eta_0' : it.raw.kind === 'mcp' ? 'eta_1' : 'eta_2');
+
+/* Where to get each key: the exact address, in the service's own words. The label is read from the service's own
+   documentation; the buttons on a page that sits behind a sign-in could not be checked from here. */
+const KEY_GUIDE = {
+  FAL_KEY: { site: 'fal.ai', url: 'https://fal.ai/dashboard/keys' },
+  ELEVENLABS_API_KEY: { site: 'ElevenLabs', url: 'https://elevenlabs.io/app/developers/api-keys' },
+  GEMINI_API_KEY: { site: 'Google AI Studio', url: 'https://aistudio.google.com/apikey' },
+  TELEGRAM_BOT_TOKEN: { site: 'BotFather', url: 'https://t.me/BotFather' },
+};
 const short = (it) => it.name.replace(/\s*\(.*?\)\s*/g, '').trim();
 const topicList = (key) => {
   const d = topicsData();
@@ -1295,7 +1473,7 @@ function tagEl(key, label, x, y, w, sub) {
   t.addEventListener('click', () => openTopic(key, t));
   return t;
 }
-const COMPUTER_ROWS = [['claude', 'Claude Code', { i: 'claudecode' }], ['node', 'Node.js', { l: 'No' }], ['git', 'git', { l: 'git' }], ['obsidian', 'Obsidian', { i: 'obsidian' }]];
+const COMPUTER_ROWS = [['claude', 'Claude Code', { i: 'claudecode' }], ['node', tr('rowBase'), { l: '•' }], ['git', tr('rowHistory'), { l: '•' }], ['obsidian', 'Obsidian', { i: 'obsidian' }]];   // plain words, no program names
 function buildScene() {
   MSVG = mk('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute;width:0;height:0;overflow:hidden' }, document.body);
   const wrap = $('#scenewrap'), scene = $('#scene'), back = $('#back'), items = $('#items');
@@ -1400,9 +1578,9 @@ function paintTree() {
    ========================================================================== */
 function paintTop() {
   const p = state.profile, ids = stepList(), n = ids.length, cur = ids.indexOf(state.current);
-  document.title = p.title || 'Shufi Setup';
+  document.title = (p.title === DEFAULT_PROFILE.title ? tr('pageTitle') : p.title) || 'Shufi Setup';
   $('#brand').textContent = p.product || 'Shufi'; $('#mark-tag').textContent = tr('setup');
-  $('#title').textContent = p.title || ''; $('#subtitle').textContent = p.subtitle || '';
+  $('#title').textContent = (p.title === DEFAULT_PROFILE.title ? tr('pageTitle') : p.title) || ''; $('#subtitle').textContent = (p.subtitle === DEFAULT_PROFILE.subtitle ? tr('pageSub') : p.subtitle) || '';
   const prog = $('#prog'); prog.querySelectorAll('.knot').forEach((k) => k.remove());
   $('.seam', prog).style.insetInline = (50 / n) + '%';
   let last = -1;
@@ -1443,36 +1621,28 @@ function setLine(t) {
   ln.textContent = t; if (!rm) { ln.classList.remove('pop'); void ln.offsetWidth; ln.classList.add('pop'); }
 }
 function say(text, p) { state.over = text; if (p) pose(p); setLine(text); }
-const LPOSE = { machine: ['point', 'happy'], memory: ['cheer', 'happy'], skills: ['working', 'celebrate'], tools: ['point', 'happy'], workspace: ['point', 'happy'], phone: ['key', 'happy'], finish: ['happy', 'celebrate'] };
+const LPOSE = { machine: ['point', 'happy'], basics: ['cheer', 'celebrate'], extras: ['point', 'happy'], advanced: ['point', 'brush'], memory: ['cheer', 'happy'], skills: ['working', 'celebrate'], tools: ['point', 'happy'], workspace: ['point', 'happy'], phone: ['key', 'happy'], finish: ['happy', 'celebrate'] };
 
-/* The two buttons for the open step. The primary is the next real action; the
-   second is Skip or Back. */
+/* The step's one big action (the primary) and, rarely, a quiet alternative. Back and Next are not here:
+   they are always on screen (see paintNav), so a step never has to offer "continue" itself. */
 function plan(id) {
-  const ids = stepList(), i = ids.indexOf(id), nextId = ids[i + 1], prevId = ids[i - 1];
-  const next = () => go(nextId, { focus: true }), backB = prevId ? { l: tr('back'), run: () => go(prevId, { focus: true }) } : null;
-  const skip = nextId ? { l: tr('skip'), run: next } : null;
-  const cont = nextId ? { l: tr('cont'), run: next } : null;
   const st = stepStatus(id).s;
   switch (id) {
     case 'machine':
       if (!state.scanned) return { pri: { l: tr('lookAt'), run: doScan }, sec: { l: tr('notNow'), run: notNow }, perm: true };
-      return st === 'ok' ? { pri: cont, sec: backB } : { pri: { l: tr('checkAgain'), run: doScan }, sec: skip };
-    case 'memory': return hubReady() ? { pri: cont, sec: backB } : { pri: { l: tr('makeNest'), run: doNest }, sec: skip };
-    case 'skills': {
-      const kit = installable(kitItems());
-      return kit.length ? { pri: { l: tr('addKit', productName()), run: addKit }, sec: st === 'ok' ? backB : skip } : { pri: cont, sec: backB };
-    }
+      return st === 'ok' ? {} : { pri: { l: tr('checkAgain'), run: doScan } };
+    case 'basics': return st === 'ok' ? {} : { pri: { l: tr('basicsBtn'), run: doNest, big: true } };
+    case 'memory': return hubReady() ? {} : { pri: { l: tr('makeNest'), run: doNest } };
+    case 'skills': { const kit = installable(kitItems()); return kit.length ? { pri: { l: tr('addKit', productName()), run: addKit } } : {}; }
     case 'tools': {
       const feat = allItems().find((x) => x.kind === 'tool' && x.raw.featured);
-      if (feat && itemState(feat) === 'missing') return { pri: { l: tr('installX', short(feat)), run: () => installRows([feat], short(feat)) }, sec: st === 'ok' ? backB : skip };
-      return { pri: cont, sec: backB };
+      return feat && itemState(feat) === 'missing' ? { pri: { l: tr('installX', short(feat)), run: () => installRows([feat], short(feat)) } } : {};
     }
-    case 'phone': return { pri: st === 'ok' ? cont : { l: tr('skipNow'), run: next }, sec: backB };
     case 'finish': {
-      const missing = ids.filter((x) => x !== 'finish' && !STEP_DEFS[x].optional && stepStatus(x).s !== 'ok');
-      return missing.length ? { pri: { l: tr('goTo', stepTitle(missing[0])), run: () => go(missing[0], { focus: true }) }, sec: backB } : { pri: { l: tr('browse'), run: () => advShow(true) }, sec: backB };
+      const ids = stepList(), missing = ids.filter((x) => x !== 'finish' && !STEP_DEFS[x].optional && stepStatus(x).s !== 'ok');
+      return missing.length ? { pri: { l: tr('goTo', stepTitle(missing[0])), run: () => go(missing[0], { focus: true }) } } : {};
     }
-    default: return { pri: cont, sec: backB };
+    default: return {};
   }
 }
 function lineFor(id, p) {
@@ -1481,6 +1651,7 @@ function lineFor(id, p) {
   const st = stepStatus(id).s;
   if (id === 'finish' && st !== 'ok') return { t: tr('finOpen'), p: 'working' };
   if (id === 'machine' && state.scanned && st !== 'ok' && state.preflight.length) return { t: tr('FIX_machine'), p: 'worried' };
+  if (id === 'basics' && state.setupFailure) return { t: tr('f_nFail'), p: 'worried' };
   if (id === 'phone' && phoneView() === 'whatsapp') return { t: tr('SAY_phoneWa'), p: 'point' };
   if (st === 'ok') return { t: tr('DONE_' + id), p: b };
   return { t: tr('SAY_' + id), p: a };
@@ -1489,13 +1660,35 @@ function renderGuide(keepLine) {
   const id = state.current; if (!id) return;
   const p = plan(id), pb = $('#primary'), sb = $('#shufi-sec');
   pb.textContent = state.busy ? tr('working') : (p.pri ? p.pri.l : ''); pb.disabled = state.busy || !state.online || !p.pri; pb._run = p.pri && p.pri.run; pb.hidden = !p.pri;
+  pb.classList.toggle('big', Boolean(p.pri && p.pri.big));
   $('.you-lbl').hidden = !p.pri;
   sb.hidden = !p.sec; sb.disabled = state.busy || !state.online;
-  if (p.sec) { sb.innerHTML = esc(p.sec.l) + '<kbd class="kk">2</kbd>'; sb._run = p.sec.run; }
+  if (p.sec) { sb.textContent = p.sec.l; sb._run = p.sec.run; }
   $('#perm').hidden = !p.perm;
   if (state.online && (!keepLine || state.over == null)) { const L = lineFor(id, p); setLine(L.t); pose(L.p); state.over = null; }
   $('#more-text').textContent = tr('MORE_' + id);
   $('#read-more').textContent = tr(state.more ? 'readLess' : 'readMore');
+  paintNav(Boolean(p.pri));
+}
+
+/* ---- where am I: "Step X of Y", what is done / optional, Back and Next ---------------
+   Back and Next never leave the screen. Next is the orange button when the step has no bigger action
+   of its own (its work is done, or optional), so the way forward is always one obvious press. */
+const hasKey = (k) => I18N.en[k] != null;
+function paintNav(hasPrimary) {
+  const ids = stepList(), id = state.current, i = ids.indexOf(id), n = ids.length;
+  if (i < 0) return;
+  $('#stepof').textContent = tr('stepOf', i + 1, n);
+  const tier = STEP_DEFS[id] && STEP_DEFS[id].tier, chip = $('#steptier');
+  chip.hidden = !tier; chip.textContent = tier ? tr('tier_' + tier) : ''; chip.className = 'chip' + (tier ? ' tier-' + tier : '');
+  const back = $('#nav-back'), next = $('#nav-next'), wait = state.busy || !state.online;
+  $('span', back).textContent = tr('navBack'); $('span', next).textContent = tr('navNext');
+  back.disabled = i <= 0 || wait; next.disabled = i >= n - 1 || wait;
+  next.className = 'btn ' + (hasPrimary ? 'sec' : 'pri');
+  $('#stepnav').setAttribute('aria-label', tr('navLabel'));
+  const done = ids.filter((x) => x !== id && x !== 'finish' && stepStatus(x).s === 'ok').map((x) => stepTitle(x));
+  const li = (cls, t) => el('li', { className: cls, textContent: t });
+  $('#stepnote').replaceChildren(li('sn-done', done.length ? tr('nDone', done.join(', ')) : tr('nNoneYet')), ...(hasKey('nOpt_' + id) ? [li('sn-opt', tr('nOpt_' + id))] : []), li('sn-stop', tr('nStop')));
 }
 async function runPrimary() { const b = $('#primary'); if (state.busy || !state.online || !b._run || b.disabled) return; await b._run(); }
 function notNow() { say(tr('notNowLine'), 'happy'); const t = tr('notNowLine'); setTimeout(() => { if (state.over === t) { state.over = null; renderGuide(false); } }, 2200); }
@@ -1525,7 +1718,7 @@ async function addKit() {
 function setLink(on) {
   if (on === state.online) return;
   state.online = on; document.body.classList.toggle('offline', !on);
-  ['#treecol', '#stepform', '#topic', '#prog', '#rightcol'].forEach((s) => { const n = $(s); if (n) n.inert = !on; });
+  ['#treecol', '#stepform', '#topic', '#prog', '#rightcol', '#stepfoot'].forEach((s) => { const n = $(s); if (n) n.inert = !on; });
   if (!on) { state.over = tr('linkOff'); setLine(tr('linkOff')); pose('worried'); closeDetail(true); renderGuide(true); }
   else { state.over = null; renderGuide(false); }
 }
@@ -1545,8 +1738,8 @@ function go(id, opts = {}) {
 }
 /* the tree grows once the steps reach Skills (or anything is already installed) */
 function paintReveal() {
-  const ids = stepList(), at = ids.indexOf('skills');
-  const reached = at < 0 || state.reach >= at;
+  const ids = stepList(), at = Math.min(...['skills', 'advanced'].map((x) => ids.indexOf(x)).filter((x) => x >= 0).concat([99]));   // the tree grows where the full list starts
+  const reached = at === 99 || state.reach >= at;
   $('#treebar').classList.toggle('off', !reached); $('#topics-m').classList.toggle('off', !reached);
   if (reached && TREE && !TREE.shown) {
     TREE.shown = true; requestAnimationFrame(() => { fitScene(); revealTree(); setTimeout(paintTree, 50); });
@@ -1594,23 +1787,59 @@ function sw(checked, disabled, onChange, label) {
   input.addEventListener('change', () => onChange(input));
   return el('label', { className: 'sw' }, input, el('span'));
 }
+/* A key the page can fetch for you: the exact address (opens in a new tab), the one button to press there, a paste field,
+   and Check. Check asks the server whether the key looks right (and, where the service has a free "who am I" call, whether
+   the service accepts it), and only then saves it on this computer. Nothing is saved from a key the service refused. */
+const keyNote = {};   // env name -> the last "saved" sentence, kept across redraws
 function secretField(name, label, help) {
-  const input = el('input', { type: 'password', placeholder: tr('f_paste'), autocomplete: 'off' });
-  input.setAttribute('aria-label', label || name);
-  const b = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_save') });
-  const msg = el('div', { className: 'msg', role: 'status' });
-  b.addEventListener('click', async () => {
-    const value = input.value.trim(); if (!value) return;
-    const done = busy(b, tr('f_saving'));
-    try { await post('/api/secret', { name, value }); input.value = ''; msg.className = 'msg ok'; msg.textContent = tr('f_saved'); }
-    catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; }
-    done();
-  });
-  return el('div', { className: 'field' }, el('div', { className: 'fl', dir: 'auto', textContent: label || name }), el('div', { className: 'inline' }, input, b), help ? el('div', { className: 'note', dir: 'auto', textContent: help }) : null, msg);
+  const g = KEY_GUIDE[name], shown = label || tr('k_label', name);
+  const box = el('div', { className: 'kguide' });
+  const draw = (replace) => {
+    box.replaceChildren();
+    if (state.savedKeys.has(name) && !replace) {
+      const again = el('button', { type: 'button', className: 'lnk', textContent: tr('k_replace') });
+      again.addEventListener('click', () => draw(true));
+      box.append(el('div', { className: 'msg ok', role: 'status', dir: 'auto', textContent: keyNote[name] || tr('k_saved') }), again);
+      return;
+    }
+    if (g) box.append(el('div', { className: 'kstep' }, el('span', { className: 'k', textContent: '1' }), el('div', {},
+      el('a', { className: 'sbtn', href: g.url, target: '_blank', rel: 'noopener', textContent: tr('k_open', g.site) }),
+      el('div', { className: 'note', dir: 'auto', textContent: hasKey('kg_' + name) ? tr('kg_' + name) : tr('k_generic') }))));
+    else box.append(el('div', { className: 'note', dir: 'auto', textContent: tr('k_generic') }));
+    const input = el('input', { type: 'password', placeholder: tr('f_paste'), autocomplete: 'off' });
+    input.setAttribute('aria-label', shown);
+    const b = el('button', { className: 'sbtn pri', type: 'button', textContent: tr('k_check') });
+    const msg = el('div', { className: 'msg', role: 'status' });
+    const check = async () => {
+      const value = input.value.trim();
+      if (!value) { msg.className = 'msg bad'; msg.textContent = tr('f_pasteFirst', shown); input.focus(); return; }
+      const done = busy(b, tr('k_checking')); msg.textContent = '';
+      try {
+        const c = await post('/api/secret/check', { name, value });
+        if (c.verdict === 'invalid') { msg.className = 'msg bad'; msg.textContent = tr(c.reason === 'shape' ? 'k_badShape' : 'k_rejected'); input.focus(); done(); return; }
+        await post('/api/secret', { name, value });
+        state.savedKeys.add(name); input.value = '';
+        keyNote[name] = tr(c.verdict === 'valid' ? 'k_okValid' : c.verdict === 'format' ? 'k_okFormat' : 'k_okUnknown');
+        done(); repaint();
+      } catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; done(); }
+    };
+    b.addEventListener('click', check);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    box.append(el('div', { className: 'kstep' }, el('span', { className: 'k', textContent: g ? '2' : '1' }), el('div', {},
+      el('div', { className: 'inline' }, input, b), help ? el('div', { className: 'note', dir: 'auto', textContent: help }) : null, msg)));
+  };
+  draw(false);
+  return box;
 }
 const INSTALLABLE = ['bun', 'tmux', 'ffmpeg', 'obsidian'];
-const FR_NAMES = { node: ['Node.js', 'Claude Code'], claude: ['Claude Code'], git: ['git'], bun: ['Bun'], tmux: ['tmux'], ffmpeg: ['ffmpeg'], obsidian: ['Obsidian'] };
+const FR_NAMES = { claude: ['Claude Code'], ffmpeg: ['ffmpeg'], obsidian: ['Obsidian'] };   // product names only; the plain-words rows carry no program name
 const friendly = (c) => { const k = 'f_fr_' + c.id; return I18N.en[k] ? tf(k, ...(FR_NAMES[c.id] || [])) : c.label; };   // names inside the sentence stay left to right
+/* A "how to get it" line from the server: an address becomes a button that opens that page; a command stays a copyable line. */
+function manualNode(text) {
+  const m = /https?:\/\/[^\s)]+/.exec(text || '');
+  if (m) return el('a', { className: 'sbtn', href: m[0], target: '_blank', rel: 'noopener', textContent: tr('f_openPage') });
+  return copyCmd(text || '');
+}
 function installLegacy(tool) {
   const b = el('button', { className: 'sbtn', type: 'button', textContent: tr('installBtn') });
   b.addEventListener('click', async () => {
@@ -1618,7 +1847,7 @@ function installLegacy(tool) {
     try {
       const r = await post('/api/install-tool', { tool });
       if (r.ok) { state.preflight = (await api('/api/preflight?refresh=1')).checks || []; state.busy = false; state.over = null; repaint(); return; }
-      if (r.error === 'no-installer') { state.busy = false; b.replaceWith(copyCmd(r.manual || ('see ' + (r.url || '')))); renderGuide(false); return; }
+      if (r.error === 'no-installer') { state.busy = false; b.replaceWith(manualNode(r.manual || r.url || '')); renderGuide(false); return; }
       done(); b.textContent = tr('f_failed');
     } catch (e) { done(); b.textContent = e.message; }
   });
@@ -1669,6 +1898,67 @@ function toolCard(t) {
 const SETUP_STEP_KEYS = ['folder', 'history', 'notes', 'skills', 'tools', 'checkup'];
 const stepLabel = (st) => (SETUP_STEP_KEYS.includes(st.id) ? tr('f_st_' + st.id) : st.label);
 
+/* Linking a memory folder into an Obsidian vault (only when Obsidian is on this computer). */
+function obsidianBlock() {
+  const obs = state.preflight.find((c) => c.id === 'obsidian');
+  if (!(obs && obs.ok)) return [frow('', tr('f_oNone'), tr('f_oNoneMeta'))];
+  const vIn = el('input', { type: 'text', placeholder: tr('f_oPh'), value: shortPath((state.cfg && state.cfg.obsidian_vault) || '') });
+  vIn.setAttribute('aria-label', tr('f_oAria'));
+  const b = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_oLink') });
+  const msg = el('div', { className: 'msg', role: 'status' });
+  b.addEventListener('click', async () => {
+    const done = busy(b, tr('f_linking'));
+    try {
+      const r = await post('/api/config', { obsidian_vault: vIn.value.trim() });
+      state.cfg = { ...state.cfg, ...(r.config || {}) };
+      const ok = r.vault_link && r.vault_link.linked;
+      msg.className = 'msg ' + (ok ? 'ok' : 'bad');
+      msg.textContent = ok ? tr('f_oOk') : tr('f_oBad');
+    } catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; }
+    done();
+  });
+  return [el('div', { className: 'inline' }, vIn, b), msg];
+}
+/* A closed-summary of what went wrong, for the person who helps: kept out of the main text. */
+const techDetails = (text) => el('details', { className: 'opt' }, el('summary', { textContent: tr('f_bTech') }), el('p', { className: 'note', dir: 'auto', textContent: text }));
+/* A recommended-extra card: what it gives, how long, key or sign-in, then its own button. */
+function extraCard(it) {
+  const st = itemState(it), done = st === 'installed', key = needsKey(it), ing = INSTALLING.has(it.key), isMcp = it.kind === 'tool' && it.raw.kind === 'mcp';
+  const card = el('div', { className: 'tcard xcard' }); card.dataset.state = done ? 'ready' : 'idle'; card.dataset.item = it.key;
+  const badge = done ? el('span', { className: 'chip ok', textContent: tr(isMcp ? 'connected' : 'installed') }) : el('span', { className: 'chip' + (key ? ' warn' : ' ok-soft'), textContent: tr(key ? 'b_key' : 'b_none') });
+  card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: it.name }), badge), el('div', { className: 'why', dir: 'auto', textContent: it.desc }));
+  if (!done) card.append(el('div', { className: 'meta' }, el('span', { textContent: tr('f_xTime', tr(etaOf(it))) })));
+  const names = key ? (keyNamesOf(it).length ? keyNamesOf(it) : []) : [];
+  const keysReady = names.every((k) => state.savedKeys.has(k));
+  names.forEach((k) => card.append(secretField(k, tr('k_label', it.name))));   // shows "saved" once the key is on this computer
+  const msg = el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] || '' });
+  if (!done) {
+    const b = el('button', { className: 'sbtn pri', type: 'button', textContent: tr(isMcp ? 'connectBtn' : 'installBtn') });
+    if (ing) { b.disabled = true; b.replaceChildren(el('i', { className: 'spin' }), document.createTextNode(' ' + tr('installing'))); }
+    else if (!keysReady) { b.disabled = true; card.append(el('div', { className: 'note', textContent: tr('f_xKeyFirst') })); }
+    b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; installRows([it], short(it)); });
+    card.append(el('div', { className: 'acts' }, b));
+  }
+  card.append(msg);
+  return card;
+}
+/* Advanced: something this page cannot finish alone. Say what, and give the way (a button, a link or a command). */
+function handCard(it) {
+  const r = it.raw, st = itemState(it), card = el('div', { className: 'tcard' }); card.dataset.item = it.key;
+  const kind = needsSignIn(it) ? 'b_sign' : 'f_aByHand';
+  card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: it.name }), el('span', { className: st === 'installed' ? 'chip ok' : 'chip', textContent: st === 'installed' ? tr('installed') : tr(kind) })), el('div', { className: 'why', dir: 'auto', textContent: it.desc }));
+  if (st !== 'installed') {
+    if (it.kind === 'skill') (r.install || []).forEach((c) => card.append(copyCmd(c)));
+    else if (oneClick(it)) {
+      const isMcp = r.kind === 'mcp', b = el('button', { className: 'sbtn pri', type: 'button', textContent: tr(isMcp ? 'connectBtn' : 'installBtn') });
+      b.addEventListener('click', () => { if (!b.disabled) { b.disabled = true; installRows([it], short(it)); } });
+      card.append(el('div', { className: 'acts' }, b));
+    } else if (r.manual) card.append(manualNode(r.manual));
+  }
+  if (r.after) card.append(el('div', { className: 'note', dir: 'auto', textContent: tr('f_aAfter', r.after) }));
+  if (ERR[it.key]) card.append(el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] }));
+  return card;
+}
 /* The phone step opens on a choice. Telegram is the real flow; WhatsApp is an honest "coming soon". */
 function phoneView() {
   if (state.phoneChoice) return state.phoneChoice;
@@ -1709,16 +1999,73 @@ function phoneSoon() {
 const FORMS = {
   machine() {
     if (!state.scanned) return null;
-    const pf = state.preflight, bad = pf.filter((c) => c.required && !c.ok), opt = pf.filter((c) => !c.required && !c.ok);
+    /* Only what matters is shown: the things Claude needs, and what is already here. A missing extra is a
+       quiet line with no command and no button; the "git identity" row is never shown (setup never needs one). */
+    const pf = state.preflight.filter((c) => c.id !== 'git-identity'), bad = pf.filter((c) => c.required && !c.ok), opt = pf.filter((c) => !c.required && !c.ok);
     const out = fhead(stepTitle('machine'), bad.length ? tr('f_mBad', bad.length) : tr('f_mOk') + ' ' + (opt.length ? tr('f_mOpt', opt.length) : tr('f_mNone')));
-    bad.concat(opt, pf.filter((c) => c.ok)).forEach((c) => {
-      const dot = c.ok ? 'ok' : (c.required ? 'bad' : 'warn');
-      const extra = [];
-      if (!c.ok && INSTALLABLE.includes(c.id)) extra.push(installLegacy(c.id));
-      else extra.push(el('span', { className: 'chip ' + dot, textContent: c.ok ? tr('f_ready') : (c.required ? tr('f_required') : tr('f_optChip')) }));
-      out.push(frow(dot, friendly(c), c.detail || '', ...extra));
-      if (!c.ok && c.fix && !INSTALLABLE.includes(c.id)) out.push(copyCmd(c.fix));
+    bad.concat(pf.filter((c) => c.ok)).forEach((c) => {
+      const dot = c.ok ? 'ok' : 'bad';
+      out.push(frow(dot, friendly(c), '', el('span', { className: 'chip ' + dot, textContent: c.ok ? tr('f_ready') : tr('f_required') })));
+      if (!c.ok && c.fix) out.push(manualNode(c.fix));
     });
+    if (opt.length) {
+      const d = el('details', {}, el('summary', { textContent: tr('f_optMore', opt.length) }), el('p', { className: 'note', textContent: tr('f_optNote') }));
+      opt.forEach((c) => d.append(frow('warn', friendly(c), '')));
+      out.push(d);
+    }
+    return out;
+  },
+  basics() {
+    /* Tier 1. One press (the big button under the owl) sets up the memory folder and the everyday skills. */
+    const out = fhead(stepTitle('basics'), tr('f_bLead'));
+    const ready = hubReady(), kit = kitItems();
+    out.push(el('div', { className: 'sl', textContent: tr('f_bWhat') }));
+    const list = el('div', { className: 'rlist' });
+    list.append(frow(ready ? 'ok' : '', tr('s_memory'), tr('f_bMem')));
+    kit.forEach((it) => list.append(frow(itemState(it) === 'installed' ? 'ok' : '', short(it), it.desc)));
+    out.push(list);
+    if (state.setupFailure) out.push(frow('bad', tr('f_nFail'), ''), techDetails(state.setupFailure));
+    if (state.setupResult && state.setupResult.steps) {
+      out.push(el('div', { className: 'sl', textContent: tr('f_bDoneH') }));
+      state.setupResult.steps.forEach((st) => {
+        const quiet = st.ok && st.detail && st.detail.skipped;
+        out.push(frow(st.ok ? 'ok' : 'warn', stepLabel(st), st.ok ? (quiet ? tr('f_bQuiet') : tr('f_done')) : tr('f_look')));
+        if (!st.ok && st.error) out.push(techDetails(st.error));
+      });
+    }
+    /* the folder is almost never changed: it sits behind a summary, not in the way */
+    const hubIn = el('input', { type: 'text', value: shortPath((state.cfg && state.cfg.hub) || (state.profile && state.profile.hub_default) || ''), id: 'hub-path' });
+    hubIn.setAttribute('aria-label', tr('f_bWhere'));
+    out.push(el('details', { className: 'opt' }, el('summary', { textContent: tr('f_bSummary') }), el('div', { className: 'body' }, el('div', { className: 'field' }, el('label', { htmlFor: 'hub-path', textContent: tr('f_bWhere') }), hubIn, el('div', { className: 'note', textContent: tr('f_nDefault') })))));
+    if (ready) {
+      const again = el('button', { className: 'sbtn', type: 'button', textContent: tr('basicsAgain') });
+      again.addEventListener('click', doNest);
+      out.push(el('div', { className: 'inline' }, again, el('span', { className: 'note', textContent: tr('f_nSafe') })));
+    }
+    return out;
+  },
+  extras() {
+    /* Tier 2. Cards: what it gives you, how long, key or sign-in. Every install is its own visible press. */
+    const items = extraItems(), out = fhead(stepTitle('extras'), tr('f_xLead'));
+    if (!items.length) { out.push(el('p', { className: 'note', textContent: tr('f_xNone') })); return out; }
+    const free = items.filter((i) => !needsKey(i)), keyed = items.filter(needsKey);
+    if (free.length) out.push(el('div', { className: 'sl', textContent: tr('f_xFreeH') }), el('div', { className: 'xlist' }, ...free.map(extraCard)));
+    if (keyed.length) out.push(el('div', { className: 'sl', textContent: tr('f_xKeyH') }), el('div', { className: 'xlist' }, ...keyed.map(extraCard)));
+    return out;
+  },
+  advanced() {
+    /* Tier 3. Everything is opt-in, one part at a time (each part is a closed summary). */
+    const out = fhead(stepTitle('advanced'), tr('f_aLead'));
+    const part = (id, title, ...body) => {
+      const d = el('details', { className: 'opt' }, el('summary', { textContent: title }), el('div', { className: 'body' }, ...body.filter(Boolean)));
+      d.open = Boolean(state.advOpen[id]); d.addEventListener('toggle', () => { state.advOpen[id] = d.open; });
+      return d;
+    };
+    const all = el('button', { type: 'button', className: 'sbtn', textContent: tr('f_aAllBtn') }); all.addEventListener('click', () => advShow(true));
+    out.push(part('all', tr('f_aAllH'), el('p', { className: 'note', textContent: tr('f_aAllM') }), all));
+    out.push(part('obs', tr('f_aObsH'), ...obsidianBlock()));
+    const hand = handItems();
+    out.push(part('hand', tr('f_aHandH'), el('p', { className: 'note', textContent: tr('f_aHandM') }), ...(hand.length ? hand.map(handCard) : [el('p', { className: 'note', textContent: tr('f_aNone') })])));
     return out;
   },
   memory() {
@@ -1735,26 +2082,7 @@ const FORMS = {
     if (state.setupResult && state.setupResult.steps) {
       state.setupResult.steps.forEach((st) => out.push(frow(st.ok ? 'ok' : 'warn', stepLabel(st), st.ok ? (st.detail && st.detail.skipped ? tr('f_skipped', st.detail.reason) : tr('f_done')) : (st.error || tr('f_look')))));
     }
-    const obs = state.preflight.find((c) => c.id === 'obsidian');
-    out.push(el('div', { className: 'sl', textContent: tr('f_oTitle') }));
-    if (obs && obs.ok) {
-      const vIn = el('input', { type: 'text', placeholder: tr('f_oPh'), value: shortPath((state.cfg && state.cfg.obsidian_vault) || '') });
-      vIn.setAttribute('aria-label', tr('f_oAria'));
-      const b = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_oLink') });
-      const msg = el('div', { className: 'msg', role: 'status' });
-      b.addEventListener('click', async () => {
-        const done = busy(b, tr('f_linking'));
-        try {
-          const r = await post('/api/config', { obsidian_vault: vIn.value.trim() });
-          state.cfg = { ...state.cfg, ...(r.config || {}) };
-          const ok = r.vault_link && r.vault_link.linked;
-          msg.className = 'msg ' + (ok ? 'ok' : 'bad');
-          msg.textContent = ok ? tr('f_oOk') : tr('f_oBad');
-        } catch (e) { msg.className = 'msg bad'; msg.textContent = e.message; }
-        done();
-      });
-      out.push(el('div', { className: 'inline' }, vIn, b), msg);
-    } else out.push(frow('', tr('f_oNone'), tr('f_oNoneMeta')));
+    out.push(el('div', { className: 'sl', textContent: tr('f_oTitle') }), ...obsidianBlock());
     return out;
   },
   skills() {
@@ -1767,7 +2095,7 @@ const FORMS = {
   },
   tools() {
     const list = generalTools(), out = fhead(stepTitle('tools'), tr('f_tLead'));
-    if (!list.length) { out.push(frow('warn', tr('f_tNoList'), tf('f_tRestart', '/shufi-setup'))); return out; }
+    if (!list.length) { out.push(frow('warn', tr('f_tNoList'), tr('f_tRestart'))); return out; }
     const ready = list.filter((t) => t.state === 'ready').length;
     out.push(el('p', { className: 'note', textContent: tr('f_tCount', ready, list.length) }));
     list.forEach((t) => out.push(toolCard(t)));
@@ -1795,17 +2123,26 @@ const FORMS = {
     back.addEventListener('click', () => pickPhone('choose'));
     out.push(back);
     out.push(el('div', { className: 'sl', textContent: 'Telegram' }));
+    /* a small helper program the Telegram link runs on: offered only when it is missing, and only on a press */
+    const helper = state.preflight.find((c) => c.id === 'bun');
+    if (helper && !helper.ok) out.push(frow('warn', friendly(helper), '', installLegacy('bun')));
     out.push(frow('', tr('f_p1'), tf('f_p1m', '/newbot'), el('a', { className: 'sbtn', href: 'https://t.me/BotFather', target: '_blank', rel: 'noopener', textContent: tr('f_p1b') })));
     const tok = el('input', { type: 'password', placeholder: '123456789:AA…', autocomplete: 'off' }); tok.setAttribute('aria-label', tr('f_pAria'));
-    const save = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_save') });
+    const save = el('button', { className: 'sbtn pri', type: 'button', textContent: tr('k_check') });
     const tmsg = el('div', { className: 'msg', role: 'status' });
     save.addEventListener('click', async () => {
-      const done = busy(save, tr('f_saving'));
-      try { await post('/api/telegram-token', { value: tok.value.trim() }); tok.value = ''; tmsg.className = 'msg ok'; tmsg.textContent = tr('f_savedShort'); }
-      catch (e) { tmsg.className = 'msg bad'; tmsg.textContent = e.message; }
+      const value = tok.value.trim();
+      if (!value) { tmsg.className = 'msg bad'; tmsg.textContent = tr('f_pasteFirst', tr('f_pAria')); tok.focus(); return; }
+      const done = busy(save, tr('k_checking'));
+      try {
+        const c = await post('/api/secret/check', { name: 'TELEGRAM_BOT_TOKEN', value });
+        if (c.verdict === 'invalid') { tmsg.className = 'msg bad'; tmsg.textContent = tr(c.reason === 'shape' ? 'k_badShape' : 'k_rejected'); tok.focus(); done(); return; }
+        await post('/api/telegram-token', { value });
+        tok.value = ''; tmsg.className = 'msg ok'; tmsg.textContent = tr(c.verdict === 'valid' ? 'k_okValid' : 'k_okUnknown');
+      } catch (e) { tmsg.className = 'msg bad'; tmsg.textContent = e.message; }
       done();
     });
-    out.push(el('div', { className: 'field' }, el('div', { className: 'fl', textContent: tr('f_p2') }), el('div', { className: 'inline' }, tok, save), tmsg));
+    out.push(el('div', { className: 'field' }, el('div', { className: 'fl', textContent: tr('f_p2') }), el('div', { className: 'note', dir: 'auto', textContent: tr('kg_TELEGRAM_BOT_TOKEN') }), el('div', { className: 'inline' }, tok, save), tmsg));
     const conn = el('button', { className: 'sbtn', type: 'button', textContent: tr('connectBtn') });
     conn.addEventListener('click', async () => {
       const done = busy(conn, tr('f_connecting'));
@@ -1848,10 +2185,16 @@ const FORMS = {
       missing.forEach((m, i) => { const a = el('button', { type: 'button', className: 'lnk', textContent: stepTitle(m) }); a.addEventListener('click', () => go(m, { focus: true })); note.append(i ? document.createTextNode(', ') : '', a); });
       out.push(note);
     }
-    const ul = el('ul', { className: 'dlist' });
-    (p.lines || []).forEach((line, i) => ul.append(el('li', {}, el('span', { className: 'k', textContent: String(i + 1) }), el('div', { dir: 'auto', textContent: d.lines[i] === line ? tr('f_fL' + (i + 1)) : line }))));
-    out.push(ul, el('div', { className: 'sl', textContent: tr('f_fCmds') }));
-    (p.commands || ['/shufi-setup', '/done']).forEach((c) => out.push(copyCmd(c)));
+    /* The real last step: how to open Claude Code, in plain words, with a copy button. */
+    const li = (n, ...kids) => el('li', {}, el('span', { className: 'k', textContent: String(n) }), el('div', { dir: 'auto' }, ...kids));
+    out.push(el('div', { className: 'sl', textContent: tr('f_fHowH') }));
+    out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fS1', 'Terminal')), li(2, tf('f_fS2', 'claude'), copyCmd('claude'))));
+    out.push(el('div', { className: 'sl', textContent: tr('f_fHabitH') }), el('p', { className: 'note', dir: 'auto', textContent: tr('f_fS3') }));
+    out.push(el('div', { className: 'sl', textContent: tr('f_fBackH') }), el('p', { className: 'note', textContent: tr('f_fBackM') }), copyCmd('shufi start'));
+    /* an edition that brings its own lines or commands keeps them, after the steps above */
+    const own = (p.lines || []).filter((line, i) => d.lines[i] !== line);
+    if (own.length) { const ul = el('ul', { className: 'dlist' }); own.forEach((line, i) => ul.append(li(i + 3, line))); out.push(ul); }
+    (p.commands || []).forEach((c) => out.push(copyCmd(c)));
     return out;
   },
 };
@@ -2067,7 +2410,7 @@ function detailNodes(it) {
   if (st === 'external') (r.install || []).forEach((c) => extra.append(copyCmd(c)));
   if (st === 'manual' && r.manual) extra.append(copyCmd(r.manual));
   if (st === 'installed' && !t) {
-    (r.requires || []).forEach((k) => extra.append(secretField(k, k + ' — ' + it.name)));
+    (r.requires || []).forEach((k) => extra.append(secretField(k, tr('k_label', it.name))));
     const off = el('button', { type: 'button', className: 'ibtn', textContent: tr('off') });
     off.addEventListener('click', async () => {
       off.disabled = true;
@@ -2178,6 +2521,8 @@ let trick = 0, pokeTimer = 0;
 function wireShell() {
   $('#primary').addEventListener('click', (e) => { e.currentTarget.blur(); runPrimary(); });
   $('#shufi-sec').addEventListener('click', (e) => { const b = e.currentTarget; b.blur(); if (!state.busy && state.online && b._run) b._run(); });
+  const step = (d) => { const ids = stepList(), j = ids.indexOf(state.current) + d; if (!state.busy && state.online && ids[j]) go(ids[j], { focus: true }); };
+  $('#nav-back').addEventListener('click', () => step(-1)); $('#nav-next').addEventListener('click', () => step(1));
   $('#read-more').addEventListener('click', (e) => { state.more = !state.more; $('#more-text').hidden = !state.more; e.currentTarget.setAttribute('aria-expanded', String(state.more)); e.currentTarget.textContent = tr(state.more ? 'readLess' : 'readMore'); });
   $('#sh-win').addEventListener('click', () => {
     if (state.busy || !state.online) return;
@@ -2200,7 +2545,6 @@ function wireShell() {
     }
     if (e.metaKey || e.ctrlKey || e.altKey || inField) return;
     if (e.key === '/') { e.preventDefault(); advShow(true); }
-    else if (e.key === '2') { const b = $('#shufi-sec'); if (!b.hidden && !b.disabled && !state.busy && b._run) { e.preventDefault(); b._run(); } }
   });
 }
 function paintStatic() {
