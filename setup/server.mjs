@@ -1586,9 +1586,18 @@ async function handleToolsInstall(req, res) {
       return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(m.output || m.error), tool: toolStatus(tool) });
     }
     const r = await runAsync('claude', ['plugin', 'install', pl.name], { timeout: 180_000 });
+    if (!r.ok) return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(r.output || r.error), tool: toolStatus(tool) });
+    // The skills that go with it (catalog `skills`, e.g. connect-app) are switched on in the same press.
+    const skillsOn = [];
+    for (const id of Array.isArray(tool.skills) ? tool.skills : []) {
+      if (!SKILLS_CATALOG.some((s) => s.id === id && !s.install)) continue;
+      const m2 = await materializeSkill(id, true);
+      if (m2 && m2.ok) skillsOn.push(id);
+    }
     const row = toolStatus(tool);
-    if (!r.ok) return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(r.output || r.error), tool: row });
-    return sendJSON(res, 200, { ok: true, tool: row, detail: tool.after || 'Installed' });
+    // Claude Code said yes but does not list the plugin as on: say so instead of claiming a ready card.
+    if (!row.installed) return sendJSON(res, 200, { ok: false, error: 'installed, but Claude Code does not list it as on yet: close Claude Code, open it again, then press Check again', tool: row, skills_on: skillsOn });
+    return sendJSON(res, 200, { ok: true, tool: row, skills_on: skillsOn, detail: tool.after || 'Installed' });
   }
 
   // cli / app

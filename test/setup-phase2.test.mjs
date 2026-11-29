@@ -165,3 +165,75 @@ test('say: the README table is generated from the catalog and up to date (fix: n
   assert.match(t, /<summary>בעברית: תגיד ← מה קורה<\/summary>/);
   assert.doesNotMatch(t.replace(/<\/?(details|summary)>/g, '').replace(/<!-- say-table:(start|end) -->/g, ''), /<[a-z]/, 'no raw < in the table (GitHub would eat it)');
 });
+
+// ---- the Composio press, end to end against a stub `claude` in a copy of the plugin --------
+function pluginCopy() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-cp-'));
+  for (const d of ['setup', 'skills', 'optional-skills']) fs.cpSync(path.join(ROOT, d), path.join(root, d), { recursive: true });
+  return root;
+}
+function stubClaude(writesSettings) {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-stub-'));
+  const enable = writesSettings ? `mkdir -p "$HOME/.claude"; printf '{"enabledPlugins":{"composio@composio":true}}' > "$HOME/.claude/settings.json"` : ':';
+  fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\necho "$*" >> "$HOME/claude-calls.log"\ncase "$1 $2" in "plugin install") ${enable} ;; esac\n[ "$1" = --version ] && echo "2.1.325 (Claude Code)"\nexit 0\n`, { mode: 0o755 });
+  return bin;
+}
+function serve(root, bin) {
+  return new Promise((resolve, reject) => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-ch-'));
+    const child = spawn(process.execPath, [path.join(root, 'setup', 'server.mjs')], { env: { PATH: bin + ':' + process.env.PATH, HOME: home, JARVIS_NO_OPEN: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let buf = '';
+    const timer = setTimeout(() => { child.kill(); reject(new Error('server did not start')); }, 15000);
+    child.stdout.on('data', (d) => { buf += d; const m = buf.match(/http:\/\/127\.0\.0\.1:(\d+)\/\?t=([0-9a-f]+)/); if (m) { clearTimeout(timer); resolve({ child, home, base: `http://127.0.0.1:${m[1]}`, token: m[2] }); } });
+  });
+}
+const post = (s, p, body) => fetch(s.base + p, { method: 'POST', headers: { 'x-jarvis-token': s.token, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+
+test('composio press: runs the two catalog commands, switches on connect-app, and reports ready only when Claude Code lists it', async () => {
+  const root = pluginCopy();
+  const s = await serve(root, stubClaude(true));
+  try {
+    const r = await post(s, '/api/tools/install', { id: 'composio' });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.tool.state, 'ready');
+    assert.deepEqual(r.skills_on, ['connect-app']);
+    assert.ok(fs.existsSync(path.join(root, 'skills', 'connect-app', 'SKILL.md')), 'connect-app switched on with it');
+    const calls = fs.readFileSync(path.join(s.home, 'claude-calls.log'), 'utf8');
+    assert.match(calls, /^plugin marketplace add ComposioHQ\/composio-plugin-cc$/m);
+    assert.match(calls, /^plugin install composio@composio$/m);
+    // a second press changes nothing
+    const again = await post(s, '/api/tools/install', { id: 'composio' });
+    assert.equal(again.detail, 'Already installed');
+  } finally { s.child.kill(); }
+});
+
+test('composio press: when Claude Code does not list the plugin afterwards, the card says so instead of "ready"', async () => {
+  const s = await serve(pluginCopy(), stubClaude(false));
+  try {
+    const r = await post(s, '/api/tools/install', { id: 'composio' });
+    assert.equal(r.ok, false);
+    assert.match(r.error, /does not list it as on yet/);
+    assert.notEqual(r.tool.state, 'ready');
+  } finally { s.child.kill(); }
+});
+
+test('composio: `solo` keeps it out of every install-all and bundle button', () => {
+  assert.equal(tools.find((t) => t.id === 'composio').solo, true);
+  assert.match(page, /const installable = \(list\) => list\.filter\(\(i\) => itemState\(i\) === 'missing' && !i\.raw\.solo\);/);
+  // and installRows itself drops it from any group of more than one, whatever the caller passes
+  assert.match(page, /list = list\.filter\(\(i\) => itemState\(i\) === 'missing' && \(list\.length === 1 \|\| !i\.raw\.solo\)\);/);
+});
+
+test('launcher: `shufi doctor` with the plugin present prints the real part-by-part lines (Node path), and writes nothing', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-doc-')), home = path.join(t, 'home'), bin = path.join(t, 'bin');
+  fs.mkdirSync(home); fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\ncase "$1 $2" in\n  "--version "*) echo "2.1.325 (Claude Code)";;\n  "auth status") echo '{"loggedIn": true}';;\n  "plugin list") echo '[{"id":"shufi@shufi","installPath":${JSON.stringify(ROOT)}}]';;\nesac\nexit 0\n`, { mode: 0o755 });
+  fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+  for (const [lang, re] of [['he', /לפי חלקים:\n  ✓ מוח \(Claude Code\): מוכן\.[\s\S]*  · זיכרון: להגדיר\.[\s\S]*\n  \d מוכנים, \d להגדיר, 0 שבורים\n/], ['en', /Part by part:\n  ✓ Brain \(Claude Code\): ready\.[\s\S]*  · Memory: to set up\.[\s\S]*\n  \d ready, \d to set up, 0 broken\n/]]) {
+    const r = spawnSync('sh', [path.join(ROOT, 'bin', 'shufi'), 'doctor'], { env: { HOME: home, PATH: bin + ':/usr/bin:/bin', SHUFI_LANG: lang }, encoding: 'utf8', timeout: 60000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, re, lang);
+    assert.doesNotMatch(r.stdout, /after Shufi is installed|אחרי ששופי מותקן/, 'the Node path, not the fallback');
+  }
+  assert.deepEqual(fs.readdirSync(home), [], 'plain doctor changes nothing');
+});
