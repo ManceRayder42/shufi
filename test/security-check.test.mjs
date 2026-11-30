@@ -80,7 +80,7 @@ test('catalog: BugHunter is a copy-command card only, MIT from the raw LICENSE, 
   assert.match(b.note, /Copyright \(c\) 2026 Sachin Sharma/);
   assert.match(b.note, /08e7a233aef636d778555076f339270dd8f86928/);
   assert.match(b.note, /not bundled, never run by this page/);
-  for (const l of ['en', 'he']) assert.match(b.warn[l], /elementalsouls\/Claude-BugHunter/);
+  assert.match(b.warn.en, /elementalsouls\/Claude-BugHunter/); assert.match(b.warn.he, /elementalsouls/);
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills', 'bughunter')) && !fs.existsSync(path.join(ROOT, 'optional-skills', 'bughunter')), 'not bundled');
   assert.match(page, /'skill:bughunter': \[/);
   const notice = read('NOTICE.md');

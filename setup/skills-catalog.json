@@ -801,7 +801,7 @@
       "category": "dev",
       "warn": {
         "en": "Only for apps you own or may test. Install only from elementalsouls/Claude-BugHunter: copies under other accounts with the same name are not the original.",
-        "he": "רק לאפליקציות שלכם או שמותר לכם לבדוק. להתקין רק מ-⁦elementalsouls/Claude-BugHunter⁩: עותקים בשם זהה בחשבונות אחרים הם לא המקור."
+        "he": "רק לאפליקציות שלכם או שמותר לכם לבדוק. להתקין רק מהחשבון ⁦elementalsouls⁩. עותקים בשם זהה בחשבונות אחרים הם לא המקור."
       },
       "install": [
         "claude plugin marketplace add elementalsouls/Claude-BugHunter",
