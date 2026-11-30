@@ -156,6 +156,21 @@ const TOOLS_CATALOG = (() => {
   }
 })();
 
+// Goal bundles (setup/goal-bundles.json): cards like "Research" or "Making content" that
+// group existing catalog entries by what a person wants to get done. Read-only data: every
+// install still goes through the per-item endpoints and their allowlists. A ref that names
+// no catalog entry is dropped here, so a stale bundle can never offer something unknown.
+function loadGoals(file = path.join(__dirname, 'goal-bundles.json'), skills = SKILLS_CATALOG, tools = TOOLS_CATALOG) {
+  let parsed;
+  try { parsed = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return []; }
+  const known = new Set([...skills.map((s) => 'skill:' + s.id), ...tools.map((t) => 'tool:' + t.id)]);
+  return (Array.isArray(parsed.goals) ? parsed.goals : [])
+    .filter((g) => g && typeof g.id === 'string' && g.name && Array.isArray(g.items))
+    .map((g) => ({ id: g.id, name: g.name, gives: g.gives || {}, eta: g.eta || {}, items: g.items.filter((ref) => known.has(ref)) }))
+    .filter((g) => g.items.length);
+}
+const GOALS = loadGoals();
+
 const ALLOWED_SECRETS = new Set(SKILLS_CATALOG.flatMap((s) => s.requires || []));
 
 const TOKEN = crypto.randomBytes(24).toString('hex');
@@ -1149,6 +1164,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/telegram-install') return await handleTelegramInstall(req, res);
     if (req.method === 'GET' && url.pathname === '/api/telegram-status') return handleTelegramStatus(req, res);
     if (req.method === 'GET' && url.pathname === '/api/skills') return handleSkillsList(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/goals') return sendJSON(res, 200, { ok: true, goals: GOALS });
     if (req.method === 'POST' && url.pathname === '/api/skills') return await handleSkillsSet(req, res);
     if (req.method === 'POST' && url.pathname === '/api/setup-all') return await handleSetupAll(req, res);
     if (req.method === 'POST' && url.pathname === '/api/install-tool') return await handleInstallTool(req, res);

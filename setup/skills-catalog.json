@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-skill install catalog for the /shufi-setup page. One entry per skill the plugin can install individually (replaces the old core/research/media category toggles). Every license/author claim here was checked against a primary source (a local LICENSE file, or upstream raw.githubusercontent.com/<owner>/<repo>/<branch>/LICENSE) -- never a README claim or blog post. See setup/server.mjs's report-back for the exact sources read. `id` must match the skill's directory name under skills/ (or optional-skills/ when disabled). Entries that carry an `install` array (animation bundle, Modern Web Guidance) are RECOMMENDED EXTERNAL installs: no directory under skills/ or optional-skills/, no toggle on the page, only copyable upstream install commands. Their license was read from the upstream LICENSE file unless the entry's `note` says otherwise. Their `id` therefore does not map to a directory. Optional `subgroup` (e.g. \"animation\" under category \"design\") nests a row as a sub-branch inside its category on the setup page; the category must also have at least one row without a subgroup.",
+  "_comment": "Per-skill install catalog for the /shufi-setup page. One entry per skill the plugin can install individually (replaces the old core/research/media category toggles). Every license/author claim here was checked against a primary source (a local LICENSE file, or upstream raw.githubusercontent.com/<owner>/<repo>/<branch>/LICENSE) -- never a README claim or blog post. See setup/server.mjs's report-back for the exact sources read. `id` must match the skill's directory name under skills/ (or optional-skills/ when disabled). Entries that carry an `install` array (animation bundle, Modern Web Guidance) are RECOMMENDED EXTERNAL installs: no directory under skills/ or optional-skills/, no toggle on the page, only copyable upstream install commands. Their license was read from the upstream LICENSE file unless the entry's `note` says otherwise. Their `id` therefore does not map to a directory. An external row that also carries `recommended: true` (Find Skills) gets a Recommended-extras card that shows its command to copy; the page never runs it. Optional `subgroup` (e.g. \"animation\" under category \"design\") nests a row as a sub-branch inside its category on the setup page; the category must also have at least one row without a subgroup.",
   "skills": [
     {
       "id": "shufi-design",
@@ -717,6 +717,29 @@
         "claude plugin install last30days@last30days-skill"
       ],
       "details": "Pulls recent posts and engagement on a topic from public sources and summarizes what people actually say. Optional keys add X and TikTok."
+    },
+    {
+      "id": "find-skills",
+      "name": "Find Skills (find more skills)",
+      "description": "Finds a ready-made skill for what you want to do, and installs it when you say yes",
+      "say": {
+        "he": ["יש סקיל שיודע לערוך קבצי PDF?","מחפש סקילים מוכנים, מראה מה מצא, ומתקין רק את מה שאישרתם"],
+        "en": ["Is there a skill that can edit PDFs?","It finds ready-made skills and installs only the one you approve"]
+      },
+      "url": "https://github.com/vercel-labs/skills/tree/main/skills/find-skills",
+      "license": "MIT",
+      "author": "Vercel, Inc.",
+      "note": "Recommended external install, not bundled. MIT ('Copyright (c) 2026 Vercel, Inc.') read from the upstream raw LICENSE file (raw.githubusercontent.com/vercel-labs/skills/main/LICENSE) on 2026-11-30, at commit 281623211e5a315d8c60dc08bf5cd911c1d8fd46. The command was run end to end in a throwaway HOME on 2026-11-30: it installs ~/.agents/skills/find-skills and links it into Claude Code, Codex and Cursor, with no prompts.",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": false,
+      "recommended": true,
+      "category": "core",
+      "install": [
+        "npx skills add vercel-labs/skills --skill find-skills -g -y -a claude-code codex cursor"
+      ],
+      "details": "When you ask 'is there a skill for X?' it searches the open skills directory (skills.sh), shows the matches with their source, and installs the one you pick. Each skill it finds is someone else's work: read what it does before you say yes."
     }
   ]
 }
