@@ -15,21 +15,21 @@
       "id": "research",
       "name": { "he": "מחקר", "en": "Research" },
       "gives": {
-        "he": "חוקר נושא, קורא דפים נקיים, מחפש בפתקים שלכם ומצטט מקורות",
-        "en": "Researches a topic, reads clean pages, searches your notes and cites its sources"
+        "he": "חוקר נושא, קורא דפים נקיים וקבצי Word, PowerPoint ו-Excel, מחפש בפתקים שלכם ומצטט מקורות",
+        "en": "Researches a topic, reads clean pages and Word, PowerPoint and Excel files, searches your notes and cites its sources"
       },
       "eta": { "he": "2 עד 4 דקות", "en": "2 to 4 minutes" },
-      "items": ["skill:defuddle", "tool:defuddle", "skill:qmd", "tool:qmd", "tool:context7", "skill:council", "skill:knowledge-pack", "skill:research-notebook", "tool:notebooklm", "skill:research-last30days"]
+      "items": ["skill:defuddle", "tool:defuddle", "skill:qmd", "tool:qmd", "tool:context7", "skill:council", "skill:knowledge-pack", "skill:research-notebook", "tool:notebooklm", "skill:research-last30days", "skill:office-docs", "tool:anydoc"]
     },
     {
       "id": "content",
       "name": { "he": "יצירת תוכן", "en": "Making content" },
       "gives": {
-        "he": "מוריד סרטונים, מסתכל לתוכם, ויוצר תמונות ווידאו מתיאור במילים",
-        "en": "Downloads videos, looks inside them, and makes images and video from a description"
+        "he": "מוריד סרטונים, מסתכל לתוכם, קורא מצגות ומסמכים, ויוצר תמונות ווידאו מתיאור במילים",
+        "en": "Downloads videos, looks inside them, reads decks and documents, and makes images and video from a description"
       },
       "eta": { "he": "3 עד 5 דקות", "en": "3 to 5 minutes" },
-      "items": ["skill:video-download", "tool:yt-dlp", "skill:video-analysis", "tool:ffmpeg", "skill:eli5", "skill:media-gen", "skill:media-nano-banana"]
+      "items": ["skill:video-download", "tool:yt-dlp", "skill:video-analysis", "tool:ffmpeg", "skill:eli5", "skill:media-gen", "skill:media-nano-banana", "skill:office-docs", "tool:anydoc"]
     },
     {
       "id": "websites",

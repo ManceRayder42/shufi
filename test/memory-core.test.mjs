@@ -13,6 +13,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkMemory, renderReport, parsePatterns, classifySpan, runCheck } from '../hooks/lib/memory-check-core.mjs';
 import { unwrapPrompt, detectCorrection, buildInstruction } from '../hooks/lib/correction-core.mjs';
+import { folderTerms, mentions, fitIndex, budgetFrom, HOOK_CAP } from '../hooks/lib/memory-budget.mjs';
+import { makeBigHub, bigHubMemory } from './fixtures/big-hub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOOKS = path.join(ROOT, 'hooks');
@@ -477,6 +479,143 @@ test('correction hook: fails open on bad input (exit 0, silent, never exit 2)', 
   assert.ok(r.out);
 });
 
+// ------------------------------------------------------------------ session-start budget
+function startIn(cwd, env, args = []) {
+  const t0 = performance.now();
+  const r = spawnSync(process.execPath, [path.join(HOOKS, 'session-start.mjs'), ...args], { env, cwd, encoding: 'utf8', timeout: 10000 });
+  return { code: r.status, out: r.stdout, ms: performance.now() - t0 };
+}
+function bigSetup() {
+  const { home, env } = mkEnv();
+  const hub = makeBigHub(path.join(home, 'jarvis-hub'), TEMPLATE);
+  const orchard = path.join(home, 'Desktop', 'orchard');
+  const pardes = path.join(home, 'Desktop', 'פרדס');
+  fs.mkdirSync(orchard, { recursive: true }); fs.mkdirSync(pardes, { recursive: true });
+  return { home, hub, orchard, pardes, env: { ...env, JARVIS_HUB: hub } };
+}
+
+test('session-start budget: a hub that fits prints exactly what it always printed (index + working rules)', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  const r = startIn(home, { ...env, JARVIS_HUB: hub });
+  const want = '# Shufi memory (' + hub + '/MEMORY.md)\n\n' + fs.readFileSync(path.join(hub, 'MEMORY.md'), 'utf8')
+    + '\n\n# Working rules (' + hub + '/working-rules.md)\n\n' + fs.readFileSync(path.join(hub, 'working-rules.md'), 'utf8');
+  assert.equal(r.code, 0);
+  assert.equal(r.out, want);
+});
+
+test('session-start budget: a big hub stays under the cap, whole lines in file order, rules in full, says what it left out', () => {
+  const b = bigSetup();
+  const r = startIn(b.orchard, b.env);
+  assert.equal(r.code, 0);
+  assert.ok(r.out.length <= 9500, 'chars ' + r.out.length);
+  const file = bigHubMemory().split('\n');
+  const listed = r.out.split('\n').filter((l) => /^- \[/.test(l));
+  for (const l of listed) assert.ok(file.includes(l), 'a whole line from MEMORY.md: ' + l);
+  const pos = listed.map((l) => file.indexOf(l));
+  assert.deepEqual(pos, [...pos].sort((x, y) => x - y), 'file order kept');
+  assert.match(r.out, /\n# Working rules \(/, 'working rules still loaded in full');
+  const m = /\[shufi\] Showing (\d+) of (\d+) memory lines \((\d+) about this folder first\)\. (\d+) more in (.+)\/MEMORY\.md/.exec(r.out);
+  assert.ok(m, 'footer says how many lines are shown and where the rest are');
+  assert.equal(Number(m[1]), listed.length);
+  assert.equal(Number(m[1]) + Number(m[4]), Number(m[2]));
+  assert.equal(m[5], b.hub);
+  // the lines about this folder made it in, though they sit deep in the Project section
+  assert.ok(r.out.includes('project-orchard-launch.md') && r.out.includes('project-orchard-data.md'));
+  // User and Feedback outrank Reference
+  assert.ok(r.out.includes('user-11.md') && !r.out.includes('reference-79.md'));
+});
+
+test('session-start budget: Hebrew folder name finds the Hebrew line ("בפרדס" for the folder פרדס)', () => {
+  const b = bigSetup();
+  const r = startIn(b.pardes, b.env);
+  assert.ok(r.out.includes('project-pardes.md'));
+  assert.match(r.out, /\(1 about this folder first\)/);
+  const plain = startIn(b.home, b.env);
+  assert.ok(!plain.out.includes('project-pardes.md'), 'from home, no folder bias');
+});
+
+test('session-start budget: JARVIS_MEMORY_BUDGET lowers it; long working rules become one pointer line; Codex note still fits', () => {
+  const b = bigSetup();
+  const r = startIn(b.orchard, { ...b.env, JARVIS_MEMORY_BUDGET: '3000' });
+  assert.ok(r.out.length <= 3000, 'chars ' + r.out.length);
+  assert.match(r.out, /# Working rules: read .+\/working-rules\.md before acting/);
+  assert.ok(!r.out.includes('# Working rules ('));
+  const cx = startIn(b.orchard, b.env, ['--host', 'codex']);
+  assert.ok(cx.out.length < HOOK_CAP, 'codex chars ' + cx.out.length);
+  const cu = startIn(b.orchard, b.env, ['--host', 'cursor']);
+  assert.ok(JSON.parse(cu.out).additional_context.length < HOOK_CAP);
+  assert.equal(budgetFrom({ JARVIS_MEMORY_BUDGET: '50000' }), HOOK_CAP - 500, 'never above the cap');
+  assert.equal(budgetFrom({ JARVIS_MEMORY_BUDGET: 'x' }), 9500);
+});
+
+test('session-start budget: an index that fits but whose rules do not keeps the whole index and points at the rules', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  write(path.join(hub, 'working-rules.md'), '- rule\n'.repeat(1500));
+  const r = startIn(home, { ...env, JARVIS_HUB: hub });
+  assert.ok(r.out.startsWith('# Shufi memory (' + hub + '/MEMORY.md)\n\n' + fs.readFileSync(path.join(hub, 'MEMORY.md'), 'utf8')));
+  assert.match(r.out, /# Working rules: read .+ before acting/);
+  assert.ok(r.out.length <= 9500);
+});
+
+test('session-start budget: a mid-size index (7,000 chars) keeps the template working rules in full', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  const lines = ['# Memory Index', '', '## Feedback'];
+  while (lines.join('\n').length < 7000) lines.push('- [Rule ' + lines.length + '](feedback-' + lines.length + '.md) — always check the numbers before saying done');
+  write(path.join(hub, 'MEMORY.md'), lines.join('\n'));
+  const r = startIn(home, { ...env, JARVIS_HUB: hub });
+  assert.ok(r.out.length <= 9500, 'chars ' + r.out.length);
+  assert.match(r.out, /\n# Working rules \(/, 'rules whole, not a pointer');
+  assert.match(r.out, /\[shufi\] Showing \d+ of \d+ memory lines/);
+});
+
+test('session-start budget: a folder word that is everywhere takes at most a third of the room; User and Feedback survive', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  const L = ['# Memory Index', '', '## User'];
+  for (let i = 0; i < 10; i++) L.push('- [User ' + i + '](user-' + i + '.md) — fact ' + i);
+  L.push('', '## Feedback');
+  for (let i = 0; i < 20; i++) L.push('- [Rule ' + i + '](feedback-' + i + '.md) — rule ' + i);
+  L.push('', '## Project');
+  for (let i = 0; i < 200; i++) L.push('- [Orchard ' + i + '](orchard-' + i + '.md) — orchard note ' + i + ' with what was decided and the next step');
+  write(path.join(hub, 'MEMORY.md'), L.join('\n'));
+  const cwd = path.join(home, 'orchard'); fs.mkdirSync(cwd);
+  const r = startIn(cwd, { ...env, JARVIS_HUB: hub });
+  for (let i = 0; i < 10; i++) assert.ok(r.out.includes('user-' + i + '.md'), 'user-' + i);
+  for (let i = 0; i < 20; i++) assert.ok(r.out.includes('feedback-' + i + '.md'), 'feedback-' + i);
+  assert.ok(r.out.includes('orchard-0.md'), 'folder lines still come in');
+  assert.ok(r.out.length <= 9500);
+  // Hebrew: two-letter words and generic folder words are never folder terms
+  assert.deepEqual(folderTerms('/u/me/של/פרויקטים', '/u/me', null), []);
+});
+
+test('folderTerms and mentions: folder words, Hebrew prefixes and final letters, nothing from home or the hub', () => {
+  assert.deepEqual(folderTerms('/u/me/Desktop/projects/shufi-mem-wt', '/u/me', '/u/me/hub'), ['shufi', 'mem']);
+  assert.deepEqual(folderTerms('/u/me', '/u/me', null), []);
+  assert.deepEqual(folderTerms('/u/me/hub/notes', '/u/me', '/u/me/hub'), []);
+  assert.deepEqual(folderTerms('/u/me/work/myOrchardApp', '/u/me', null), ['orchard']);
+  const he = folderTerms('/u/me/Desktop/פרדס', '/u/me', null);
+  assert.deepEqual(he, ['פרדס']);
+  assert.ok(mentions('- בפרדס החלטנו', he));
+  assert.ok(mentions('- וּבַפַּרְדֵּס', he), 'niqqud ignored');
+  assert.ok(!mentions('- פרדסים רבים', he), 'a longer word is a different word');
+  assert.ok(mentions('- ארץ', folderTerms('/x/ארצ', '/x', null)), 'final letters folded');
+  assert.ok(mentions('- Orchard launch', ['orchard']));
+  assert.ok(!mentions('- orchards everywhere', ['orchard']));
+});
+
+test('fitIndex: never more than the room, whole lines only, headings only for sections with a line', () => {
+  const md = '# T\n\n## User\n- a one\n\n## Reference\n- r one\n- r two\n\nprose that is not an index line\n';
+  const f = fitIndex(md, 30, []);
+  assert.ok(f.text.length <= 30, f.text);
+  assert.equal(f.text, '# T\n\n## User\n- a one');
+  assert.equal(f.total, 3);
+  assert.equal(fitIndex(md, 0, []).shown, 0);
+  assert.equal(fitIndex('', 100, []).total, 0);
+});
+
 // ------------------------------------------------------------------ speed
 test('speed: p50 under 200ms per hook call (20 runs each, node process start included)', () => {
   const { home, env } = mkEnv();
@@ -489,6 +628,8 @@ test('speed: p50 under 200ms per hook call (20 runs each, node process start inc
 
   measure('node startup only (baseline)', () => { const t = performance.now(); spawnSync(process.execPath, ['-e', '0'], { env }); return performance.now() - t; });
   measure('session-start (template hub)', () => run('session-start.mjs', e, startInput).ms);
+  const big = bigSetup();
+  measure('session-start (320-line HE/EN hub, over budget)', () => startIn(big.orchard, big.env).ms);
   run('memory-check.mjs', e, startInput); // arm the stamp
   measure('memory-check, throttled (typical)', () => run('memory-check.mjs', e, startInput).ms);
   measure('memory-check, due, clean template', () => { fs.utimesSync(stamp, new Date(0), new Date(0)); return run('memory-check.mjs', e, startInput).ms; });

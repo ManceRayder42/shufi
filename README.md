@@ -150,6 +150,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Build a table view of my Obsidian notes" | A live table that updates as your notes change | `obsidian-bases` (optional) |
 | "Make a mind map of ..." | You get a canvas of boxes and arrows to open in Obsidian | `json-canvas` (optional) |
 | "Download this video: &lt;link&gt;" | The video, audio or subtitles are saved as a file | `video-download` (optional) |
+| "Summarize this deck for me" | The deck becomes clean text on your computer, and Claude sums it up | `office-docs` (optional) |
 | "What's in this video?" | It looks through the frames and tells you what it sees | `video-analysis` (optional) |
 | "Transcribe this voice message" | You get it as text, and can ask for the reply spoken | `voice` (optional) |
 | "Connect my Gmail" | You approve once with a link, then it can work with that app | `connect-app` (optional) |
@@ -182,6 +183,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "תבנה לי טבלה מהפתקים שלי באובסידיאן" | תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים | `obsidian-bases` (לא חובה) |
 | "תבנה לי מפת חשיבה על ..." | תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian | `json-canvas` (לא חובה) |
 | "תוריד לי סרטון מהקישור הזה" | הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ | `video-download` (לא חובה) |
+| "תסכם לי את המצגת הזאת" | המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה | `office-docs` (לא חובה) |
 | "מה יש בסרטון הזה?" | הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים | `video-analysis` (לא חובה) |
 | "תתמלל את ההודעה הקולית הזו" | תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול | `voice` (לא חובה) |
 | "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |

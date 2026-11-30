@@ -503,6 +503,7 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
 .chip{font-size:.74rem;font-weight:600;padding:.1rem .55rem;border-radius:99px;border:1.5px dashed var(--line);color:var(--muted);white-space:nowrap}
 .chip.ok{color:var(--ok);border-style:solid;border-color:transparent}
 .chip.warn{color:var(--amber-ink);border-color:var(--amber)}
+.note.warnline{color:var(--amber-ink);font-weight:600}
 .chip.bad{color:#ff9b9b;border-color:#ff9b9b}
 :root[data-theme="light"] .chip.bad{color:#a32020;border-color:#a32020}
 .field{display:grid;gap:.3rem}
@@ -1265,6 +1266,8 @@ const ITEM_HE = {
   'skill:preflight': ['בדיקה לפני העלאה', 'בודקת הגדרות ונתיבים לפני שמעלים אתר'],
   'skill:find-skills': ['חיפוש סקילים (Find Skills)', 'מוצאת סקיל מוכן למה שאתם רוצים לעשות, ומתקינה רק את מה שאישרתם'],
   'tool:yt-dlp': ['yt-dlp', 'מוריד סרטון, שמע או כתוביות מיוטיוב וממאות אתרים'],
+  'tool:anydoc': ['קבצי וורד, פאוורפוינט ואקסל (AnyDoc)', 'הופך קבצי Word, PowerPoint ו-Excel לטקסט נקי ש-Claude קורא בפחות טוקנים. רץ על המחשב שלכם'],
+  'skill:office-docs': ['קריאת קבצי אופיס', 'קוראת קבצי Word, PowerPoint ו-Excel כטקסט נקי, על המחשב שלכם'],
   'skill:connect-app': ['חיבור אפליקציה', 'מחברת אפליקציה (מייל, יומן, Drive), בודקת שזה עובד וזוכרת אותה'],
 };
 const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };
@@ -1280,12 +1283,14 @@ const INSTALLING = new Set();
    blocked (a skill whose program is missing) | needskey | manual (by hand) */
 function itemState(it) {
   const r = it.raw;
+  /* a tool's catalog `skills` (e.g. anydoc -> office-docs) that ship here but are switched off */
+  const toolSkillsOff = (t) => (t.skills || []).some((id) => { const s = ((typeof state !== 'undefined' && state.skills) || []).find((x) => x.id === id && !x.install); return s && !s.enabled; });
   if (it.kind === 'skill') {
     if (r.install) return 'external';
     if (r.enabled) return 'installed';
     return r.precondition_met === false ? 'blocked' : 'missing';
   }
-  if (r.state === 'ready') return 'installed';
+  if (r.state === 'ready') return toolSkillsOff(r) ? 'missing' : 'installed';   // the program is there, its skill is not on yet: one press finishes it
   if (r.secret) return 'needskey';
   const can = r.kind === 'mcp' ? r.can_connect !== false : r.can_install !== false;
   return can ? 'missing' : 'manual';
@@ -1317,7 +1322,7 @@ const needsKey = (it) => keyNamesOf(it).length > 0 || (it.kind === 'tool' && Boo
 const needsSignIn = (it) => it.kind === 'tool' && /sign.?in|log.?in|התחבר/i.test(it.raw.after || '');
 function oneClick(it) {
   const st = itemState(it);
-  if (st === 'installed') return true;
+  if (st === 'installed' || (it.kind === 'tool' && it.raw.installed === true)) return true;   // ready but its skill is off: the press only switches the skill on
   if (it.kind === 'skill') return !it.raw.install && st !== 'blocked';
   return it.raw.kind === 'mcp' ? it.raw.can_connect !== false : it.raw.can_install !== false && it.raw.state !== 'no-installer';
 }
@@ -1998,6 +2003,7 @@ function toolCard(t) {
   card.dataset.state = t.state;
   card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: t.name }), chip));
   card.append(el('div', { className: 'why', dir: 'auto', textContent: t.why }));
+  warnNode(t).forEach((n) => card.append(n));
   const actions = el('div', { className: 'acts' });
   const msg = el('div', { className: 'msg', role: 'alert' });
   let secretIn = null;
@@ -2063,6 +2069,11 @@ const sayOf = (it) => {
   const sk = it.kind === 'skill' ? it.raw : it.raw.skills && state.skills.find((s) => s.id === it.raw.skills[0]);
   const s = sk && sk.say; return s ? (s[LANG] || s.en || null) : null;
 };
+/* A caution the catalog attaches to an item (`warn: {en, he}`), e.g. an option that uploads files. */
+function warnNode(raw) {
+  const w = raw && raw.warn && (raw.warn[LANG] || raw.warn.en);
+  return w ? [el('div', { className: 'note warnline', role: 'note', dir: 'auto', textContent: w })] : [];
+}
 function sayNode(it) {
   const p = sayOf(it); if (!p) return [];
   return [el('div', { className: 'say' }, el('span', { className: 'say-h', textContent: tr('sayH') }),
@@ -2088,6 +2099,7 @@ function extraCard(it) {
   const cost = it.raw.cost && (it.raw.cost[LANG] || it.raw.cost.en);
   if (cost) card.append(el('div', { className: 'note', dir: 'auto', textContent: cost }));
   if (approvesInBrowser(it)) card.append(el('div', { className: 'note', textContent: tr('f_xBrowser') }));
+  warnNode(it.raw).forEach((n) => card.append(n));
   sayNode(it).forEach((n) => card.append(n));
   const names = key ? (keyNamesOf(it).length ? keyNamesOf(it) : []) : [];
   const keysReady = names.every((k) => state.savedKeys.has(k));
@@ -2567,6 +2579,7 @@ function detailNodes(it) {
   <p class="what" dir="auto">${esc(what)}</p>${more && more !== it.desc ? `<p class="more" dir="auto">${esc(more)}</p>` : ''}
   <dl><div><dt>${esc(tr('dStatus'))}</dt><dd class="${st === 'needskey' ? 'sg' : ''}">${esc(stTxt)}</dd></div>${!t && r.license ? `<div><dt>${esc(tr('dLicense'))}</dt><dd>${esc(r.license)}</dd></div>` : ''}${!t && r.author ? `<div><dt>${esc(tr('dAuthor'))}</dt><dd>${esc(r.author)}</dd></div>` : ''}${needs ? `<div class="wide"><dt>${esc(tr('dNeeds'))}</dt><dd>${esc(needs)}</dd></div>` : ''}</dl>`;
   const extra = el('div', { className: 'dx' });
+  warnNode(r).forEach((n) => extra.append(n));
   sayNode(it).forEach((n) => extra.append(n));
   const msg = el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] || '' });
   if (st === 'needskey' && !ing) {

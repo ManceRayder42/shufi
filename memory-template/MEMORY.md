@@ -28,9 +28,11 @@ How this file works:
 - Group by type (User / Project / Feedback / Reference) — matches the
   `metadata.type` field inside each linked file.
 - This whole file gets injected into every session's context, so keep it
-  lean. If it grows past ~8KB the SessionStart hook falls back to emitting
-  only the header and list lines, not any prose you add around them — don't
-  rely on commentary here being seen once you're past that size.
+  lean. Together with working-rules.md it has a budget of 9,500 characters
+  (Claude Code cuts hook output over 10,000). Past that, the SessionStart hook
+  shows only list lines, whole ones: User and Feedback first, then lines that
+  name the folder you started in, then Project, then Reference, and says how
+  many it left out. Prose around them is not shown past that size.
 - Delete these three example files and their index lines once you've
   replaced them with your own memories.
 -->

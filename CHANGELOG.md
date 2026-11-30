@@ -7,6 +7,20 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Memory at session start stays under a 9,500-character budget (Claude Code replaces hook output over
+  10,000 characters with a 2,000-character preview, so a large memory used to arrive as its first few lines
+  and without the working rules). Over budget it is index-first: whole lines, User and Feedback first, then
+  lines that name the current folder (Hebrew-aware), then Project and Reference, with a closing line that
+  says how many were left out and where. Long working rules become a pointer line. `JARVIS_MEMORY_BUDGET`
+  lowers the budget. Hebrew memory is measured in characters, not bytes, so it no longer drops to the
+  index at half the text. Ideas from claude-mem, no code: see `docs/memory-budget.md`.
+- Recommended extra: AnyDoc (Firecrawl, MIT), installed with `npm install -g @firecrawl/anydoc`. Turns Word,
+  PowerPoint and Excel files into clean text on your computer. Its card warns in Hebrew and English that
+  `--ocr hosted` uploads the whole file to Firecrawl. The same press switches on the new original skill
+  `office-docs`, which runs `anydoc <file>` for .docx/.pptx/.xlsx. Added to the Research and Making content
+  goal bundles. A `cli` tool can now carry `skills` (switched on once the program is installed), and any
+  tool can carry a `warn` line shown on its card and detail. A tool that is already installed but whose skill
+  is off shows its button, and the press only switches the skill on.
 - Setup page: goal bundles above the tree on the Recommended extras step (Morning briefing, Research, Making
   content, Website design, Coding), defined in `setup/goal-bundles.json` from existing catalog ids. Each card
   says what you get, what is inside, the time, and whether a key or sign-in is needed. One press installs

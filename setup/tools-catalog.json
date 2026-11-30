@@ -1,5 +1,5 @@
 {
-  "_comment": "The Tools (connections) step of /shufi-setup. One entry per external tool or MCP server the page can install or connect. This file is an ALLOWLIST: setup/server.mjs never takes a package name, URL or command from the browser, only an id that must exist here. kind: cli = a binary on PATH, app = a desktop app (also detected by app bundle), mcp = an MCP server added with `claude mcp add -s user`, repo = a git repo cloned with `gh repo clone`, plugin = a Claude Code plugin (its `skills` are switched on with it; `solo` keeps it out of every install-all button) added with `claude plugin marketplace add <plugin.marketplace>` then `claude plugin install <plugin.name>` (detect: {plugin}; never in the one-button setup). detect: {command} / {app} / {mcp} / {dir}. install (cli/app only): any subset of brew (args after `brew`), winget (package id), npm (args after `npm install`), pip (package), url (manual download page). Installs never run apt/dnf/sudo; those become a copyable line. mcp: {transport:http,url,header_secret} or {transport:stdio,command[]}. secret: only when header_secret is true. Every URL here is a vendor's own endpoint or download page.",
+  "_comment": "The Tools (connections) step of /shufi-setup. One entry per external tool or MCP server the page can install or connect. This file is an ALLOWLIST: setup/server.mjs never takes a package name, URL or command from the browser, only an id that must exist here. kind: cli = a binary on PATH (its optional `skills` are switched on once it is installed), app = a desktop app (also detected by app bundle), mcp = an MCP server added with `claude mcp add -s user`, repo = a git repo cloned with `gh repo clone`, plugin = a Claude Code plugin (its `skills` are switched on with it; `solo` keeps it out of every install-all button) added with `claude plugin marketplace add <plugin.marketplace>` then `claude plugin install <plugin.name>` (detect: {plugin}; never in the one-button setup). detect: {command} / {app} / {mcp} / {dir}. install (cli/app only): any subset of brew (args after `brew`), winget (package id), npm (args after `npm install`), pip (package), url (manual download page). Installs never run apt/dnf/sudo; those become a copyable line. mcp: {transport:http,url,header_secret} or {transport:stdio,command[]}. secret: only when header_secret is true. warn: {en,he}, a caution shown on its card and detail. Every URL here is a vendor's own endpoint or download page.",
   "tools": [
     {
       "id": "context7",
@@ -93,6 +93,26 @@
       "secret": null,
       "after": "Sign in once: notebooklm login",
       "docs": "https://pypi.org/project/notebooklm-py/"
+    },
+    {
+      "id": "anydoc",
+      "name": "AnyDoc (Office files to text)",
+      "why": "Turns Word, PowerPoint and Excel files into clean text that Claude reads with fewer tokens. Runs on your computer.",
+      "kind": "cli",
+      "category": "research",
+      "bundle": "research",
+      "default": false,
+      "recommended": true,
+      "skills": ["office-docs"],
+      "detect": { "command": "anydoc" },
+      "install": { "npm": ["install", "-g", "@firecrawl/anydoc"], "url": "https://github.com/firecrawl/anydoc" },
+      "secret": null,
+      "warn": {
+        "en": "Private files: never add --ocr hosted. That option uploads the whole file to Firecrawl. Without it, nothing leaves your computer.",
+        "he": "קבצים פרטיים: אף פעם לא להוסיף ⁦--ocr hosted⁩. האפשרות הזאת מעלה את כל הקובץ ל-Firecrawl. בלעדיה שום דבר לא יוצא מהמחשב."
+      },
+      "license": "MIT ('Copyright (c) 2026 Sideguide Technologies Inc.'), read from the upstream raw LICENSE on 2026-11-30 at commit 0a6a4fd29e5c0315972de348fa63de8e767f632e (the gitHead of npm @firecrawl/anydoc 0.2.5) and on main at 6feb6c2aedd69b97fa8af112ffeb187dcf79986e. The npm tarball itself has no LICENSE file; its package.json says MIT. Installed in a throwaway HOME and npm prefix on 2026-11-30: npm fetches a prebuilt binary for the platform at install time, and a Hebrew .docx converted with the network blocked.",
+      "docs": "https://github.com/firecrawl/anydoc"
     },
     {
       "id": "ffmpeg",
