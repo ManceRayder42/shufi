@@ -16,7 +16,8 @@ Rules for the whole job:
 - Use the absolute path `~/.local/bin/shufi` below. The shell you are in has not re-read the user's shell
   startup file yet, so plain `shufi` may not be found.
 - You do the work yourself. Run the commands below; do not hand the user a list of commands to run.
-  The user may be non-technical and may read Hebrew: keep what you say to them short, plain and free of jargon.
+  The user may be non-technical: keep what you say to them short, plain and free of jargon. Speak English
+  unless they write in another language.
 - Always set `SHUFI_TTY=none` on the launcher commands (as shown). It tells the launcher that nobody is
   there to answer a prompt, so it never waits for input or opens a sign-in by itself; it either does the
   step you allowed with `--yes` or exits with a code you handle below.

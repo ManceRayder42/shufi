@@ -22,7 +22,7 @@ const SKILL = read('optional-skills/security-check/SKILL.md');
 const HOOK = path.join(ROOT, 'hooks', 'ship-check.mjs');
 
 // ------------------------------------------------------------------ the skill
-test('skill: original, English-first description with Hebrew, and the say tables (English first)', () => {
+test('skill: original, English-first description with Hebrew triggers, English say table, English body', () => {
   const fm = SKILL.match(/^---\nname: security-check\ndescription: (.+)\n---\n/);
   assert.ok(fm, 'frontmatter with name security-check');
   const d = fm[1];
@@ -31,9 +31,8 @@ test('skill: original, English-first description with Hebrew, and the say tables
   assert.match(d, /Use when the user is about to ship\/merge\/deploy and asks for or accepts a check/);
   assert.match(d, /לפני שאני מעלה לאוויר/);
   assert.ok(d.length < 1024, 'description fits the 1024-char limit');
-  assert.match(SKILL, /\| תגיד \| ← מה קורה \|/);
-  assert.ok(SKILL.indexOf('| Say | → What happens |') < SKILL.indexOf('| תגיד | ← מה קורה |'), 'English say table first');
-  assert.match(SKILL, /"תבדוק אבטחה לפני שאני מעלה"/);
+  assert.match(SKILL, /\| Say \| → What happens \|/);
+  assert.doesNotMatch(SKILL.slice(fm[0].length), /[\u0590-\u05FF]/, 'body is English; Hebrew only as description triggers');
   assert.match(SKILL, /Original to this project \(MIT\)/);
 });
 

@@ -34,8 +34,8 @@ computer has none.
 
 A Terminal window opens, explains what will happen and about how long it takes (3 to 6 minutes, mostly
 downloads), and asks for your yes before it installs anything. At the end it says you can close the
-window, and the setup page is open in your browser. Everything is in English; for Hebrew, double-click
-**`התקנת שופי.command`** in the same folder instead (see [עברית](#עברית) below).
+window, and the setup page is open in your browser. Everything is in English. Hebrew is there when you
+ask for it: the language button on the setup page, `shufi start --he`, or `SHUFI_LANG=he` (see the Hebrew section at the bottom).
 
 If macOS says the file "cannot be opened" because it is from an unidentified developer: on recent
 macOS open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to the
@@ -163,7 +163,7 @@ Twice you get help without doing anything:
   paths that no longer exist, index lines that point nowhere and files the index forgot. If it finds
   something you see one line, and a report is written to `reports/` in your memory folder. Nothing
   is changed until you say "fix them". Clean memory means silence.
-- **Corrections become rules.** Tell Claude "no, I said..." or "לא, אמרתי..." and it saves the rule
+- **Corrections become rules.** Tell Claude "no, I said..." (Hebrew works too) and it saves the rule
   to your memory right then and says so in one line. Say "undo" and it is gone. The same correction
   twice raises a counter on the same rule instead of making a second one.
 
@@ -172,7 +172,7 @@ Both are on by default, finish well under 200 ms, and never block a session. Swi
 
 ## One command builds the whole memory system
 
-Say **"set up memory"** (or "תגדיר זיכרון") and Claude runs `memory-setup`. From an empty computer it
+Say **"set up memory"** and Claude runs `memory-setup`. From an empty computer it
 creates, and only what is missing: a short block in your `~/.claude/CLAUDE.md` that points at your
 notes, a `knowledge/` folder (pack convention + index), a `raw/` inbox and a `wiki/` with an index,
 the memory index with its rules, and it checks that the two hygiene hooks above are wired. It never
@@ -209,8 +209,8 @@ this one.**
 <div dir="rtl" lang="he">
 
 **התקנה ב-Mac:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים
-לחיצה כפולה על **`התקנת שופי.command`**. נפתח חלון שמסביר בעברית מה יקרה ובערך כמה זמן זה לוקח, ושואל
-אם להמשיך. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
+לחיצה כפולה על **`Install Shufi.command`**. נפתח חלון (באנגלית) שמסביר מה יקרה ובערך כמה זמן זה לוקח, ושואל
+אם להמשיך. במסך ההגדרה שנפתח בדפדפן יש כפתור שפה לעברית. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
 אבטחה ופרטיות, **Open Anyway** ("לפתוח בכל זאת"), ואז שוב לחיצה כפולה.
 
 שופי באנגלית כברירת מחדל. בטרמינל: `shufi start --he` פותח את ההודעות ואת מסך ההגדרה בעברית, וגם

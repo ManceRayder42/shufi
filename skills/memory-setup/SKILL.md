@@ -1,16 +1,17 @@
 ---
 name: memory-setup
-description: "Set up memory", "build my memory system", "תגדיר זיכרון", "תבנה לי מערכת זיכרון". Creates the layered CLAUDE.md block, knowledge pack, wiki/raw folders and checks the memory hooks.
+description: "Set up memory", "build my memory system" (Hebrew: "תגדיר זיכרון", "תבנה לי מערכת זיכרון"). Creates the layered CLAUDE.md block, knowledge pack, wiki/raw folders and checks the memory hooks.
 ---
 
 # Memory setup
 
 One deterministic script does all the work. Do not recreate its steps by hand.
 
-1. Run it (add `--dry-run` first if the user asks what it would change; add `--lang he` when the
-   user writes Hebrew, otherwise `--lang en`):
+1. Run it (add `--dry-run` first if the user asks what it would change). The files it writes are
+   English. Add `--lang he` only when the user explicitly asks for Hebrew files; writing in Hebrew
+   is not by itself a request:
 
-   `sh "${CLAUDE_PLUGIN_ROOT}/bin/shufi-node" "${CLAUDE_PLUGIN_ROOT}/skills/memory-setup/scripts/memory-setup.mjs" --lang <he|en>`
+   `sh "${CLAUDE_PLUGIN_ROOT}/bin/shufi-node" "${CLAUDE_PLUGIN_ROOT}/skills/memory-setup/scripts/memory-setup.mjs"`
 
 2. Relay the summary table it prints, in the user's language, without rewriting the paths. Say in
    one line what changed: `created`, `updated` or "nothing to do".
