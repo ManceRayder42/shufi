@@ -7,6 +7,18 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Local voice: a new original optional skill `local-voice` and its own part in Advanced, "Local voice
+  (Chatterbox)". Your assistant can speak, in any voice, free and fully on your Mac. On request it installs
+  Chatterbox (Resemble AI, MIT, `chatterbox-tts==0.1.7`) into `~/.local/share/chatterbox/venv` with `uv`,
+  with `setuptools<81` pinned for Perth's `pkg_resources` and `HF_HUB_DISABLE_XET=1` for the downloads. It
+  adds a `shufi-say` command (text, `--lang`, `--voice ref.wav`, `-o`). Honest notes on the card: upstream
+  is retired (August 2026), every file carries an inaudible Perth watermark, and it takes about 20 minutes
+  (about 3.6 GB on a Mac). It only shows on an Apple Silicon Mac or with an NVIDIA card; other machines see
+  "Not for this computer", and the server refuses to switch it on there. The page never starts the
+  download. It switches the skill on, and shows the prompt and the command to copy. Hebrew is a separate
+  opt-in step that names exactly what it fetches: the Dicta vowel-marking model (CC-BY-4.0), via the
+  `dicta-onnx` wrapper, which has no licence file. Nothing of Chatterbox or Dicta is bundled. Voice cloning
+  needs your own voice or the speaker's consent, and the microphone is never opened.
 - Security: a new original optional skill `security-check`. Before you ship, merge or deploy (or when you ask
   "is my app secure?"), it reviews the diff or the whole app: secrets in the repo or the browser bundle, a login
   check on every API route, other users' data behind a changed id (IDOR), public storage buckets, SSRF, rate

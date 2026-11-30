@@ -908,6 +908,7 @@ const I18N = {
     f_xLead: 'Each one says what it gives you, how long it takes, and whether it needs a key or a sign-in. Pick only what you like.', f_xNone: 'Nothing to add right now. Everything recommended is already here.', f_xFreeH: 'No key needed', f_xKeyH: 'Needs a key', f_xTime: 'Time: {0}', f_xKeyFirst: 'Add the key first, then install.', f_xKeyMissing: 'Still needs its key.',
     b_key: 'Needs a key', b_sign: 'Needs a sign-in', b_none: 'No key needed', b_browser: 'Approve in the browser',
     g_head: 'Pick by goal', g_lead: 'One press installs a whole goal. Tagged items wait for your OK: press one to do it.', g_inside: 'Inside', g_conf: '{0} wait for your OK, each on its own.', g_conf1: '1 waits for your OK.', g_btn: 'Install this goal ({0})', g_pressDone: 'The rest waits for your OK', g_cmd: 'Copy a command',
+    f_vH: 'Local voice (Chatterbox)', f_vOpt: 'Optional', f_vOff: 'Not for this computer', f_vOffM: 'It needs an Apple Silicon Mac or a PC with an NVIDIA card. This computer has neither, so there is nothing to install here.', f_vOnBtn: 'Switch on the skill', f_vOnM: 'Switching it on downloads nothing. The download starts only when you say yes to Claude, or run the command yourself.', f_vAsk: 'Then tell Claude this. It shows what it will download and waits for your yes:', f_vCmd: 'Or run the download yourself in Terminal:', f_vSrc: 'Engine: Chatterbox by Resemble AI, MIT licence, installed from its own source. Shufi ships none of its code or files.',
     f_xCmd: 'Copy this and paste it to Claude Code: it runs it for you once you approve. Or paste it in Terminal.', f_xSrc: 'By {0} · {1} licence',
     sayH: 'Say → what happens', sayArrow: '→', f_fSayH: 'Say → what happens', f_fSayM: 'Type one of these in Claude Code, in your own words:', f_lyH: 'Part by part',
     f_xBrowser: 'No key and no password: the first time you ask for an app (mail, calendar, Drive…), Claude gives you a link and you click Allow.',
@@ -999,6 +1000,7 @@ const I18N = {
     f_xLead: 'כל אחת אומרת מה היא נותנת לכם, כמה זמן זה לוקח, ואם צריך מפתח או התחברות. בחרו רק מה שאתם אוהבים.', f_xNone: 'אין מה להוסיף כרגע. כל המומלץ כבר כאן.', f_xFreeH: 'בלי מפתח', f_xKeyH: 'צריך מפתח', f_xTime: 'זמן: {0}', f_xKeyFirst: 'קודם מוסיפים את המפתח, ואז מתקינים.', f_xKeyMissing: 'עדיין חסר לזה מפתח.',
     b_key: 'צריך מפתח', b_sign: 'צריך התחברות', b_none: 'בלי מפתח', b_browser: 'אישור בדפדפן',
     g_head: 'לפי מטרה', g_lead: 'לחיצה אחת מתקינה מטרה שלמה. פריט עם תגית מחכה לאישור שלכם: לוחצים עליו כדי לעשות אותו.', g_inside: 'בפנים', g_conf: '{0} מחכים לאישור שלכם, כל אחד בנפרד.', g_conf1: 'אחד מחכה לאישור שלכם.', g_btn: 'להתקין את המטרה ({0})', g_pressDone: 'השאר מחכה לאישור שלכם', g_cmd: 'פקודה להעתקה',
+    f_vH: 'קול מקומי (Chatterbox)', f_vOpt: 'אופציונלי', f_vOff: 'לא למחשב הזה', f_vOffM: 'צריך מק עם שבב Apple Silicon או מחשב עם כרטיס NVIDIA. למחשב הזה אין אף אחד מהם, אז אין כאן מה להתקין.', f_vOnBtn: 'להפעיל את היכולת', f_vOnM: 'ההפעלה לא מורידה כלום. ההורדה מתחילה רק כשאתם אומרים כן ל-Claude, או מריצים את הפקודה בעצמכם.', f_vAsk: 'אחר כך כתבו את זה ל-Claude. הוא מראה מה יורד ומחכה לאישור שלכם:', f_vCmd: 'או הריצו את ההורדה בעצמכם בטרמינל:', f_vSrc: 'המנוע: Chatterbox של Resemble AI, רישיון MIT, מותקן ממקור משלו. Shufi לא כולל שום קוד או קובץ שלו.',
     f_xCmd: 'העתיקו את זה והדביקו ל-Claude Code: הוא יריץ את זה בשבילכם אחרי שתאשרו. או הדביקו בטרמינל.', f_xSrc: 'מאת {0} · רישיון {1}',
     sayH: 'תגיד ← מה קורה', sayArrow: '←', f_fSayH: 'תגיד ← מה קורה', f_fSayM: 'כתבו אחד מאלה ב-Claude Code, במילים שלכם:', f_lyH: 'לפי חלקים',
     f_xBrowser: 'בלי מפתח ובלי סיסמה: בפעם הראשונה שמבקשים אפליקציה (מייל, יומן, Drive…), Claude נותן קישור ולוחצים "אישור".',
@@ -1273,6 +1275,7 @@ const ITEM_HE = {
   'tool:yt-dlp': ['yt-dlp', 'מוריד סרטון, שמע או כתוביות מיוטיוב וממאות אתרים'],
   'tool:anydoc': ['קבצי וורד, פאוורפוינט ואקסל (AnyDoc)', 'הופך קבצי Word, PowerPoint ו-Excel לטקסט נקי ש-Claude קורא בפחות טוקנים. רץ על המחשב שלכם'],
   'skill:office-docs': ['קריאת קבצי אופיס', 'קוראת קבצי Word, PowerPoint ו-Excel כטקסט נקי, על המחשב שלכם'],
+  'skill:local-voice': ['קול מקומי (Chatterbox)', 'העוזר שלכם יכול לדבר, בכל קול, בחינם ולגמרי על המק שלכם'],
   'skill:connect-app': ['חיבור אפליקציה', 'מחברת אפליקציה (מייל, יומן, Drive), בודקת שזה עובד וזוכרת אותה'],
 };
 const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };
@@ -1321,7 +1324,7 @@ const kitItems = () => allItems().filter((i) => i.raw.default && i.kind === 'ski
    A card is only offered when this page can really finish it with one click (or when it is already
    installed): a skill that is switched on here, a tool that can be installed or connected here. What
    needs a sign-in on another site, or a command, lives in Advanced and says so. */
-const NOT_AS_EXTRA = new Set(['voice']);   // voice lives in the phone step, which is its own opt-in
+const NOT_AS_EXTRA = new Set(['voice', 'local-voice']);   // voice lives in the phone step, which is its own opt-in; local voice has its own Advanced part
 const keyNamesOf = (it) => (it.kind === 'skill' ? (it.raw.requires || []) : []);
 const needsKey = (it) => keyNamesOf(it).length > 0 || (it.kind === 'tool' && Boolean(it.raw.secret || (it.raw.mcp && it.raw.mcp.header_secret)));
 const needsSignIn = (it) => it.kind === 'tool' && /sign.?in|log.?in|התחבר/i.test(it.raw.after || '');
@@ -2124,6 +2127,36 @@ function extraCard(it) {
   card.append(msg);
   return card;
 }
+/* Advanced: local voice (Chatterbox). A big, hardware-bound download from a retired project, so it is
+   not a "Recommended" extra: its own part, honest notes, and the page never starts the download. The
+   button only switches the skill on; the download is the person's yes to Claude, or their own command. */
+const LOCAL_VOICE = 'skill:local-voice';
+const txtOf = (o) => (o ? o[LANG] || o.en || '' : '');
+function localVoiceBlock() {
+  const it = itemByKey(LOCAL_VOICE); if (!it) return null;
+  const r = it.raw, st = itemState(it), off = st === 'blocked', on = st === 'installed';
+  const card = el('div', { className: 'tcard xcard vcard' }); card.dataset.item = it.key; card.dataset.state = on ? 'ready' : off ? 'off' : 'idle';
+  card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: it.name }),
+    el('span', { className: 'chip' + (on ? ' ok' : off ? ' warn' : ''), textContent: on ? tr('installed') : off ? tr('f_vOff') : tr('f_vOpt') })),
+    el('div', { className: 'why', dir: 'auto', textContent: it.desc }));
+  if (off) { card.append(el('div', { className: 'note warnline', role: 'note', textContent: tr('f_vOffM') })); return card; }
+  card.append(el('div', { className: 'meta' }, el('span', { textContent: tr('f_xTime', txtOf(r.eta)) })));
+  (r.notes || []).forEach((n) => card.append(el('div', { className: 'note warnline', role: 'note', dir: 'auto', textContent: txtOf(n) })));
+  sayNode(it).forEach((n) => card.append(n));
+  if (!on) {
+    const b = el('button', { className: 'sbtn pri', type: 'button', textContent: tr('f_vOnBtn') });
+    if (INSTALLING.has(it.key)) { b.disabled = true; b.replaceChildren(el('i', { className: 'spin' }), document.createTextNode(' ' + tr('installing'))); }
+    b.addEventListener('click', () => { if (!b.disabled) { b.disabled = true; installRows([it], short(it)); } });
+    card.append(el('div', { className: 'acts' }, b), el('div', { className: 'note', textContent: tr('f_vOnM') }));
+  }
+  if (r.run) {
+    if (r.run.prompt) card.append(el('div', { className: 'note', textContent: tr('f_vAsk') }), copyCmd(txtOf(r.run.prompt)));
+    if (r.run.command) card.append(el('div', { className: 'note', textContent: tr('f_vCmd') }), copyCmd(r.run.command));
+  }
+  card.append(el('div', { className: 'note', dir: 'auto', textContent: tr('f_vSrc') }));
+  if (ERR[it.key]) card.append(el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] }));
+  return card;
+}
 /* Advanced: something this page cannot finish alone. Say what, and give the way (a button, a link or a command). */
 function handCard(it) {
   const r = it.raw, st = itemState(it), card = el('div', { className: 'tcard' }); card.dataset.item = it.key;
@@ -2247,6 +2280,7 @@ const FORMS = {
     const all = el('button', { type: 'button', className: 'sbtn', textContent: tr('f_aAllBtn') }); all.addEventListener('click', () => advShow(true));
     out.push(part('all', tr('f_aAllH'), el('p', { className: 'note', textContent: tr('f_aAllM') }), all));
     out.push(part('obs', tr('f_aObsH'), ...obsidianBlock()));
+    const lv = localVoiceBlock(); if (lv) out.push(part('voice', tr('f_vH'), lv));
     const hand = handItems();
     out.push(part('hand', tr('f_aHandH'), el('p', { className: 'note', textContent: tr('f_aHandM') }), ...(hand.length ? hand.map(handCard) : [el('p', { className: 'note', textContent: tr('f_aNone') })])));
     return out;

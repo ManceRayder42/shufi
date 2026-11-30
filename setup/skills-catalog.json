@@ -582,6 +582,38 @@
       "bundle": "content"
     },
     {
+      "id": "local-voice",
+      "name": "Local voice (Chatterbox)",
+      "description": "Your assistant can speak, in any voice, free and fully on your Mac",
+      "say": {
+        "en": ["Read this paragraph aloud","A .wav file of it is saved in this folder, spoken on your own computer"],
+        "he": ["תקריא את הפסקה הזו בקול","קובץ .wav שלה נשמר בתיקייה הזו, והקול נוצר על המחשב שלכם"]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/local-voice/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "note": "Original to this project, written from scratch; bundles no Chatterbox code or weights. The engine it installs on request is Chatterbox (github.com/resemble-ai/chatterbox), MIT, 'Copyright (c) 2025 Resemble AI', read from the upstream raw LICENSE file on 2026-12-01 at commit ab55923c27757c90cfcc407baa57dc25a7d25217. Its README says: 'As of August 2026, Chatterbox is retired research and is no longer maintained.' and that every generated file carries Resemble AI's Perth watermark. Pinned to the PyPI release chatterbox-tts==0.1.7 (Multilingual V2, 23 languages); resemble-perth 1.0.1 imports pkg_resources, hence setuptools<81. Download size from the Hugging Face file list (~3.2 GB of weights) plus PyPI wheel sizes; never downloaded in tests. Hebrew is a separate opt-in: the dicta-onnx wrapper (PyPI 1.0.9) has no license file, and its ONNX model is a conversion of Dicta's CC-BY-4.0 dictabert-large-char-menaked; neither is bundled.",
+      "requires": [],
+      "requires_tool": "an Apple Silicon Mac or a PC with an NVIDIA card",
+      "detect": "accelerator",
+      "default": false,
+      "solo": true,
+      "category": "media",
+      "warn": { "en": "A big download (about 20 minutes, about 3.6 GB) from a project that is retired upstream. Every file carries an inaudible watermark. Switching it on downloads nothing.", "he": "הורדה גדולה (בערך 20 דקות, כ-3.6 GB) מפרויקט שהופסק אצל היוצרים. בכל קובץ יש סימן מים שלא שומעים. ההפעלה עצמה לא מורידה כלום." },
+      "eta": { "en": "about 20 minutes (about 3.6 GB to download on a Mac, about 6 GB on an NVIDIA PC)", "he": "בערך 20 דקות (הורדה של כ-3.6 GB במק, כ-6 GB במחשב עם NVIDIA)" },
+      "notes": [
+        { "en": "Retired upstream: Resemble AI stopped maintaining Chatterbox in August 2026. It still works, but nobody fixes it.", "he": "הפרויקט המקורי הופסק: Resemble AI הפסיקה לתחזק את Chatterbox באוגוסט 2026. הוא עובד, אבל אף אחד לא מתקן אותו." },
+        { "en": "Every file it makes carries an inaudible watermark, so the audio can be recognised as AI-made.", "he": "בכל קובץ שהוא יוצר יש סימן מים שלא שומעים, כדי שאפשר יהיה לזהות שהקול נוצר ב-AI." },
+        { "en": "Hebrew is a separate step you choose. It needs the Dicta vowel-marking model (CC-BY-4.0) through a helper that has no license file, so Shufi does not ship it. Ask for Hebrew and you are told exactly what it fetches before anything downloads.", "he": "עברית היא צעד נפרד שבוחרים בו. היא צריכה את מודל הניקוד של Dicta ‏(CC-BY-4.0) דרך כלי עזר שאין לו קובץ רישיון, ולכן Shufi לא כולל אותו. מבקשים עברית ומקבלים הסבר מדויק מה יורד, לפני שמשהו יורד." },
+        { "en": "Copy a voice only if it is your own, or the speaker said yes. It never turns on the microphone.", "he": "מעתיקים קול רק אם הוא שלכם, או שהדובר הסכים. המיקרופון אף פעם לא נדלק." }
+      ],
+      "run": {
+        "prompt": { "en": "Set up local voice", "he": "תגדיר לי קול מקומי" },
+        "command": "bash \"{dir}/scripts/install.sh\" --yes"
+      },
+      "details": "Text to speech that runs on your own computer, free, with no key and no account: any of 23 languages, in a built-in voice or a voice copied from a short clip of you. Uses Chatterbox by Resemble AI, installed from its own source into ~/.local/share/chatterbox, and adds a shufi-say command. Nothing downloads until you say yes."
+    },
+    {
       "id": "connect-app",
       "name": "Connect your apps",
       "description": "Connects your Gmail, calendar, Drive and more to your assistant",

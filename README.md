@@ -146,6 +146,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Summarize this deck for me" | The deck becomes clean text on your computer, and Claude sums it up | `office-docs` (optional) |
 | "What's in this video?" | It looks through the frames and tells you what it sees | `video-analysis` (optional) |
 | "Transcribe this voice message" | You get it as text, and can ask for the reply spoken | `voice` (optional) |
+| "Read this paragraph aloud" | A .wav file of it is saved in this folder, spoken on your own computer | `local-voice` (optional) |
 | "Connect my Gmail" | You approve once with a link, then it can work with that app | `connect-app` (optional) |
 | "Build a knowledge pack on ..." | A sourced, organised reference you can always come back to | `knowledge-pack` (optional) |
 | "/preflight" | Your config files and paths are checked before you go live | `preflight` (optional) |
@@ -246,6 +247,7 @@ this one.**
 | "תסכם לי את המצגת הזאת" | המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה | `office-docs` (לא חובה) |
 | "מה יש בסרטון הזה?" | הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים | `video-analysis` (לא חובה) |
 | "תתמלל את ההודעה הקולית הזו" | תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול | `voice` (לא חובה) |
+| "תקריא את הפסקה הזו בקול" | קובץ .wav שלה נשמר בתיקייה הזו, והקול נוצר על המחשב שלכם | `local-voice` (לא חובה) |
 | "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |
 | "תבנה חבילת ידע על ..." | תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד | `knowledge-pack` (לא חובה) |
 | "/preflight לפני שאני מעלה את האתר" | קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר | `preflight` (לא חובה) |
