@@ -4,8 +4,8 @@
 # It explains in English what will happen, asks for a visible yes, then runs install.sh from
 # this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
 # Nothing is installed before the yes. No sudo.
-# Hebrew: the sibling file "התקנת שופי.command" runs this same file with SHUFI_LANG=he
-# (or set SHUFI_LANG=he yourself); then every line here, the setup messages and the page are Hebrew.
+# English by default. Hebrew only when asked: run it with SHUFI_LANG=he; then every line here,
+# the setup messages and the page are Hebrew. There is one installer; no separate Hebrew file.
 #
 # Env (all optional): SHUFI_RAW_BASE (where install.sh comes from when this file is alone),
 # SHUFI_LANG=he, SHUFI_NO_DIALOG=1 (skip the macOS yes/no window).

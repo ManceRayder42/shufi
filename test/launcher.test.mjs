@@ -21,7 +21,6 @@ const SHUFI = path.join(ROOT, 'bin', 'shufi');
 const SHIM = path.join(ROOT, 'bin', 'shufi-node');
 const INSTALL = path.join(ROOT, 'install.sh');
 const COMMAND = path.join(ROOT, 'Install Shufi.command');
-const COMMAND_HE = path.join(ROOT, 'התקנת שופי.command');
 
 const OS = process.platform === 'darwin' ? 'darwin' : 'linux';
 const ARCH = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -87,7 +86,7 @@ const runtimeDirs = (home) => { try { return fs.readdirSync(path.join(home, '.sh
 // ---------------------------------------------------------------- syntax
 
 test('scripts: bin/shufi, bin/shufi-node, install.sh and the double-click installer parse under sh (and dash when present)', () => {
-  for (const f of [SHUFI, SHIM, INSTALL, COMMAND, COMMAND_HE]) {
+  for (const f of [SHUFI, SHIM, INSTALL, COMMAND]) {
     assert.equal(run('sh', ['-n', f]).status, 0, f);
     if (fs.existsSync('/bin/dash')) assert.equal(run('/bin/dash', ['-n', f]).status, 0, 'dash ' + f);
     assert.ok(fs.statSync(f).mode & 0o111, f + ' is executable');
@@ -701,22 +700,6 @@ test('Install Shufi.command: is executable, English first (Hebrew kept for SHUFI
   assert.ok(text.indexOf('What happens now') > 0, 'English text');
   assert.match(text, /You can close this window/);
   assert.match(text, /אפשר לסגור את החלון/, 'the Hebrew lines stay, for SHUFI_LANG=he');
-});
-
-// The separate Hebrew double-click installer. To drop it: delete the file, its README line and this test.
-test('התקנת שופי.command: executable, runs the same flow in Hebrew from this checkout', () => {
-  assert.ok(fs.statSync(COMMAND_HE).mode & 0o111, 'exec bit (100755)');
-  assert.equal(run('sh', ['-n', COMMAND_HE]).status, 0);
-  const f = startFixture({ withGit: true });
-  const env = f.env({ SHUFI_NO_DIALOG: '1', SHUFI_LANG: undefined });
-  const no = run('sh', [COMMAND_HE], { env, input: 'n\n' });
-  assert.equal(no.status, 0, no.stderr);
-  assert.match(no.stdout, /לא התקנו כלום/);
-  assert.doesNotMatch(no.stdout, /Nothing was installed/);
-  const yes = run('sh', [COMMAND_HE], { env, input: '\n' });
-  assert.equal(yes.status, 0, yes.stdout + yes.stderr);
-  assert.match(yes.stdout, /סיימנו! מסך ההגדרה נפתח בדפדפן/);
-  assert.match(yes.stdout, /Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc&lang=he/, 'the setup page opens in Hebrew too');
 });
 
 test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes installs from this checkout and finishes with the close-window line', () => {

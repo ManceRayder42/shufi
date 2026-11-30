@@ -54,7 +54,8 @@ test('office-docs: original skill, says "say -> what happens", runs anydoc and r
   assert.equal(s.author, 'Shufi project');
   const md = read('optional-skills/office-docs/SKILL.md');
   assert.match(md, /^---\nname: office-docs\n/);
-  assert.match(md, /תגיד/);
+  assert.match(md, /\| Say \| → What happens \|/);
+  assert.doesNotMatch(md.replace(/^---\n[\s\S]*?\n---\n/, ''), /[\u0590-\u05FF]/, 'body is English');
   assert.match(md, /anydoc "/);
   assert.match(md, /Never upload a private file/);
   const fenced = (md.match(/```[\s\S]*?```/g) || []).join('\n');

@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy and asks for or accepts a check, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy". בדיקת אבטחה ממוקדת לאפליקציה שלכם לפני שהיא עולה לאוויר - סודות בקוד, הרשאות בכל נתיב API, מידע של משתמש אחר, אחסון פתוח לציבור, SSRF, הגבלת קצב, כותרות אבטחה, הזרקת פרומפט ותלויות פגיעות; כל ממצא עם קובץ:שורה, הסיכון במילים פשוטות ותיקון. הפעל כשמבקשים בדיקה: "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "תבדוק לפני שאני מעלה לאוויר", או כשהמשתמש עומד להעלות ומסכים לבדיקה שהוצעה לו.
+description: Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy and asks for or accepts a check, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy". In Hebrew - "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "תבדוק לפני שאני מעלה לאוויר", "תזכיר לי לבדוק אבטחה לפני כל העלאה".
 ---
 
 # Security check
@@ -18,16 +18,9 @@ Original to this project (MIT). It recommends two other tools by name and copies
 | "Check security before I deploy" | Only what is about to go live: the diff plus anything it touches. Each finding with file:line and a fix |
 | "Is my app secure?" | A full pass over the checklist below, worst first, in plain words |
 | "Only check my changes" | The diff only, plus a suggestion to run the built-in `/security-review` |
-| "Remind me to check security before every deploy" | From now on, when you say "deploy", "ship it", "merge the PR", "push to prod" or "go live" (or "להעלות לאוויר"), Claude offers a check in one line. Never blocks, and you can turn it off |
+| "Remind me to check security before every deploy" | From now on, when you say "deploy", "ship it", "merge the PR", "push to prod" or "go live" (Hebrew works too), Claude offers a check in one line. Never blocks, and you can turn it off |
 | "Stop reminding me" | The reminder is turned off |
 
-| תגיד | ← מה קורה |
-|---|---|
-| "תבדוק אבטחה לפני שאני מעלה" | בדיקה של מה שעומד לעלות: סודות, הרשאות, מידע של משתמשים אחרים, תלויות. כל ממצא עם קובץ:שורה ותיקון |
-| "האפליקציה שלי מאובטחת?" | סריקה של כל האפליקציה לפי הרשימה למטה, מהחמור לקל, במילים פשוטות |
-| "תבדוק רק את השינויים שלי" | בדיקה של ה-diff בלבד, ובנוסף המלצה להריץ את `/security-review` המובנה |
-| "תזכיר לי לבדוק אבטחה לפני כל העלאה" | מעכשיו, כשתגידו "להעלות לאוויר" או "deploy", Claude יציע בדיקה בשורה אחת. לא חוסם, ואפשר לכבות |
-| "תפסיק להזכיר לי על אבטחה" | התזכורת נכבית |
 
 ## Rules (always)
 
@@ -179,13 +172,12 @@ Nothing found is a valid answer: say what you checked, and do not invent finding
 ## The reminder before shipping (opt-in)
 
 Shufi has a small hook that, **only when the user turned it on**, adds one line when they say
-they are about to ship ("deploy", "push to prod", "merge the PR", "להעלות לאוויר", "תעשה
-דיפלוי"): offer this check, and carry on if they say no. Once per session, never blocking.
+they are about to ship ("deploy", "push to prod", "merge the PR", or the same in Hebrew): offer this check, and carry on if they say no. Once per session, never blocking.
 
-- When the user says "remind me before every deploy" / "תזכיר לי לבדוק אבטחה לפני כל העלאה",
+- When the user says "remind me before every deploy" (in any language),
   or says yes when you offer it after a check: create the empty file
   `~/.shufi/security-check.on` (`mkdir -p ~/.shufi && : > ~/.shufi/security-check.on`) and confirm
   in one line. It takes effect from the next message.
-- "Stop reminding me" / "תפסיק להזכיר לי על אבטחה": `rm -f ~/.shufi/security-check.on`.
-- After the first check in a project, offer it once: "רוצים שאציע בדיקה כזו בכל פעם שאתם
-  אומרים 'להעלות לאוויר'?" Do not ask again if they say no.
+- "Stop reminding me" (in any language): `rm -f ~/.shufi/security-check.on`.
+- After the first check in a project, offer it once, in the user's language: "Want me to offer a
+  check like this every time you say you are about to deploy?" Do not ask again if they say no.
