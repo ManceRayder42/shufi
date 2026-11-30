@@ -638,6 +638,8 @@ test('speed: p50 under 200ms per hook call (20 runs each, node process start inc
   measure('correction-capture, no match', (i) => run('correction-capture.mjs', e, prompt('please add a README section', 'speed-nm-' + i)).ms);
   measure('correction-capture, match (EN)', (i) => run('correction-capture.mjs', e, prompt('no, I said use tabs', 'speed-en-' + i)).ms);
   measure('correction-capture, match (HE)', (i) => run('correction-capture.mjs', e, prompt('לא, אמרתי שצריך טאבים', 'speed-he-' + i)).ms);
+  measure('ship-check, off (default)', (i) => run('ship-check.mjs', e, prompt('deploy it', 'speed-so-' + i)).ms);
+  measure('ship-check, on, match (HE)', (i) => run('ship-check.mjs', { ...e, JARVIS_SECURITY_CHECK: '1' }, prompt('תעלה את האתר לאוויר', 'speed-sh-' + i)).ms);
 
   console.log('\n  hook timing, ms over ' + N + ' runs (wall time of the whole process, spawn included)');
   for (const [k, xs] of Object.entries(rows)) console.log('  ' + k.padEnd(48) + 'p50 ' + pct(xs, 0.5).toFixed(1).padStart(6) + '   p95 ' + pct(xs, 0.95).toFixed(1).padStart(6));

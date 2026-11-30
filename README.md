@@ -156,6 +156,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Connect my Gmail" | You approve once with a link, then it can work with that app | `connect-app` (optional) |
 | "Build a knowledge pack on ..." | A sourced, organised reference you can always come back to | `knowledge-pack` (optional) |
 | "/preflight" | Your config files and paths are checked before you go live | `preflight` (optional) |
+| "Check security before I deploy" | What goes live is checked for leaks and open data, each problem with a fix | `security-check` (optional) |
 | "What's new in Claude Code?" | Only what matters to you; if nothing does, it stays quiet | `release-watch` (optional) |
 | "What did we decide about ...?" | The answer comes from your earlier sessions | `recall` (optional) |
 
@@ -189,6 +190,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |
 | "תבנה חבילת ידע על ..." | תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד | `knowledge-pack` (לא חובה) |
 | "/preflight לפני שאני מעלה את האתר" | קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר | `preflight` (לא חובה) |
+| "תבדוק אבטחה לפני שאני מעלה" | מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון | `security-check` (לא חובה) |
 | "מה חדש ב-Claude Code?" | תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט | `release-watch` (לא חובה) |
 | "מה החלטנו בפעם הקודמת לגבי ...?" | התשובה מגיעה מהסשנים הקודמים שלכם | `recall` (לא חובה) |
 

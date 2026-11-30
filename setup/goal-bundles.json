@@ -45,11 +45,11 @@
       "id": "code",
       "name": { "he": "פיתוח וקוד", "en": "Coding" },
       "gives": {
-        "he": "תיעוד עדכני לכל ספרייה, היסטוריית שינויים, בדיקה לפני העלאה, ו-GitHub ו-Vercel כשמתחברים",
-        "en": "Up-to-date docs for any library, change history, a check before you deploy, plus GitHub and Vercel once you sign in"
+        "he": "תיעוד עדכני לכל ספרייה, היסטוריית שינויים, בדיקת הגדרות ואבטחה לפני העלאה, ו-GitHub ו-Vercel כשמתחברים",
+        "en": "Up-to-date docs for any library, change history, a settings and security check before you deploy, plus GitHub and Vercel once you sign in"
       },
       "eta": { "he": "1 עד 3 דקות", "en": "1 to 3 minutes" },
-      "items": ["tool:context7", "tool:git", "skill:preflight", "skill:grill-me", "tool:playwright", "tool:github", "tool:vercel", "tool:supabase"]
+      "items": ["tool:context7", "tool:git", "skill:preflight", "skill:security-check", "skill:grill-me", "tool:playwright", "tool:github", "tool:vercel", "tool:supabase"]
     }
   ]
 }

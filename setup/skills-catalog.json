@@ -655,6 +655,26 @@
       "details": "Catches quoting mistakes in env files, non-ASCII paths with Next.js and swallowed errors before a production deploy."
     },
     {
+      "id": "security-check",
+      "name": "Security check (before you go live)",
+      "description": "Before an app goes live, checks that no stranger can see your users' data",
+      "say": {
+        "he": ["תבדוק אבטחה לפני שאני מעלה","מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון"],
+        "en": ["Check security before I deploy","What goes live is checked for leaks and open data, each problem with a fix"]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/security-check/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "note": "Original to this project, written from scratch. Static review first; it never sends traffic to a live site without the user's yes, and only reviews the user's own apps. Points to Claude Code's built-in /security-review for diffs and to the external Claude BugHunter for deep checks (never installed automatically). Its opt-in reminder hook (hooks/ship-check.mjs) is off until the user asks for it.",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": false,
+      "recommended": true,
+      "category": "dev",
+      "details": "Secrets in the repo or the browser bundle, a login check on every API route, other users' data behind a changed id, public storage buckets, server-side fetches of user URLs, rate limits on login and AI routes, security headers, prompt injection into AI features, and npm audit / pip-audit. Each finding: file:line, the risk in plain words, the fix. Say 'remind me before every deploy' and it offers itself when you are about to ship."
+    },
+    {
       "id": "release-watch",
       "name": "Release Watch",
       "description": "Tells you only what is new and relevant in Claude Code",
@@ -760,6 +780,34 @@
         "npx skills add vercel-labs/skills --skill find-skills -g -y -a claude-code codex cursor"
       ],
       "details": "When you ask 'is there a skill for X?' it searches the open skills directory (skills.sh), shows the matches with their source, and installs the one you pick. Each skill it finds is someone else's work: read what it does before you say yes."
+    },
+    {
+      "id": "bughunter",
+      "name": "Claude BugHunter (deep security testing)",
+      "description": "A large external bundle of bug-hunting skills for a deep, authorised test of your own app",
+      "say": {
+        "he": ["תעשה בדיקת חדירה מעמיקה לאפליקציה שלי","בדיקה מעמיקה של האפליקציה שלכם, ושום דבר מול האתר החי בלי אישור"],
+        "en": ["Run a deep security test of my own app","A deep test of your own app, nothing on the live site without your yes"]
+      },
+      "url": "https://github.com/elementalsouls/Claude-BugHunter",
+      "license": "MIT",
+      "author": "Sachin Sharma",
+      "note": "Recommended external install, not bundled, never run by this page. MIT ('Copyright (c) 2026 Sachin Sharma') read from the upstream raw LICENSE (raw.githubusercontent.com/elementalsouls/Claude-BugHunter/main/LICENSE) on 2026-11-30, at commit 08e7a233aef636d778555076f339270dd8f86928; the GitHub API reports the same licence. Install only from the owner elementalsouls: on 2026-11-30 a GitHub search showed 14 other repos named Claude-BugHunter under other accounts (not forks), each with 0 to 3 stars. Marketplace and plugin names read from its .claude-plugin/marketplace.json (marketplace elementalsouls, plugin claude-bughunter). The commands were not run here. The plugin install asks for HackerOne credentials, which are optional. The install commands carry no ref, so they follow upstream's default branch.",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": false,
+      "recommended": true,
+      "category": "dev",
+      "warn": {
+        "en": "Only for apps you own or may test. Install only from elementalsouls/Claude-BugHunter: copies under other accounts with the same name are not the original.",
+        "he": "רק לאפליקציות שלכם או שמותר לכם לבדוק. להתקין רק מהחשבון ⁦elementalsouls⁩. עותקים בשם זהה בחשבונות אחרים הם לא המקור."
+      },
+      "install": [
+        "claude plugin marketplace add elementalsouls/Claude-BugHunter",
+        "claude plugin install claude-bughunter@elementalsouls"
+      ],
+      "details": "85 skills and 16 slash commands for bug hunting on an app's internet-facing side: recon, web and API bug classes, reporting. Its active tests send real traffic, so use it only on your own app, and say yes before anything touches the live site. The install asks for HackerOne credentials; they are optional, leave them empty."
     }
   ]
 }
