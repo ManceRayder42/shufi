@@ -70,10 +70,18 @@ reasons, not quality ones.
   `connect-app` skill only drives the user's own installed copy; nothing from it is
   bundled here.
 
+- **AnyDoc** — `anydoc` CLI by Firecrawl, npm `@firecrawl/anydoc` (`github.com/firecrawl/anydoc`),
+  MIT ("Copyright (c) 2026 Sideguide Technologies Inc."), read from the upstream raw LICENSE
+  on 2026-11-30 at commit `0a6a4fd29e5c0315972de348fa63de8e767f632e` (the build commit of
+  npm 0.2.5) and on `main` at `6feb6c2aedd69b97fa8af112ffeb187dcf79986e`. The setup page
+  installs the user's own copy with `npm install -g @firecrawl/anydoc` on request; the
+  `office-docs` skill only calls it. Nothing from it is bundled. Its `--ocr hosted` option
+  uploads the file to Firecrawl; the skill never uses it without an explicit yes.
+
 ## Original to this project
 
 **council**, **knowledge-pack**, **preflight**, **release-watch**, **video-download**,
-**video-analysis**, **connect-app** and the
+**video-analysis**, **connect-app**, **office-docs** and the
 `working-rules.md` memory template are original work of this project, MIT.
 `council` is an independent implementation of a publicly described method
 (independent advisors, anonymous peer review, a chair's verdict); it contains no

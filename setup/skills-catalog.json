@@ -521,6 +521,26 @@
       "bundle": "content"
     },
     {
+      "id": "office-docs",
+      "name": "Office Docs (Word, PowerPoint, Excel)",
+      "description": "Reads Word, PowerPoint and Excel files as clean text, on your computer",
+      "say": {
+        "he": ["תסכם לי את המצגת הזאת","המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה"],
+        "en": ["Summarize this deck for me","The deck becomes clean text on your computer, and Claude sums it up"]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/office-docs/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "note": "Original to this project, written from scratch (the upstream anydoc skill was not read). Switched on together with the AnyDoc tool card. Uses the separate anydoc CLI (npm @firecrawl/anydoc, MIT, Sideguide Technologies Inc.), installed on request and never automatically. The skill never uses --ocr hosted, which uploads the file to Firecrawl.",
+      "requires": [],
+      "requires_tool": "anydoc (external CLI, npm @firecrawl/anydoc)",
+      "detect": null,
+      "default": false,
+      "category": "research",
+      "details": "When you hand Claude a .docx, .pptx or .xlsx, it runs anydoc to turn it into Markdown first and reads that, instead of struggling with the file. Offers to install anydoc the first time. Scanned PDFs stay unread rather than being uploaded.",
+      "bundle": "research"
+    },
+    {
       "id": "video-analysis",
       "name": "Video Analysis",
       "description": "Lets Claude look inside a video file",

@@ -1604,21 +1604,16 @@ async function handleToolsInstall(req, res) {
     const r = await runAsync('claude', ['plugin', 'install', pl.name], { timeout: 180_000 });
     if (!r.ok) return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(r.output || r.error), tool: toolStatus(tool) });
     // The skills that go with it (catalog `skills`, e.g. connect-app) are switched on in the same press.
-    const skillsOn = [];
-    for (const id of Array.isArray(tool.skills) ? tool.skills : []) {
-      if (!SKILLS_CATALOG.some((s) => s.id === id && !s.install)) continue;
-      const m2 = await materializeSkill(id, true);
-      if (m2 && m2.ok) skillsOn.push(id);
-    }
+    const skillsOn = await switchOnToolSkills(tool);
     const row = toolStatus(tool);
     // Claude Code said yes but does not list the plugin as on: say so instead of claiming a ready card.
     if (!row.installed) return sendJSON(res, 200, { ok: false, error: 'installed, but Claude Code does not list it as on yet: close Claude Code, open it again, then press Check again', tool: row, skills_on: skillsOn });
     return sendJSON(res, 200, { ok: true, tool: row, skills_on: skillsOn, detail: tool.after || 'Installed' });
   }
 
-  // cli / app
+  // cli / app (a cli can carry `skills` too, e.g. anydoc -> office-docs: switched on once the program is there)
   const row = toolStatus(tool);
-  if (row.installed) return sendJSON(res, 200, { ok: true, tool: row, detail: 'Already installed' });
+  if (row.installed) return sendJSON(res, 200, { ok: true, tool: row, skills_on: await switchOnToolSkills(tool), detail: 'Already installed' });
   const installer = pickInstaller(tool);
   if (!installer) {
     return sendJSON(res, 200, { ok: false, error: 'no-installer', manual: manualFor(tool), url: (tool.install || {}).url || null, tool: row });
@@ -1629,9 +1624,22 @@ async function handleToolsInstall(req, res) {
   // that honestly instead of claiming a ready tool.
   const ok = r.ok && after.tool.installed;
   const out = { ok, ...after };
+  if (ok) out.skills_on = await switchOnToolSkills(tool);
   if (r.ok && !ok) out.detail = 'Installed, but it is not on your PATH yet — open a new terminal and it should appear.';
   if (!r.ok) out.error = 'install failed';
   sendJSON(res, 200, out);
+}
+
+// The skills a catalog tool brings with it (`skills`), switched on in the same press as the tool.
+// Only ids that are in the skills catalog and ship here (never an external `install` row).
+async function switchOnToolSkills(tool) {
+  const on = [];
+  for (const id of Array.isArray(tool.skills) ? tool.skills : []) {
+    if (!SKILLS_CATALOG.some((s) => s.id === id && !s.install)) continue;
+    const m = await materializeSkill(id, true);
+    if (m && m.ok) on.push(id);
+  }
+  return on;
 }
 
 // Shared by POST /api/tools/connect and setup-all. Returns {ok, detail|error}.
