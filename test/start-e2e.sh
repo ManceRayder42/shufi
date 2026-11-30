@@ -7,7 +7,7 @@
 # It runs in a scratch HOME under $TMPDIR and a PATH made of symlinks to system tools only
 # (no node, no git), so nothing on your real machine changes. What it proves, in order:
 #   1. install.sh from the local checkout installs ~/.local/bin/shufi and the PATH line
-#   2. shufi start in a HOME where Claude Code is not signed in stops with exit 3
+#   2. shufi start in a HOME where Claude Code is not signed in, with nobody to ask (SHUFI_TTY=none), stops with exit 3
 #   3. shufi start downloads the pinned official Node.js, verifies the checksum, installs the
 #      plugin (local copy, since there is no git), and the setup page answers HTTP 200
 #   4. a hook runs through bin/shufi-node on a PATH with no node, and exits 0 with no node at all
@@ -41,14 +41,16 @@ mkdir -p "$E2E/srcparent/shufi-main"
 tar -czf "$E2E/src.tgz" -C "$E2E/srcparent" shufi-main
 RAW="file://$TREE"
 
-run() { env -i HOME="$H" PATH="$FARM:$H/.local/bin" SHELL=/bin/zsh "$@"; }
+# SHUFI_TTY=none: nobody to ask, even when this script is run from a real Terminal (else step 2 would open a sign-in).
+# SHUFI_LANG=en: the checks below read the English messages.
+run() { env -i HOME="$H" PATH="$FARM:$H/.local/bin" SHELL=/bin/zsh SHUFI_TTY=none SHUFI_LANG=en "$@"; }
 
 echo; echo "== 1. install.sh (local file), no start"
-env -i HOME="$H" PATH="$FARM" SHELL=/bin/zsh SHUFI_NO_START=1 sh "$TREE/install.sh"; echo "exit=$?"
+env -i HOME="$H" PATH="$FARM" SHELL=/bin/zsh SHUFI_LANG=en SHUFI_NO_START=1 sh "$TREE/install.sh"; echo "exit=$?"
 [ -x "$H/.local/bin/shufi" ] && ok "launcher installed" || bad "launcher missing"
 echo "--- ~/.zshrc now:"; cat "$H/.zshrc"
 echo "--- second run changes nothing:"
-env -i HOME="$H" PATH="$FARM" SHELL=/bin/zsh SHUFI_NO_START=1 sh "$TREE/install.sh" | tail -n 4
+env -i HOME="$H" PATH="$FARM" SHELL=/bin/zsh SHUFI_LANG=en SHUFI_NO_START=1 sh "$TREE/install.sh" | tail -n 4
 [ "$(grep -c '\.local/bin' "$H/.zshrc")" = 1 ] && ok "exactly one PATH line after two runs" || bad "PATH line duplicated"
 
 echo; echo "== 2. shufi start, Claude Code not signed in"

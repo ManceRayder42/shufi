@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHUFI = path.join(ROOT, 'bin', 'shufi');
 const SHIM = path.join(ROOT, 'bin', 'shufi-node');
 const INSTALL = path.join(ROOT, 'install.sh');
+const COMMAND = path.join(ROOT, 'Install Shufi.command');
 
 const OS = process.platform === 'darwin' ? 'darwin' : 'linux';
 const ARCH = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -67,15 +68,25 @@ function mirror(version, { tamper = false, omitShasum = false } = {}) {
   return { url: 'file://' + dist, hash, tgz };
 }
 
+// SHUFI_TTY=none: nobody to ask. Without it a test run from a real Terminal would find /dev/tty and prompt.
+// SHUFI_LANG=en: the dev-tools-stub test puts the real /usr/bin on PATH, so a Hebrew Mac would otherwise flip the language.
+// A key set to undefined is dropped, so a test can leave it unset.
 function launcherEnv(home, pathDir, extra = {}) {
-  return { PATH: pathDir, HOME: home, SHELL: '/bin/zsh', ...extra };
+  const env = { PATH: pathDir, HOME: home, SHELL: '/bin/zsh', SHUFI_TTY: 'none', SHUFI_LANG: 'en', ...extra };
+  for (const k of Object.keys(env)) if (env[k] === undefined) delete env[k];
+  return env;
+}
+// Replace a tool in a farm (the farm's entries are symlinks into /usr/bin: writing through one would overwrite the real tool).
+function stubTool(dir, name, body) {
+  fs.rmSync(path.join(dir, name), { force: true });
+  write(path.join(dir, name), body, 0o755);
 }
 const runtimeDirs = (home) => { try { return fs.readdirSync(path.join(home, '.shufi', 'runtime')); } catch { return []; } };
 
 // ---------------------------------------------------------------- syntax
 
-test('scripts: bin/shufi, bin/shufi-node and install.sh parse under sh (and dash when present)', () => {
-  for (const f of [SHUFI, SHIM, INSTALL]) {
+test('scripts: bin/shufi, bin/shufi-node, install.sh and the double-click installer parse under sh (and dash when present)', () => {
+  for (const f of [SHUFI, SHIM, INSTALL, COMMAND]) {
     assert.equal(run('sh', ['-n', f]).status, 0, f);
     if (fs.existsSync('/bin/dash')) assert.equal(run('/bin/dash', ['-n', f]).status, 0, 'dash ' + f);
     assert.ok(fs.statSync(f).mode & 0o111, f + ' is executable');
@@ -135,15 +146,15 @@ test('shim: no node anywhere. A hook exits 0 and says "shufi start" (stdout only
   assert.equal(run('sh', ['-c', 'command -v node'], { env }).status, 1, 'precondition: there really is no node on this PATH');
   const first = run('sh', [SHIM, '--hook', 'x.mjs'], { env });
   assert.equal(first.status, 0);
-  assert.match(first.stderr, /Run: shufi start/);
-  assert.match(first.stdout, /Run: shufi start/);
+  assert.match(first.stderr, /Run: ~\/\.local\/bin\/shufi start/);
+  assert.match(first.stdout, /Run: ~\/\.local\/bin\/shufi start/);
   const second = run('sh', [SHIM, '--hook', 'x.mjs'], { env });
   assert.equal(second.status, 0);
-  assert.match(second.stderr, /Run: shufi start/);
+  assert.match(second.stderr, /Run: ~\/\.local\/bin\/shufi start/);
   assert.equal(second.stdout, '', 'the context-injecting stdout nudge is rate limited');
   const cmd = run('sh', [SHIM, 'x.mjs'], { env });
   assert.equal(cmd.status, 1);
-  assert.match(cmd.stderr, /Run: shufi start/);
+  assert.match(cmd.stderr, /Run: ~\/\.local\/bin\/shufi start/);
   assert.equal(cmd.stdout, '');
 });
 
@@ -172,7 +183,9 @@ test('launcher: `shufi node` downloads the runtime, verifies the checksum, insta
   const env = launcherEnv(home, bin, { SHUFI_NODE_VERSION: 'v99.0.0', SHUFI_NODE_DIST_URL: m.url });
   const a = run('sh', [SHUFI, 'node'], { env });
   assert.equal(a.status, 0, a.stderr);
-  assert.match(a.stderr, /checksum verified against SHASUMS256\.txt/);
+  assert.match(a.stderr, /Checked that the download is genuine/);
+  assert.match(a.stderr, /about 60 MB, roughly 1 to 3 minutes/);
+  assert.doesNotMatch(a.stderr.split('\n').filter((l) => /Downloading/.test(l)).join('\n'), /runtime|SHA-256/i, 'the main download line has no jargon');
   assert.ok(a.stderr.includes(m.hash), 'prints the sha256 it verified');
   assert.equal(a.stdout.trim(), path.join(home, '.shufi', 'runtime', 'node-v99.0.0', 'bin', 'node'));
   assert.deepEqual(runtimeDirs(home), ['node-v99.0.0']);
@@ -242,7 +255,7 @@ test('launcher: help exits 0, an unknown command exits 2, doctor with nothing in
   const d = run('sh', [SHUFI, 'doctor'], { env });
   assert.equal(d.status, 1);
   assert.match(d.stdout, /node\s+MISSING/);
-  assert.match(d.stdout, /Fix: shufi start/);
+  assert.match(d.stdout, /Fix: ~\/\.local\/bin\/shufi doctor --fix/);
 });
 
 test('launcher start: with no Claude Code and the installer skipped it stops with exit 5 after the Node.js step', () => {
@@ -254,7 +267,7 @@ test('launcher start: with no Claude Code and the installer skipped it stops wit
   assert.deepEqual(runtimeDirs(home), ['node-v99.0.0']);
 });
 
-test('launcher start: a Claude Code that is not signed in stops with exit 3 and tells the user to run claude', () => {
+test('launcher start: no terminal and Claude Code not signed in stops with exit 3 (never blocks) and says what to do', () => {
   const home = tmp();
   const bin = farm({
     node: fakeNode('v22.0.0'),
@@ -263,13 +276,16 @@ test('launcher start: a Claude Code that is not signed in stops with exit 3 and 
   const r = run('sh', [SHUFI, 'start'], { env: launcherEnv(home, bin) });
   assert.equal(r.status, 3, r.stderr);
   assert.match(r.stderr, /not signed in/);
+  assert.match(r.stderr, /Claude Pro or Max/);
   assert.match(r.stderr, /Run: claude/);
-  assert.match(r.stderr, /shufi start/);
+  assert.match(r.stderr, /~\/\.local\/bin\/shufi start/);
+  assert.doesNotMatch(r.stderr, /should not be reached/);
 });
 
 // ---------------------------------------------------------------- shufi start with a fake `claude`
 
-const SERVER_STUB = "console.log('Shufi setup is running:\\n  http://127.0.0.1:1234/?t=abc'); setTimeout(() => {}, 1500);\n";
+// Like the real setup/server.mjs: prints its URL, with &lang=<SHUFI_LANG> after the token when the launcher exported one.
+const SERVER_STUB = "const l = /^(he|en)$/.test(process.env.SHUFI_LANG || '') ? '&lang=' + process.env.SHUFI_LANG : ''; console.log('Shufi setup is running:\\n  http://127.0.0.1:1234/?t=abc' + l); setTimeout(() => {}, 1500);\n";
 // Records every call; keeps "installed" state in $FAKE_STATE; `plugin list` reports $FAKE_ROOT.
 const FAKE_CLAUDE = `#!/bin/sh
 echo "$*" >> "$FAKE_STATE/calls.log"
@@ -282,14 +298,17 @@ case "$1 $2 $3" in
 esac
 `;
 
-function startFixture({ withGit = false, fakeBin = {} } = {}) {
+function startFixture({ withGit = false, fakeBin = {}, noClaude = false } = {}) {
   const home = tmp();
   const state = tmp('state');
-  const bin = farm({ claude: FAKE_CLAUDE, ...fakeBin });
+  const bin = farm(noClaude ? fakeBin : { claude: FAKE_CLAUDE, ...fakeBin });
   fs.symlinkSync(process.execPath, path.join(bin, 'node')); // plugin_info parses JSON with node
   if (withGit) write(path.join(bin, 'git'), '#!/bin/sh\nexit 0\n', 0o755);
   const root = tmp('plugin-root');
   write(path.join(root, 'setup', 'server.mjs'), SERVER_STUB);
+  fs.mkdirSync(path.join(root, 'bin'), { recursive: true });
+  fs.copyFileSync(SHIM, path.join(root, 'bin', 'shufi-node')); // doctor runs a hook through it
+  write(path.join(root, 'hooks', 'session-start.mjs'), "console.log('[shufi] ok');\n");
   // what the "download Shufi" fallback unpacks
   const par = tmp('apppar');
   write(path.join(par, 'shufi-main', '.claude-plugin', 'marketplace.json'), '{}');
@@ -422,4 +441,282 @@ test('install.sh: refuses a download that is not the launcher and installs nothi
   assert.equal(r.status, 1);
   assert.match(r.stderr, /not the Shufi launcher/);
   assert.equal(fs.existsSync(path.join(home, '.local', 'bin', 'shufi')), false);
+});
+
+// ---------------------------------------------------------------- language, URL with &lang, sign-in, consent, doctor --fix
+
+const DEFAULTS_STUB = (...langs) => `#!/bin/sh\nprintf '(\\n${langs.map((l) => `    "${l}"`).join(',\\n')}\\n)\\n'\n`;
+
+function startLang(env, fakeBin = {}) {
+  const f = startFixture({ withGit: true, fakeBin });
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env(env) });
+  return { f, r, url: (r.stdout.match(/^Setup screen: (.*)$/m) || [])[1] };
+}
+
+test('language: SHUFI_LANG is detected from the OS locale, exported to the server, and the whole URL (with &lang) is captured', () => {
+  // macOS: the FIRST AppleLanguages entry decides
+  let x = startLang({ SHUFI_LANG: undefined }, { defaults: DEFAULTS_STUB('he-IL', 'en-IL') });
+  assert.equal(x.r.status, 0, x.r.stderr);
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
+  x = startLang({ SHUFI_LANG: undefined }, { defaults: DEFAULTS_STUB('en-IL', 'he-IL') });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en', 'English first, Hebrew second: English');
+  // no defaults tool: LC_ALL beats LANG
+  x = startLang({ SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8' });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
+  x = startLang({ SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8', LC_ALL: 'en_US.UTF-8' });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en');
+  x = startLang({ SHUFI_LANG: undefined });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en', 'nothing set: English');
+  // the user's own choice wins; an invalid value is ignored
+  x = startLang({ SHUFI_LANG: 'en', LANG: 'he_IL.UTF-8' }, { defaults: DEFAULTS_STUB('he-IL') });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en');
+  x = startLang({ SHUFI_LANG: 'he' }, { defaults: DEFAULTS_STUB('en-US') });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
+  x = startLang({ SHUFI_LANG: 'fr', LANG: 'he_IL.UTF-8' });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he', 'fr is not a choice: fall back to detection');
+});
+
+test('language: Hebrew user messages, with no jargon in the main lines; machine lines stay English', () => {
+  const f = startFixture();
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_LANG: 'he' }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /שופי/);
+  assert.match(r.stderr, /מורידים את שופי/);
+  assert.match(r.stdout, /^Setup screen: http/m);
+  assert.doesNotMatch(r.stderr.split('\n').filter((l) => /[֐-׿]/.test(l)).join('\n'), /Node\.js|hub|nest|Bun|SHA/);
+});
+
+test('launcher: the Node.js download message is in Hebrew too, in plain words with size and time', () => {
+  const home = tmp();
+  const m = mirror('v99.0.0');
+  const r = run('sh', [SHUFI, 'node'], { env: launcherEnv(home, farm(), { SHUFI_LANG: 'he', SHUFI_NODE_VERSION: 'v99.0.0', SHUFI_NODE_DIST_URL: m.url }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /כ-60 מגה, בערך 1 עד 3 דקות/);
+  assert.match(r.stderr, /בדקנו שההורדה אמיתית/);
+});
+
+// A claude that is signed out until `auth login` (or, in the old-CLI variant, a bare `claude`) runs.
+const SIGNIN_CLAUDE = (mode) => `#!/bin/sh
+echo "$*" >> "$FAKE_STATE/calls.log"
+case "$1 $2 $3" in
+  "auth status "*) if [ -f "$FAKE_STATE/in" ]; then echo '{ "loggedIn": true }'; else echo '{ "loggedIn": false }'; exit 1; fi ;;
+  "auth login --help") ${mode === 'old' ? 'exit 1' : 'echo login'} ;;
+  "auth login "*|"auth login") ${mode === 'fails' ? 'echo "login cancelled" >&2; exit 1' : 'touch "$FAKE_STATE/in"'} ;;
+  "plugin list --json") if [ -f "$FAKE_STATE/installed" ]; then printf '[{"id":"shufi@shufi","installPath":"%s"}]\\n' "$FAKE_ROOT"; else echo '[]'; fi ;;
+  "plugin install shufi@shufi") touch "$FAKE_STATE/installed" ;;
+  "plugin marketplace list") echo '[]' ;;
+  "  ") ${mode === 'old' ? 'touch "$FAKE_STATE/in"' : 'echo "bare claude"; exit 9'} ;;
+  *) echo ok ;;
+esac
+`;
+const answerFile = (text) => { const f = path.join(tmp('tty'), 'answers'); write(f, text); return f; };
+
+test('sign-in: signed out with a terminal: explains, launches `claude auth login`, re-checks, and carries on without a re-run', () => {
+  const f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('login') } });
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('\n') }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /not signed in yet/);
+  assert.match(r.stderr, /Claude Pro or Max/);
+  assert.match(r.stderr, /Signed in\. Carrying on/);
+  assert.ok(f.calls().includes('auth login'), f.calls().join(' | '));
+  assert.ok(f.calls().includes('plugin install shufi@shufi'), 'the same run went on to install the plugin');
+  assert.match(r.stdout, /^Setup screen: /m);
+});
+
+test('sign-in: an older Claude Code without `auth login` is launched itself, and the user is told how to leave it', () => {
+  const f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('old') } });
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('\n') }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /\/exit/);
+  assert.match(r.stderr, /Ctrl\+C twice/);
+  assert.ok(f.calls().includes(''), 'bare claude was launched: ' + JSON.stringify(f.calls()));
+  assert.ok(f.calls().includes('plugin install shufi@shufi'));
+});
+
+test('sign-in: a "no" stops with exit 3 and launches nothing; a sign-in that does not take also ends in exit 3', () => {
+  let f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('login') } });
+  let r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('n\n') }) });
+  assert.equal(r.status, 3, r.stderr);
+  assert.ok(!f.calls().some((c) => c.startsWith('auth login') && c !== 'auth login --help'), f.calls().join(' | '));
+  f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('fails') } });
+  r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('\n') }) });
+  assert.equal(r.status, 3, r.stderr);
+  assert.match(r.stderr, /Still not signed in/);
+  assert.ok(!f.calls().includes('plugin install shufi@shufi'));
+});
+
+test('sign-in: SHUFI_TTY=none (an agent) never prompts or launches a sign-in, whatever the real terminal is', () => {
+  const f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('login') } });
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: 'none' }) });
+  assert.equal(r.status, 3, r.stderr);
+  assert.equal(f.calls().filter((c) => c === 'auth login').length, 0);
+});
+
+// A curl that answers Anthropic's installer URL with a script that drops a fake claude, and logs the call; everything else goes to the real curl.
+function installerCurl(fakeClaudeBody) {
+  return `#!/bin/sh
+case "$*" in
+  *claude.ai/install.sh*)
+    echo installer >> "$FAKE_STATE/installer.log"
+    cat <<'SCRIPT'
+mkdir -p "$HOME/.local/bin"
+cat > "$HOME/.local/bin/claude" <<'FAKE'
+${fakeClaudeBody}
+FAKE
+chmod +x "$HOME/.local/bin/claude"
+SCRIPT
+    ;;
+  *) exec /usr/bin/curl "$@" ;;
+esac
+`;
+}
+const installerRan = (f) => fs.existsSync(path.join(f.state, 'installer.log'));
+
+test('consent: no Claude Code and nobody to ask, no --yes: exit 5, Anthropic\'s installer is NOT run', () => {
+  const f = startFixture({ withGit: true, noClaude: true, fakeBin: {} });
+  stubTool(f.bin, 'curl', installerCurl(FAKE_CLAUDE));
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env() });
+  assert.equal(r.status, 5, r.stderr);
+  assert.match(r.stderr, /will not install it without a yes/);
+  assert.match(r.stderr, /start --yes/);
+  assert.equal(installerRan(f), false, 'the installer must not run');
+  assert.equal(fs.existsSync(path.join(f.home, '.local', 'bin', 'claude')), false);
+});
+
+test('consent: --yes or SHUFI_ASSUME_YES=1 allows the installer, and the same run goes on to finish', () => {
+  for (const how of ['flag', 'env']) {
+    const f = startFixture({ withGit: true, noClaude: true });
+    stubTool(f.bin, 'curl', installerCurl(FAKE_CLAUDE));
+    const args = ['start', '--background', '--no-open', ...(how === 'flag' ? ['--yes'] : [])];
+    const r = run('sh', [SHUFI, ...args], { env: f.env(how === 'env' ? { SHUFI_ASSUME_YES: '1' } : {}) });
+    assert.equal(r.status, 0, how + ': ' + r.stderr);
+    assert.equal(installerRan(f), true, how);
+    assert.match(r.stderr, /official installer/);
+    assert.ok(f.calls().includes('plugin install shufi@shufi'), how);
+  }
+});
+
+test('consent: with a terminal it asks first (explains, mentions the developer-tools popup); a no installs nothing', () => {
+  let f = startFixture({ withGit: true, noClaude: true });
+  stubTool(f.bin, 'curl', installerCurl(FAKE_CLAUDE));
+  let r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('n\n') }) });
+  assert.equal(r.status, 5, r.stderr);
+  assert.match(r.stderr, /Anthropic's own official installer/);
+  assert.match(r.stderr, /install developer tools/);
+  assert.match(r.stderr, /Install Claude Code now\?/);
+  assert.equal(installerRan(f), false);
+  f = startFixture({ withGit: true, noClaude: true });
+  stubTool(f.bin, 'curl', installerCurl(FAKE_CLAUDE));
+  r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('y\n') }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(installerRan(f), true);
+  // an empty answer file (nothing typed, end of input) is a no
+  f = startFixture({ withGit: true, noClaude: true });
+  stubTool(f.bin, 'curl', installerCurl(FAKE_CLAUDE));
+  r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env({ SHUFI_TTY: answerFile('') }) });
+  assert.equal(r.status, 5);
+  assert.equal(installerRan(f), false);
+});
+
+test('consent: without git the downloaded-copy message tells the user to ignore a developer-tools popup', () => {
+  const f = startFixture();
+  const r = run('sh', [SHUFI, 'start', '--background', '--no-open'], { env: f.env() });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /press Cancel: it is not needed/);
+});
+
+test('doctor: translated when SHUFI_LANG=he, and says how to fix', () => {
+  const env = launcherEnv(tmp(), farm(), { SHUFI_LANG: 'he' });
+  const d = run('sh', [SHUFI, 'doctor'], { env });
+  assert.equal(d.status, 1);
+  assert.match(d.stdout, /רכיב עזר: חסר/);
+  assert.match(d.stdout, /doctor --fix/);
+  assert.match(d.stdout, /משהו דורש תיקון/);
+  assert.match(d.stdout, /לפי חלקים:/);
+  assert.match(d.stdout, /\d מוכנים, \d להגדיר, \d שבורים/, 'the part-by-part totals');
+});
+
+test('doctor --fix: runs the start flow for what is missing, then reports all good; plain doctor changes nothing', () => {
+  const f = startFixture({ withGit: true });
+  const plain = run('sh', [SHUFI, 'doctor'], { env: f.env() });
+  assert.equal(plain.status, 1, plain.stdout);
+  assert.match(plain.stdout, /plugin\s+not installed/);
+  assert.match(plain.stdout, /doctor --fix/);
+  assert.equal(f.calls().filter((c) => c.startsWith('plugin install')).length, 0, 'doctor alone installs nothing');
+  const fixed = run('sh', [SHUFI, 'doctor', '--fix'], { env: f.env({ SHUFI_SKIP_UPDATE: '1' }) });
+  assert.equal(fixed.status, 0, fixed.stdout + fixed.stderr);
+  assert.ok(f.calls().includes('plugin install shufi@shufi'), f.calls().join(' | '));
+  assert.match(fixed.stdout, /all good/);
+  assert.match(fixed.stdout, /hook\s+ok/);
+  assert.match(fixed.stdout, /Part by part:[\s\S]*Brain \(Claude Code\): ready[\s\S]*\d ready, \d to set up, \d broken/);
+  assert.doesNotMatch(fixed.stdout + fixed.stderr, /Setup screen/, 'repairs only: no server is started');
+});
+
+test('doctor --fix: reaches the same gates as start (missing Claude Code is exit 5, signed out with nobody to ask is exit 3)', () => {
+  const home = tmp();
+  const m = mirror('v99.0.0');
+  const r = run('sh', [SHUFI, 'doctor', '--fix'], { env: launcherEnv(home, farm(), { SHUFI_NODE_VERSION: 'v99.0.0', SHUFI_NODE_DIST_URL: m.url, SHUFI_SKIP_CLAUDE_INSTALL: '1' }) });
+  assert.equal(r.status, 5, r.stdout + r.stderr);
+  assert.deepEqual(runtimeDirs(home), ['node-v99.0.0'], 'it fixed the first missing piece (Node.js) before hitting the gate');
+  const f = startFixture({ withGit: true, fakeBin: { claude: SIGNIN_CLAUDE('login') } });
+  const s = run('sh', [SHUFI, 'doctor', '--fix'], { env: f.env() });
+  assert.equal(s.status, 3, s.stdout + s.stderr);
+});
+
+test('doctor and start reject unknown options', () => {
+  const env = launcherEnv(tmp(), farm());
+  assert.equal(run('sh', [SHUFI, 'doctor', '--bogus'], { env }).status, 2);
+  assert.equal(run('sh', [SHUFI, 'start', '--bogus'], { env }).status, 2);
+});
+
+// ---------------------------------------------------------------- the double-click installer and install.sh messages
+
+test('Install Shufi.command: is executable, Hebrew first with an English line, and tells the user they can close the window', () => {
+  assert.ok(fs.statSync(COMMAND).mode & 0o111, 'needs the exec bit to open on double-click (commit it as 100755)');
+  const text = fs.readFileSync(COMMAND, 'utf8');
+  assert.match(text, /^#!\/bin\/sh\n/);
+  assert.match(text, /[֐-׿]/);
+  assert.match(text, /You can close this window/);
+  assert.match(text, /אפשר לסגור את החלון/);
+});
+
+test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes installs from this checkout and finishes with the close-window line', () => {
+  const f = startFixture({ withGit: true });
+  const env = f.env({ SHUFI_NO_DIALOG: '1' });
+  const no = run('sh', [COMMAND], { env, input: 'n\n' });
+  assert.equal(no.status, 0, no.stderr);
+  assert.match(no.stdout, /Nothing was installed/);
+  assert.equal(fs.existsSync(path.join(f.home, '.local')), false);
+  const eof = run('sh', [COMMAND], { env, input: '' });
+  assert.equal(fs.existsSync(path.join(f.home, '.local')), false, 'end of input is not a yes');
+  assert.equal(eof.status, 0);
+
+  const yes = run('sh', [COMMAND], { env, input: '\n' });
+  assert.equal(yes.status, 0, yes.stdout + yes.stderr);
+  assert.ok(fs.statSync(path.join(f.home, '.local', 'bin', 'shufi')).mode & 0o100, 'launcher installed');
+  assert.match(yes.stdout, /Done! The setup page opened/);
+  assert.match(yes.stdout, /אפשר לסגור את החלון הזה/);
+  assert.match(yes.stdout, /Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc/);
+  assert.doesNotMatch(yes.stdout, /Next:/, 'no stray "Next" hint from install.sh');
+  assert.ok(f.calls().includes('plugin install shufi@shufi'));
+});
+
+test('Install Shufi.command: a failing step ends with a plain failure message and its exit code, not the success line', () => {
+  const f = startFixture({ withGit: true, noClaude: true });
+  const r = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_DIALOG: '1', SHUFI_SKIP_CLAUDE_INSTALL: '1' }), input: '\n' });
+  assert.equal(r.status, 5);
+  assert.match(r.stdout, /משהו השתבש \(קוד 5\)/);
+  assert.doesNotMatch(r.stdout, /Done!/);
+});
+
+test('install.sh: Hebrew when SHUFI_LANG=he, absolute path in the next step, and SHUFI_NO_NEXT_HINT hides it', () => {
+  const home = tmp();
+  const bin = farm();
+  const he = run('sh', [INSTALL], { env: launcherEnv(home, bin, { SHUFI_NO_START: '1', SHUFI_LANG: 'he' }) });
+  assert.equal(he.status, 0, he.stderr);
+  assert.match(he.stdout, /שופי הותקן/);
+  assert.ok(he.stdout.includes(`${path.join(home, '.local', 'bin')}/shufi start`), 'next step uses the absolute path');
+  const quiet = run('sh', [INSTALL], { env: launcherEnv(tmp(), bin, { SHUFI_NO_START: '1', SHUFI_NO_NEXT_HINT: '1' }) });
+  assert.doesNotMatch(quiet.stdout, /Next:/);
+  assert.match(run('sh', [INSTALL], { env: launcherEnv(tmp(), bin, { SHUFI_NO_START: '1' }) }).stdout, /Next: .*\/\.local\/bin\/shufi start/);
 });

@@ -21,6 +21,8 @@
 //   node setup/agent.mjs connect <tool-id>          (asks for a key on the TTY when one is needed)
 //   node setup/agent.mjs obsidian <vault-path>
 //   node setup/agent.mjs plan [--json]              (what is left, in order, and who has to do it)
+//   node setup/agent.mjs layers [--json] [--lang he|en] [--brain ready|missing|old|signed-out|hook]
+//                                                   (one line per part, then "N ready, M to set up, K broken")
 //   node setup/agent.mjs install-host codex|cursor  (wire Codex CLI or Cursor to the memory, skills and tools)
 //   node setup/agent.mjs uninstall-host codex|cursor
 //   node setup/agent.mjs host-status codex|cursor
@@ -31,6 +33,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layersText } from './layers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -49,6 +52,7 @@ const SELF = 'sh "' + path.join(__dirname, '..', 'bin', 'shufi-node') + '" "' + 
 
 const USAGE = `usage: node setup/agent.mjs <command>
   status | plan | skills | tools          read the checklist (add --json for machine output)
+  layers [--lang he|en]                   one line per part, then "N ready, M to set up, K broken"
   setup [--hub <path>]                    create the memory, history, default skills, free tools
   enable <id>... | disable <id>...        switch skills
   install <id>...                         install programs from the Tools list
@@ -253,6 +257,16 @@ const COMMANDS = {
     console.log('\n' + (plan.length ? plan.length + ' step(s) left — run `plan` to see them.' : 'Nothing left to do.'));
   },
 
+  async layers() {
+    const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? String(argv[i + 1] || '') : ''; };
+    const q = new URLSearchParams({ lang: opt('--lang') === 'he' ? 'he' : 'en' });
+    // the launcher knows the sign-in and the hook; it passes what it saw for the brain line
+    if (opt('--brain')) q.set('brain', opt('--brain'));
+    const res = await api('/api/layers?' + q);
+    if (json) return console.log(JSON.stringify({ layers: res.layers, counts: res.counts, summary: res.summary }, null, 2));
+    console.log(layersText(res));
+    return res.counts.broken === 0;
+  },
   async plan() {
     const plan = buildPlan(await snapshot(), hostRows());
     if (json) return console.log(JSON.stringify(plan, null, 2));
