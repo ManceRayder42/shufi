@@ -1,8 +1,9 @@
 #!/bin/sh
 # shufi: the Shufi launcher (https://github.com/ManceRayder42/shufi).
 #
-#   shufi start [--background] [--no-open] [--yes]   install what is missing, open the setup screen
-#   shufi doctor [--fix] [--yes]             check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
+#   shufi start [--background] [--no-open] [--yes] [--he]   install what is missing, open the setup screen
+#                                            (--he: messages and the setup page in Hebrew)
+#   shufi doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
 #   shufi update                             update this launcher and the plugin
 #   shufi host <codex|cursor> [args]         wire Codex CLI or Cursor to the memory (--uninstall undoes it)
 #   shufi node                               print the Node.js it would use (installs it if needed)
@@ -25,8 +26,8 @@
 # Nothing is written outside ~/.shufi and ~/.local/bin (plus what Anthropic's installer does
 # for claude). No sudo, no Homebrew.
 #
-# Language: SHUFI_LANG=he|en. When unset it is taken from the OS (macOS: the first entry of
-# `defaults read -g AppleLanguages`; else LC_ALL / LANG) and exported, so setup/server.mjs sees it.
+# Language: English by default, never taken from the OS locale. Hebrew with `--he` (on any
+# command, e.g. `shufi start --he`) or SHUFI_LANG=he; then the setup page opens in Hebrew too.
 #
 # "Is there a person to ask?": a prompt is only shown when stderr is a terminal and /dev/tty can
 # be opened. SHUFI_TTY overrides the device (a file with canned answers, for tests);
@@ -70,28 +71,20 @@ WORK=""
 trap 'if [ -n "$WORK" ]; then rm -rf "$WORK"; fi' EXIT
 
 # --- language -------------------------------------------------------------
-# SHUFI_LANG=he|en. Kept if the caller set it to one of those; else taken from the OS.
-detect_lang() {
-  case ${SHUFI_LANG:-} in he | en) return 0 ;; esac
-  SHUFI_LANG=en
-  first=""
-  if command -v defaults >/dev/null 2>&1; then
-    # macOS: the FIRST entry of the list ("en-IL" before "he-IL" means English).
-    first=$(defaults read -g AppleLanguages 2>/dev/null | grep -v '^[[:space:]]*[()][[:space:]]*$' | head -n 1 | tr -d ' ",')
-  fi
-  if [ -n "$first" ]; then
-    l=$first
-  else
-    l=${LC_ALL:-${LANG:-}}
-  fi
-  case $l in he* | iw*) SHUFI_LANG=he ;; esac
-}
-detect_lang
-export SHUFI_LANG
+# English by default for everyone. Hebrew only when asked: `--he` (any command) or SHUFI_LANG=he.
+# Never guessed from the OS locale. Exported only when it was asked for, so setup/server.mjs can
+# tell "the person chose" from "default" (an explicit choice wins over the page's saved toggle).
+for a in "$@"; do
+  case $a in --he) SHUFI_LANG=he ;; esac
+done
+case ${SHUFI_LANG:-} in
+  he | en) export SHUFI_LANG ;;
+  *) unset SHUFI_LANG ;;
+esac
 
 # msg HEBREW ENGLISH: the one that matches SHUFI_LANG.
-msg() { if [ "$SHUFI_LANG" = he ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
-pfx() { if [ "$SHUFI_LANG" = he ]; then printf '%s' 'שופי:'; else printf '%s' 'shufi:'; fi; }
+msg() { if [ "${SHUFI_LANG:-}" = he ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+pfx() { if [ "${SHUFI_LANG:-}" = he ]; then printf '%s' 'שופי:'; else printf '%s' 'shufi:'; fi; }
 # say / die: technical lines, always English. say2 / die2 / tell: for the user, in their language.
 say() { printf 'shufi: %s\n' "$*" >&2; }
 die() { code=$1; shift; printf 'shufi: %s\n' "$*" >&2; exit "$code"; }
@@ -120,7 +113,7 @@ have_tty() {
 # A native macOS dialog shows Hebrew correctly even in a Terminal that cannot do right-to-left text.
 # 0 = yes, 1 = no, 2 = no dialog (fall back to the terminal prompt). Hebrew only, and never in tests.
 dialog_yes() { # dialog_yes TEXT
-  [ "$SHUFI_LANG" = he ] || return 2
+  [ "${SHUFI_LANG:-}" = he ] || return 2
   [ -z "${SHUFI_TTY+set}" ] || return 2
   [ "$(uname -s)" = Darwin ] || return 2
   command -v osascript >/dev/null 2>&1 || return 2
@@ -529,6 +522,7 @@ cmd_start() {
       --background) background=1 ;;
       --no-open) SHUFI_NO_OPEN=1 ;;
       --yes | -y) ASSUME_YES=1 ;;
+      --he) ;; # read at the top: messages and the setup page in Hebrew
       *) die 2 "unknown option for start: $1" ;;
     esac
     shift
@@ -662,7 +656,7 @@ doctor_report() {
   bad=0
   brain=missing
   PLUGIN_ROOT=
-  if [ "$SHUFI_LANG" = he ]; then
+  if [ "${SHUFI_LANG:-}" = he ]; then
     row() { printf '  %s: %s\n' "$1" "$2"; }
     L_launcher='שופי'; L_node='רכיב עזר'; L_claude='Claude Code'; L_login='התחברות'; L_plugin='תוסף'; L_hook='בדיקת הפעלה'
     FIX="לתיקון: $LAUNCHER_REF doctor --fix"
@@ -728,6 +722,7 @@ cmd_doctor() {
     case $1 in
       --fix) fix=1 ;;
       --yes | -y) ASSUME_YES=1 ;;
+      --he) ;; # read at the top
       *) die 2 "unknown option for doctor: $1" ;;
     esac
     shift
@@ -748,9 +743,11 @@ cmd_doctor() {
 usage() {
   cat >&2 <<'EOF'
 usage: shufi <command>
-  start [--background] [--no-open] [--yes]   install what is missing and open the setup screen
-                                             (--yes: allow installing Claude Code without asking)
-  doctor [--fix] [--yes]             check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
+  start [--background] [--no-open] [--yes] [--he]
+                                     install what is missing and open the setup screen
+                                     (--yes: allow installing Claude Code without asking;
+                                      --he: messages and the setup page in Hebrew)
+  doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
   update                             update this launcher and the plugin
   host <codex|cursor> [options]      wire Codex CLI or Cursor to the Shufi memory
   host <codex|cursor> --uninstall    undo that
@@ -760,6 +757,7 @@ EOF
 }
 
 main() {
+  while [ "${1:-}" = --he ]; do shift; done   # `shufi --he start` works too
   cmd=${1:-help}
   [ $# -gt 0 ] && shift
   case $cmd in

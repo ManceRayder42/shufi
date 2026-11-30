@@ -1,23 +1,26 @@
 #!/bin/sh
 # Install Shufi.command: double-click this file on a Mac to install Shufi.
-# התקנת שופי: לחיצה כפולה על הקובץ הזה מתקינה את שופי ב-Mac.
 #
-# It explains in Hebrew (with an English line) what will happen, asks for a visible yes, then runs
-# install.sh from this folder (when it sits next to bin/shufi) or from GitHub, then
-# ~/.local/bin/shufi start. Nothing is installed before the yes. No sudo.
+# It explains in English what will happen, asks for a visible yes, then runs install.sh from
+# this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
+# Nothing is installed before the yes. No sudo.
+# Hebrew: the sibling file "התקנת שופי.command" runs this same file with SHUFI_LANG=he
+# (or set SHUFI_LANG=he yourself); then every line here, the setup messages and the page are Hebrew.
 #
 # Env (all optional): SHUFI_RAW_BASE (where install.sh comes from when this file is alone),
-# SHUFI_LANG, SHUFI_NO_DIALOG=1 (skip the macOS yes/no window).
+# SHUFI_LANG=he, SHUFI_NO_DIALOG=1 (skip the macOS yes/no window).
 
 RAW_BASE="${SHUFI_RAW_BASE:-https://raw.githubusercontent.com/ManceRayder42/shufi/master}"
 here=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+case ${SHUFI_LANG:-} in he | en) export SHUFI_LANG ;; *) unset SHUFI_LANG ;; esac
+he() { [ "${SHUFI_LANG:-}" = he ]; }
 
 if [ -t 1 ] && [ -z "${SHUFI_NO_CLEAR:-}" ]; then clear 2>/dev/null; fi
 
-cat <<'TXT'
+if he; then
+  cat <<'TXT'
 
   שופי: התקנה בלחיצה אחת
-  Shufi: one-click install
 
   מה יקרה עכשיו:
    1. נתקין את שופי, זיכרון שנשאר איתכם בין שיחות.
@@ -31,37 +34,64 @@ cat <<'TXT'
   זמן משוער: 3 עד 6 דקות, בעיקר הורדות.
   לא צריך סיסמה של המחשב, ושום דבר לא נמחק.
 
-  English: this installs Shufi, a small helper program if needed, and
-  Claude Code if missing (Anthropic's own installer), then asks you to
-  sign in with a Claude Pro or Max subscription. About 3 to 6 minutes.
-  No password, nothing is deleted.
+TXT
+else
+  cat <<'TXT'
+
+  Shufi: one-click install
+
+  What happens now:
+   1. Shufi is installed: a memory that stays with you between chats.
+   2. If it is missing, a small helper program is downloaded (about 60 MB).
+   3. If Claude Code is not installed, it is installed
+      (Anthropic's own official installer).
+   4. You are asked to sign in with your Claude account.
+      This needs a Claude Pro or Max subscription.
+   5. A page opens in your browser and guides you from there.
+
+  About 3 to 6 minutes, mostly downloads.
+  No computer password needed, and nothing is deleted.
 
 TXT
+fi
 
 yes=0
 if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osascript >/dev/null 2>&1; then
-  # A native window shows Hebrew correctly even if this Terminal cannot do right-to-left text.
+  # A native window; it also shows Hebrew correctly even if this Terminal cannot do right-to-left text.
+  if he; then
+    b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
+    q='להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. אם Claude Code לא מותקן אצלכם, נתקין אותו (ההתקנה הרשמית של Anthropic). אחר כך תתחברו עם חשבון Claude (מנוי Pro או Max).'
+  else
+    b_no='Not now'; b_yes='Install'; title='Shufi'
+    q='Install Shufi now? It takes about 3 to 6 minutes. If Claude Code is not installed, it is installed too (Anthropic'"'"'s official installer). Then you sign in with your Claude account (Pro or Max subscription).'
+  fi
   r=$(osascript -e 'on run argv' \
-    -e 'display dialog (item 1 of argv) buttons {"לא עכשיו", "התקן"} default button 2 cancel button 1 with title "שופי" giving up after 600' \
-    -e 'end run' -- 'להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. אם Claude Code לא מותקן אצלכם, נתקין אותו (ההתקנה הרשמית של Anthropic). אחר כך תתחברו עם חשבון Claude (מנוי Pro או Max).' 2>&1)
+    -e 'display dialog (item 1 of argv) buttons {(item 2 of argv), (item 3 of argv)} default button 2 cancel button 1 with title (item 4 of argv) giving up after 600' \
+    -e 'end run' -- "$q" "$b_no" "$b_yes" "$title" 2>&1)
   case $r in
-    *'button returned:התקן'*) case $r in *'gave up:true'*) ;; *) yes=1 ;; esac ;;
+    *"button returned:$b_yes"*) case $r in *'gave up:true'*) ;; *) yes=1 ;; esac ;;
     *'-128'*) yes=cancel ;;
   esac
 fi
 if [ "$yes" = 0 ]; then
-  printf '  כדי להתחיל לחצו Enter. כדי לבטל סגרו את החלון הזה.\n  Press Enter to start. To cancel, close this window.\n\n  > '
+  if he; then
+    printf '  כדי להתחיל לחצו Enter. כדי לבטל סגרו את החלון הזה.\n\n  > '
+  else
+    printf '  Press Enter to start. To cancel, close this window.\n\n  > '
+  fi
   ans=""
   if IFS= read -r ans; then
     case $ans in '' | y | Y | yes | YES | Yes | כן | כ) yes=1 ;; esac
   fi
 fi
 if [ "$yes" != 1 ]; then
-  printf '\n  לא התקנו כלום. אפשר לסגור את החלון הזה.\n  Nothing was installed. You can close this window.\n\n'
+  if he; then printf '\n  לא התקנו כלום. אפשר לסגור את החלון הזה.\n\n'
+  else printf '\n  Nothing was installed. You can close this window.\n\n'; fi
   exit 0
 fi
 
-printf '\n  מתחילים. אפשר לעקוב כאן אחרי ההתקדמות.\n  Starting. Progress shows here.\n\n'
+if he; then printf '\n  מתחילים. אפשר לעקוב כאן אחרי ההתקדמות.\n\n'
+else printf '\n  Starting. Progress shows here.\n\n'; fi
 
 # The yes above covers installing Claude Code, so shufi does not ask a second time.
 SHUFI_ASSUME_YES=1
@@ -74,7 +104,8 @@ if [ -n "$here" ] && [ -f "$here/install.sh" ] && [ -f "$here/bin/shufi" ]; then
 elif command -v curl >/dev/null 2>&1; then
   curl -fsSL --retry 2 "$RAW_BASE/install.sh" | sh -s -- --no-start || rc=$?
 else
-  printf '  לא נמצא curl, אי אפשר להוריד.\n  curl is missing, cannot download.\n'
+  if he; then printf '  לא נמצא curl, אי אפשר להוריד.\n'
+  else printf '  curl is missing, cannot download.\n'; fi
   rc=1
 fi
 if [ "$rc" = 0 ]; then
@@ -82,10 +113,13 @@ if [ "$rc" = 0 ]; then
 fi
 
 if [ "$rc" = 0 ]; then
-  printf '\n  סיימנו! מסך ההגדרה נפתח בדפדפן.\n  אפשר לסגור את החלון הזה.\n\n  Done! The setup page opened in your browser. You can close this window.\n\n'
+  if he; then printf '\n  סיימנו! מסך ההגדרה נפתח בדפדפן.\n  אפשר לסגור את החלון הזה.\n\n'
+  else printf '\n  Done! The setup page opened in your browser.\n  You can close this window.\n\n'; fi
 elif [ "$rc" = 3 ]; then
-  printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו.\n  כשתרצו להמשיך, לחצו שוב לחיצה כפולה על הקובץ הזה.\n  אפשר לסגור את החלון.\n\n  Signing in did not finish, so setup stopped. Double-click this file again to continue. You can close this window.\n\n'
+  if he; then printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו.\n  כשתרצו להמשיך, לחצו שוב לחיצה כפולה על הקובץ הזה.\n  אפשר לסגור את החלון.\n\n'
+  else printf '\n  Signing in to Claude did not finish, so setup stopped.\n  To continue, double-click this file again.\n  You can close this window.\n\n'; fi
 else
-  printf '\n  משהו השתבש (קוד %s). ההודעה שלמעלה מסבירה מה.\n  אפשר לנסות שוב בלחיצה כפולה על הקובץ הזה.\n  אם זה חוזר, צלמו את החלון ושלחו למי שעוזר לכם.\n\n  Something went wrong (code %s); the message above says what. Double-click this file to try again.\n\n' "$rc" "$rc"
+  if he; then printf '\n  משהו השתבש (קוד %s). ההודעה שלמעלה מסבירה מה.\n  אפשר לנסות שוב בלחיצה כפולה על הקובץ הזה.\n  אם זה חוזר, צלמו את החלון ושלחו למי שעוזר לכם.\n\n' "$rc"
+  else printf '\n  Something went wrong (code %s). The message above says what.\n  Double-click this file to try again.\n  If it keeps happening, take a screenshot of this window and send it to whoever helps you.\n\n' "$rc"; fi
 fi
 exit "$rc"

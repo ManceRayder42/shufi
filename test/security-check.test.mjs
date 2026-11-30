@@ -22,15 +22,17 @@ const SKILL = read('optional-skills/security-check/SKILL.md');
 const HOOK = path.join(ROOT, 'hooks', 'ship-check.mjs');
 
 // ------------------------------------------------------------------ the skill
-test('skill: original, Hebrew-first description with English, and the say table', () => {
+test('skill: original, English-first description with Hebrew, and the say tables (English first)', () => {
   const fm = SKILL.match(/^---\nname: security-check\ndescription: (.+)\n---\n/);
   assert.ok(fm, 'frontmatter with name security-check');
   const d = fm[1];
-  assert.match(d.slice(0, 20), /[א-ת]/, 'description starts in Hebrew');
+  assert.match(d, /^Focused security review/, 'description starts in English');
+  assert.ok(d.indexOf('Use when the user is about to ship') < d.search(/[א-ת]/), 'English before Hebrew');
   assert.match(d, /Use when the user is about to ship\/merge\/deploy and asks for or accepts a check/);
   assert.match(d, /לפני שאני מעלה לאוויר/);
   assert.ok(d.length < 1024, 'description fits the 1024-char limit');
   assert.match(SKILL, /\| תגיד \| ← מה קורה \|/);
+  assert.ok(SKILL.indexOf('| Say | → What happens |') < SKILL.indexOf('| תגיד | ← מה קורה |'), 'English say table first');
   assert.match(SKILL, /"תבדוק אבטחה לפני שאני מעלה"/);
   assert.match(SKILL, /Original to this project \(MIT\)/);
 });
@@ -125,6 +127,12 @@ const QUIET = ['merge these two arrays', 'what is my shipping address', 'how doe
   'git push origin main', "don't deploy it", 'do not push to prod', 'אל תעלה לאוויר', 'לא להעלות לפרודקשן', 'how will we deploy it',
   'explain how to deploy it', 'did you merge the PR', 'איך מעלים לאוויר?',
   'x'.repeat(700) + ' deploy it'];
+
+test('detect: the English ship phrases (deploy / ship / merge / push to prod / go live) fire, and English is tried first', () => {
+  for (const p of ['deploy it', 'ship it', 'merge the PR', 'push to prod', "let's go live", 'we go live today']) assert.ok(detectShip(p), 'should fire: ' + p);
+  // a prompt with both: the English phrase is what matched
+  assert.equal(detectShip('תעשה דיפלוי, deploy it'), 'deploy it');
+});
 
 test('detect: intent phrases fire in English and Hebrew, bare words and look-alikes stay quiet', () => {
   for (const p of SHIP) assert.ok(detectShip(p), 'should fire: ' + p);

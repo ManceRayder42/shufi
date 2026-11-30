@@ -6,8 +6,8 @@
       "name": "Shufi Design (main design skill)",
       "description": "Designs a site or screen as live directions you pick from",
       "say": {
-        "he": ["תעצב לי דף נחיתה לעסק שלי","תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור"],
-        "en": ["Design a landing page for my business","You get live directions to click through and choose from"]
+        "en": ["Design a landing page for my business","You get live directions to click through and choose from"],
+        "he": ["תעצב לי דף נחיתה לעסק שלי","תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/shufi-design/SKILL.md",
       "license": "MIT",
@@ -25,8 +25,8 @@
       "name": "Modern Web Guidance (Google Chrome)",
       "description": "Keeps generated web code on current browser features and best practices",
       "say": {
-        "he": ["תבנה לי דף אינטרנט","הקוד ייכתב עם יכולות הדפדפן של היום, לא עם טריקים ישנים"],
-        "en": ["Build me a web page","The code uses today's browser features, not old tricks"]
+        "en": ["Build me a web page","The code uses today's browser features, not old tricks"],
+        "he": ["תבנה לי דף אינטרנט","הקוד ייכתב עם יכולות הדפדפן של היום, לא עם טריקים ישנים"]
       },
       "url": "https://github.com/GoogleChrome/modern-web-guidance",
       "license": "Apache-2.0",
@@ -48,8 +48,8 @@
       "name": "GSAP skills (official)",
       "description": "Scroll animation, timelines and SVG: the default for page motion",
       "say": {
-        "he": ["תוסיף לאתר אנימציה שזזה בזמן גלילה","העמוד יזוז בעדינות כשגוללים בו"],
-        "en": ["Add a scroll animation to my page","The page moves smoothly as you scroll"]
+        "en": ["Add a scroll animation to my page","The page moves smoothly as you scroll"],
+        "he": ["תוסיף לאתר אנימציה שזזה בזמן גלילה","העמוד יזוז בעדינות כשגוללים בו"]
       },
       "url": "https://github.com/greensock/gsap-skills",
       "license": "MIT",
@@ -70,8 +70,8 @@
       "name": "Motion (official)",
       "description": "Micro-interactions, springs and gestures in React and Vue",
       "say": {
-        "he": ["תן לכפתור הזה תחושת לחיצה חלקה","הכפתור יגיב בתנועה רכה ומדויקת"],
-        "en": ["Make this button feel smooth when pressed","It reacts with a soft, springy motion"]
+        "en": ["Make this button feel smooth when pressed","It reacts with a soft, springy motion"],
+        "he": ["תן לכפתור הזה תחושת לחיצה חלקה","הכפתור יגיב בתנועה רכה ומדויקת"]
       },
       "url": "https://github.com/motiondivision/ai-kit",
       "license": "MIT (declared in the npm package)",
@@ -93,8 +93,8 @@
       "name": "Motion design principles (LottieFiles)",
       "description": "Timing, easing and choreography rules before you animate",
       "say": {
-        "he": ["איך כדאי שהתנועות באתר ירגישו?","תקבלו כללי קצב ותנועה לפני שמתחילים לבנות"],
-        "en": ["How should the motion on my site feel?","You get timing and movement rules before anything is built"]
+        "en": ["How should the motion on my site feel?","You get timing and movement rules before anything is built"],
+        "he": ["איך כדאי שהתנועות באתר ירגישו?","תקבלו כללי קצב ותנועה לפני שמתחילים לבנות"]
       },
       "url": "https://github.com/LottieFiles/motion-design-skill",
       "license": "MIT",
@@ -115,8 +115,8 @@
       "name": "Rive (official)",
       "description": "Interactive animation that reacts to the user, built from text",
       "say": {
-        "he": ["תבנה לי אנימציה שמגיבה ללחיצה","תקבלו אנימציה אינטראקטיבית שנבנית מתיאור"],
-        "en": ["Build an animation that reacts to taps","An interactive animation, built from your description"]
+        "en": ["Build an animation that reacts to taps","An interactive animation, built from your description"],
+        "he": ["תבנה לי אנימציה שמגיבה ללחיצה","תקבלו אנימציה אינטראקטיבית שנבנית מתיאור"]
       },
       "url": "https://github.com/rive-app/skills",
       "license": "MIT",
@@ -138,8 +138,8 @@
       "name": "Three.js skills",
       "description": "3D scenes, shaders and glTF animation on the web",
       "say": {
-        "he": ["תבנה לי סצנה תלת-ממדית לאתר","תקבלו עולם תלת-ממדי שאפשר להסתכל בו מכל זווית"],
-        "en": ["Build a 3D scene for my site","A 3D scene you can look around in, right on the page"]
+        "en": ["Build a 3D scene for my site","A 3D scene you can look around in, right on the page"],
+        "he": ["תבנה לי סצנה תלת-ממדית לאתר","תקבלו עולם תלת-ממדי שאפשר להסתכל בו מכל זווית"]
       },
       "url": "https://github.com/CloudAI-X/threejs-skills",
       "license": "MIT",
@@ -161,8 +161,8 @@
       "name": "Impeccable animate pass",
       "description": "Polishes motion on an interface that already exists",
       "say": {
-        "he": ["תלטש את התנועה באתר שכבר בניתי","התנועות ייבדקו ויעודנו עד שירגישו טבעיות"],
-        "en": ["Polish the motion on my finished site","Its movements get checked and refined until they feel natural"]
+        "en": ["Polish the motion on my finished site","Its movements get checked and refined until they feel natural"],
+        "he": ["תלטש את התנועה באתר שכבר בניתי","התנועות ייבדקו ויעודנו עד שירגישו טבעיות"]
       },
       "url": "https://github.com/pbakaus/impeccable",
       "license": "Apache-2.0",
@@ -184,8 +184,8 @@
       "name": "UX & Animation (Charles Liu)",
       "description": "Decides how an interface moves and responds, and checks tap targets and flows",
       "say": {
-        "he": ["תבדוק איך התנועות והלחיצות באפליקציה מרגישות","תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול"],
-        "en": ["Review how my app's motion and taps feel","You get a fix list for movement, tap size and flow"]
+        "en": ["Review how my app's motion and taps feel","You get a fix list for movement, tap size and flow"],
+        "he": ["תבדוק איך התנועות והלחיצות באפליקציה מרגישות","תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול"]
       },
       "url": "https://github.com/LemonFace0309/charles-skills/tree/main/skills/design/charles-ux-animation",
       "license": "MIT",
@@ -204,8 +204,8 @@
       "name": "Session Wrap-Up (done)",
       "description": "Saves what happened, so nothing is lost",
       "say": {
-        "he": ["סיימנו להיום, תסכם ת'סשן (/done)","הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה"],
-        "en": ["We're done for today (/done)","The session is saved, so tomorrow you pick up where you stopped"]
+        "en": ["We're done for today (/done)","The session is saved, so tomorrow you pick up where you stopped"],
+        "he": ["סיימנו להיום, תסכם ת'סשן (/done)","הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/done/SKILL.md",
       "license": "MIT",
@@ -222,8 +222,8 @@
       "name": "Setup For Me",
       "description": "Claude does the setup itself; you only do keys and sign-ins",
       "say": {
-        "he": ["תגדיר לי הכל","ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם"],
-        "en": ["Set me up","The setup is done for you; you only handle sign-ins and keys"]
+        "en": ["Set me up","The setup is done for you; you only handle sign-ins and keys"],
+        "he": ["תגדיר לי הכל","ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/setup-for-me/SKILL.md",
       "license": "MIT",
@@ -240,8 +240,8 @@
       "name": "Memory Consolidation",
       "description": "Turns recent sessions into lasting memory",
       "say": {
-        "he": ["תרכז את מה שלמדת מהשיחות האחרונות","הדברים החשובים משיחות אחרונות נשמרים בזיכרון"],
-        "en": ["Run memory consolidation","The important bits of recent chats become lasting memory"]
+        "en": ["Run memory consolidation","The important bits of recent chats become lasting memory"],
+        "he": ["תרכז את מה שלמדת מהשיחות האחרונות","הדברים החשובים משיחות אחרונות נשמרים בזיכרון"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/memory-consolidation/SKILL.md",
       "license": "MIT",
@@ -258,8 +258,8 @@
       "name": "Wiki Article",
       "description": "Keeps what you figured out as a short note",
       "say": {
-        "he": ["תכתוב מאמר בוויקי על הפרויקט הזה","מה שהבנו על הפרויקט נשמר כמאמר קצר"],
-        "en": ["Write a wiki article about this project","What we figured out is saved as a short note"]
+        "en": ["Write a wiki article about this project","What we figured out is saved as a short note"],
+        "he": ["תכתוב מאמר בוויקי על הפרויקט הזה","מה שהבנו על הפרויקט נשמר כמאמר קצר"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/wiki-article/SKILL.md",
       "license": "MIT",
@@ -276,8 +276,8 @@
       "name": "Grill Me",
       "description": "Questions your plan until it holds up",
       "say": {
-        "he": ["תעשה לי grill me על התוכנית","תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים"],
-        "en": ["Grill me on this plan","You get one question after another until the plan holds up"]
+        "en": ["Grill me on this plan","You get one question after another until the plan holds up"],
+        "he": ["תעשה לי grill me על התוכנית","תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/grill-me/SKILL.md",
       "license": "MIT",
@@ -294,8 +294,8 @@
       "name": "Learn",
       "description": "Keeps takeaways from books and courses",
       "say": {
-        "he": ["מה שלמדתי היום מהספר: ...","המסקנות נשמרות בארכיון הלמידה שלכם"],
-        "en": ["What I learned today from the book: ...","Your takeaways are saved to your learning archive"]
+        "en": ["What I learned today from the book: ...","Your takeaways are saved to your learning archive"],
+        "he": ["מה שלמדתי היום מהספר: ...","המסקנות נשמרות בארכיון הלמידה שלכם"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/learn/SKILL.md",
       "license": "MIT",
@@ -312,8 +312,8 @@
       "name": "ELI5 Visual Explainer",
       "description": "Explains with pictures instead of walls of text",
       "say": {
-        "he": ["תסביר לי כאילו אני בן 5: איך עובד אינטרנט","תקבלו הסבר בתמונות גדולות ובמעט מילים"],
-        "en": ["Explain it like I'm 5: how does the internet work","You get big pictures and few words"]
+        "en": ["Explain it like I'm 5: how does the internet work","You get big pictures and few words"],
+        "he": ["תסביר לי כאילו אני בן 5: איך עובד אינטרנט","תקבלו הסבר בתמונות גדולות ובמעט מילים"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/eli5/SKILL.md",
       "license": "MIT",
@@ -331,8 +331,8 @@
       "name": "Defuddle",
       "description": "Turns a web page into clean, readable text",
       "say": {
-        "he": ["תקרא את הדף הזה: <קישור>","תקבלו את הטקסט נקי, בלי פרסומות ותפריטים"],
-        "en": ["Read this page: <link>","You get the clean text, without ads and menus"]
+        "en": ["Read this page: <link>","You get the clean text, without ads and menus"],
+        "he": ["תקרא את הדף הזה: <קישור>","תקבלו את הטקסט נקי, בלי פרסומות ותפריטים"]
       },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/defuddle",
       "license": "MIT",
@@ -350,8 +350,8 @@
       "name": "QMD",
       "description": "Searches everything you have written",
       "say": {
-        "he": ["תחפש בפתקים שלי מה כתבתי על ...","הפתקים הרלוונטיים עולים, גם כשהמילים שונות"],
-        "en": ["Search my notes for what I wrote about ...","Matching notes come up, even when the words differ"]
+        "en": ["Search my notes for what I wrote about ...","Matching notes come up, even when the words differ"],
+        "he": ["תחפש בפתקים שלי מה כתבתי על ...","הפתקים הרלוונטיים עולים, גם כשהמילים שונות"]
       },
       "url": "https://github.com/tobi/qmd",
       "license": "MIT",
@@ -369,8 +369,8 @@
       "name": "Research Notebook",
       "description": "Researches a topic and cites its sources",
       "say": {
-        "he": ["תחקור לי את הנושא: ...","נאספים מקורות חדשים, ותקבלו סיכום עם הפניות"],
-        "en": ["Research this for me: ...","It gathers fresh sources and answers with citations"]
+        "en": ["Research this for me: ...","It gathers fresh sources and answers with citations"],
+        "he": ["תחקור לי את הנושא: ...","נאספים מקורות חדשים, ותקבלו סיכום עם הפניות"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/research-notebook/SKILL.md",
       "license": "MIT",
@@ -389,8 +389,8 @@
       "name": "Media Gen",
       "description": "Makes images and video from a description",
       "say": {
-        "he": ["תהפוך את התמונה הזו לסרטון קצר","תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם"],
-        "en": ["Animate this image","You get a short video made from it, saved on your computer"]
+        "en": ["Animate this image","You get a short video made from it, saved on your computer"],
+        "he": ["תהפוך את התמונה הזו לסרטון קצר","תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/media-gen/SKILL.md",
       "license": "MIT",
@@ -410,8 +410,8 @@
       "name": "Playwright CLI",
       "description": "Checks a website and takes screenshots",
       "say": {
-        "he": ["תבדוק את האתר שלי ותצלם מסך","תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים"],
-        "en": ["Check my site and take screenshots","You get screenshots and a short report of errors and broken links"]
+        "en": ["Check my site and take screenshots","You get screenshots and a short report of errors and broken links"],
+        "he": ["תבדוק את האתר שלי ותצלם מסך","תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/playwright-cli/SKILL.md",
       "license": "MIT",
@@ -429,8 +429,8 @@
       "name": "Obsidian CLI",
       "description": "Reads and writes notes in Obsidian",
       "say": {
-        "he": ["תחפש באובסידיאן פתק על ...","הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם"],
-        "en": ["Find my Obsidian note about ...","It reads or creates the note in your open Obsidian"]
+        "en": ["Find my Obsidian note about ...","It reads or creates the note in your open Obsidian"],
+        "he": ["תחפש באובסידיאן פתק על ...","הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם"]
       },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-cli",
       "license": "MIT",
@@ -448,8 +448,8 @@
       "name": "Obsidian Markdown",
       "description": "Writes notes the way Obsidian expects",
       "say": {
-        "he": ["תכתוב לי פתק באובסידיאן עם קישורים","הפתק נכתב בדיוק כמו ש-Obsidian מצפה"],
-        "en": ["Write me an Obsidian note with links","The note is written the way Obsidian expects"]
+        "en": ["Write me an Obsidian note with links","The note is written the way Obsidian expects"],
+        "he": ["תכתוב לי פתק באובסידיאן עם קישורים","הפתק נכתב בדיוק כמו ש-Obsidian מצפה"]
       },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-markdown",
       "license": "MIT",
@@ -467,8 +467,8 @@
       "name": "Obsidian Bases",
       "description": "Builds live tables from your notes",
       "say": {
-        "he": ["תבנה לי טבלה מהפתקים שלי באובסידיאן","תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים"],
-        "en": ["Build a table view of my Obsidian notes","A live table that updates as your notes change"]
+        "en": ["Build a table view of my Obsidian notes","A live table that updates as your notes change"],
+        "he": ["תבנה לי טבלה מהפתקים שלי באובסידיאן","תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים"]
       },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/obsidian-bases",
       "license": "MIT",
@@ -486,8 +486,8 @@
       "name": "JSON Canvas",
       "description": "Builds mind maps and flowcharts as notes",
       "say": {
-        "he": ["תבנה לי מפת חשיבה על ...","תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian"],
-        "en": ["Make a mind map of ...","You get a canvas of boxes and arrows to open in Obsidian"]
+        "en": ["Make a mind map of ...","You get a canvas of boxes and arrows to open in Obsidian"],
+        "he": ["תבנה לי מפת חשיבה על ...","תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian"]
       },
       "url": "https://github.com/obsidianmd/obsidian-skills/tree/main/plugins/obsidian/skills/json-canvas",
       "license": "MIT",
@@ -505,8 +505,8 @@
       "name": "Video Download",
       "description": "Downloads a video, its audio or subtitles from a link",
       "say": {
-        "he": ["תוריד לי סרטון מהקישור הזה","הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ"],
-        "en": ["Download this video: <link>","The video, audio or subtitles are saved as a file"]
+        "en": ["Download this video: <link>","The video, audio or subtitles are saved as a file"],
+        "he": ["תוריד לי סרטון מהקישור הזה","הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/video-download/SKILL.md",
       "license": "MIT",
@@ -525,8 +525,8 @@
       "name": "Office Docs (Word, PowerPoint, Excel)",
       "description": "Reads Word, PowerPoint and Excel files as clean text, on your computer",
       "say": {
-        "he": ["תסכם לי את המצגת הזאת","המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה"],
-        "en": ["Summarize this deck for me","The deck becomes clean text on your computer, and Claude sums it up"]
+        "en": ["Summarize this deck for me","The deck becomes clean text on your computer, and Claude sums it up"],
+        "he": ["תסכם לי את המצגת הזאת","המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/office-docs/SKILL.md",
       "license": "MIT",
@@ -545,8 +545,8 @@
       "name": "Video Analysis",
       "description": "Lets Claude look inside a video file",
       "say": {
-        "he": ["מה יש בסרטון הזה?","הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים"],
-        "en": ["What's in this video?","It looks through the frames and tells you what it sees"]
+        "en": ["What's in this video?","It looks through the frames and tells you what it sees"],
+        "he": ["מה יש בסרטון הזה?","הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/video-analysis/SKILL.md",
       "license": "MIT",
@@ -565,8 +565,8 @@
       "name": "Voice",
       "description": "Talk to it, and hear it answer",
       "say": {
-        "he": ["תתמלל את ההודעה הקולית הזו","תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול"],
-        "en": ["Transcribe this voice message","You get it as text, and can ask for the reply spoken"]
+        "en": ["Transcribe this voice message","You get it as text, and can ask for the reply spoken"],
+        "he": ["תתמלל את ההודעה הקולית הזו","תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/voice/SKILL.md",
       "license": "MIT",
@@ -586,8 +586,8 @@
       "name": "Connect your apps",
       "description": "Connects your Gmail, calendar, Drive and more to your assistant",
       "say": {
-        "he": ["חבר את היומן שלי","תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה"],
-        "en": ["Connect my Gmail","You approve once with a link, then it can work with that app"]
+        "en": ["Connect my Gmail","You approve once with a link, then it can work with that app"],
+        "he": ["חבר את היומן שלי","תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/connect-app/SKILL.md",
       "license": "MIT",
@@ -605,8 +605,8 @@
       "name": "Council",
       "description": "Pressure-tests a big decision from several angles",
       "say": {
-        "he": ["תעשה council על ההחלטה הזו","כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין"],
-        "en": ["Council this: should I hire or outsource?","Several advisors weigh in, then you get one verdict"]
+        "en": ["Council this: should I hire or outsource?","Several advisors weigh in, then you get one verdict"],
+        "he": ["תעשה council על ההחלטה הזו","כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/council/SKILL.md",
       "license": "MIT",
@@ -623,8 +623,8 @@
       "name": "Knowledge Pack",
       "description": "Builds a lasting reference on one subject",
       "say": {
-        "he": ["תבנה חבילת ידע על ...","תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד"],
-        "en": ["Build a knowledge pack on ...","A sourced, organised reference you can always come back to"]
+        "en": ["Build a knowledge pack on ...","A sourced, organised reference you can always come back to"],
+        "he": ["תבנה חבילת ידע על ...","תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/knowledge-pack/SKILL.md",
       "license": "MIT",
@@ -641,8 +641,8 @@
       "name": "Preflight",
       "description": "Checks env files and paths before you deploy",
       "say": {
-        "he": ["/preflight לפני שאני מעלה את האתר","קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר"],
-        "en": ["/preflight","Your config files and paths are checked before you go live"]
+        "en": ["/preflight","Your config files and paths are checked before you go live"],
+        "he": ["/preflight לפני שאני מעלה את האתר","קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/preflight/SKILL.md",
       "license": "MIT",
@@ -659,8 +659,8 @@
       "name": "Security check (before you go live)",
       "description": "Before an app goes live, checks that no stranger can see your users' data",
       "say": {
-        "he": ["תבדוק אבטחה לפני שאני מעלה","מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון"],
-        "en": ["Check security before I deploy","What goes live is checked for leaks and open data, each problem with a fix"]
+        "en": ["Check security before I deploy","What goes live is checked for leaks and open data, each problem with a fix"],
+        "he": ["תבדוק אבטחה לפני שאני מעלה","מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/security-check/SKILL.md",
       "license": "MIT",
@@ -679,8 +679,8 @@
       "name": "Release Watch",
       "description": "Tells you only what is new and relevant in Claude Code",
       "say": {
-        "he": ["מה חדש ב-Claude Code?","תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט"],
-        "en": ["What's new in Claude Code?","Only what matters to you; if nothing does, it stays quiet"]
+        "en": ["What's new in Claude Code?","Only what matters to you; if nothing does, it stays quiet"],
+        "he": ["מה חדש ב-Claude Code?","תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/release-watch/SKILL.md",
       "license": "MIT",
@@ -697,8 +697,8 @@
       "name": "Session Recall (experimental)",
       "description": "Finds what you decided in earlier sessions",
       "say": {
-        "he": ["מה החלטנו בפעם הקודמת לגבי ...?","התשובה מגיעה מהסשנים הקודמים שלכם"],
-        "en": ["What did we decide about ...?","The answer comes from your earlier sessions"]
+        "en": ["What did we decide about ...?","The answer comes from your earlier sessions"],
+        "he": ["מה החלטנו בפעם הקודמת לגבי ...?","התשובה מגיעה מהסשנים הקודמים שלכם"]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/recall/SKILL.md",
       "license": "MIT",
@@ -715,8 +715,8 @@
       "name": "Nano Banana (image generation)",
       "description": "Makes and edits images with Google Gemini",
       "say": {
-        "he": ["תיצור לי תמונה של ...","תקבלו תמונה חדשה, או עריכה של תמונה שיש לכם"],
-        "en": ["Generate an image of ...","You get a new image, or an edit of one you have"]
+        "en": ["Generate an image of ...","You get a new image, or an edit of one you have"],
+        "he": ["תיצור לי תמונה של ...","תקבלו תמונה חדשה, או עריכה של תמונה שיש לכם"]
       },
       "url": "https://github.com/Ibrahim-3d/nano-banana-claude-plugin",
       "license": "MIT",
@@ -740,8 +740,8 @@
       "name": "last30days (what people say now)",
       "description": "Summarizes the last 30 days of posts on any topic",
       "say": {
-        "he": ["/last30days <נושא>","סיכום מה אנשים כתבו על הנושא ב-30 הימים האחרונים"],
-        "en": ["/last30days <topic>","A summary of what people posted about it in the last 30 days"]
+        "en": ["/last30days <topic>","A summary of what people posted about it in the last 30 days"],
+        "he": ["/last30days <נושא>","סיכום מה אנשים כתבו על הנושא ב-30 הימים האחרונים"]
       },
       "url": "https://github.com/mvanhorn/last30days-skill",
       "license": "MIT",
@@ -763,8 +763,8 @@
       "name": "Find Skills (find more skills)",
       "description": "Finds a ready-made skill for what you want to do, and installs it when you say yes",
       "say": {
-        "he": ["יש סקיל שיודע לערוך קבצי PDF?","מחפש סקילים מוכנים, מראה מה מצא, ומתקין רק את מה שאישרתם"],
-        "en": ["Is there a skill that can edit PDFs?","It finds ready-made skills and installs only the one you approve"]
+        "en": ["Is there a skill that can edit PDFs?","It finds ready-made skills and installs only the one you approve"],
+        "he": ["יש סקיל שיודע לערוך קבצי PDF?","מחפש סקילים מוכנים, מראה מה מצא, ומתקין רק את מה שאישרתם"]
       },
       "url": "https://github.com/vercel-labs/skills/tree/main/skills/find-skills",
       "license": "MIT",
@@ -786,8 +786,8 @@
       "name": "Claude BugHunter (deep security testing)",
       "description": "A large external bundle of bug-hunting skills for a deep, authorised test of your own app",
       "say": {
-        "he": ["תעשה בדיקת חדירה מעמיקה לאפליקציה שלי","בדיקה מעמיקה של האפליקציה שלכם, ושום דבר מול האתר החי בלי אישור"],
-        "en": ["Run a deep security test of my own app","A deep test of your own app, nothing on the live site without your yes"]
+        "en": ["Run a deep security test of my own app","A deep test of your own app, nothing on the live site without your yes"],
+        "he": ["תעשה בדיקת חדירה מעמיקה לאפליקציה שלי","בדיקה מעמיקה של האפליקציה שלכם, ושום דבר מול האתר החי בלי אישור"]
       },
       "url": "https://github.com/elementalsouls/Claude-BugHunter",
       "license": "MIT",

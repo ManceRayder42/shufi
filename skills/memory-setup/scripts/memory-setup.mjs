@@ -310,7 +310,8 @@ function parseArgs(argv, env) {
     else if (a === '--hub') o.hub = argv[++i];
     else if (a.startsWith('--hub=')) o.hub = a.slice(6);
   }
-  const fromEnv = (env.JARVIS_LANG || env.LC_ALL || env.LC_MESSAGES || env.LANG || '').toLowerCase();
+  // English by default; Hebrew only when asked (--lang he, JARVIS_LANG / SHUFI_LANG=he), never from the OS locale
+  const fromEnv = (env.JARVIS_LANG || env.SHUFI_LANG || '').toLowerCase();
   const guess = fromEnv.startsWith('he') || fromEnv.startsWith('iw') ? 'he' : 'en';
   const l = String(o.lang || '').toLowerCase();
   o.lang = l === 'he' || l === 'en' ? l : guess;

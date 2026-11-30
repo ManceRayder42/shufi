@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: בדיקת אבטחה ממוקדת לאפליקציה שלכם לפני שהיא עולה לאוויר - סודות בקוד, הרשאות בכל נתיב API, מידע של משתמש אחר, אחסון פתוח לציבור, SSRF, הגבלת קצב, כותרות אבטחה, הזרקת פרומפט ותלויות פגיעות; כל ממצא עם קובץ:שורה, הסיכון במילים פשוטות ותיקון. הפעל כשמבקשים בדיקה: "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "תבדוק לפני שאני מעלה לאוויר", או כשהמשתמש עומד להעלות ומסכים לבדיקה שהוצעה לו. Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy and asks for or accepts a check, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy".
+description: Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy and asks for or accepts a check, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy". בדיקת אבטחה ממוקדת לאפליקציה שלכם לפני שהיא עולה לאוויר - סודות בקוד, הרשאות בכל נתיב API, מידע של משתמש אחר, אחסון פתוח לציבור, SSRF, הגבלת קצב, כותרות אבטחה, הזרקת פרומפט ותלויות פגיעות; כל ממצא עם קובץ:שורה, הסיכון במילים פשוטות ותיקון. הפעל כשמבקשים בדיקה: "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "תבדוק לפני שאני מעלה לאוויר", או כשהמשתמש עומד להעלות ומסכים לבדיקה שהוצעה לו.
 ---
 
 # Security check
@@ -13,6 +13,14 @@ Original to this project (MIT). It recommends two other tools by name and copies
 
 ## Say → what happens
 
+| Say | → What happens |
+|---|---|
+| "Check security before I deploy" | Only what is about to go live: the diff plus anything it touches. Each finding with file:line and a fix |
+| "Is my app secure?" | A full pass over the checklist below, worst first, in plain words |
+| "Only check my changes" | The diff only, plus a suggestion to run the built-in `/security-review` |
+| "Remind me to check security before every deploy" | From now on, when you say "deploy", "ship it", "merge the PR", "push to prod" or "go live" (or "להעלות לאוויר"), Claude offers a check in one line. Never blocks, and you can turn it off |
+| "Stop reminding me" | The reminder is turned off |
+
 | תגיד | ← מה קורה |
 |---|---|
 | "תבדוק אבטחה לפני שאני מעלה" | בדיקה של מה שעומד לעלות: סודות, הרשאות, מידע של משתמשים אחרים, תלויות. כל ממצא עם קובץ:שורה ותיקון |
@@ -20,8 +28,6 @@ Original to this project (MIT). It recommends two other tools by name and copies
 | "תבדוק רק את השינויים שלי" | בדיקה של ה-diff בלבד, ובנוסף המלצה להריץ את `/security-review` המובנה |
 | "תזכיר לי לבדוק אבטחה לפני כל העלאה" | מעכשיו, כשתגידו "להעלות לאוויר" או "deploy", Claude יציע בדיקה בשורה אחת. לא חוסם, ואפשר לכבות |
 | "תפסיק להזכיר לי על אבטחה" | התזכורת נכבית |
-| "Is my app secure?" | A full pass over the checklist below, worst first, in plain words |
-| "Check security before I deploy" | Only what is about to go live: the diff plus anything it touches |
 
 ## Rules (always)
 

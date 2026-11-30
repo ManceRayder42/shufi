@@ -3,52 +3,52 @@
   "goals": [
     {
       "id": "morning",
-      "name": { "he": "תדריך בוקר", "en": "Morning briefing" },
+      "name": { "en": "Morning briefing", "he": "תדריך בוקר" },
       "gives": {
-        "he": "אחרי שמחברים מייל ויומן: שואלים \"מה יש לי היום?\" ומקבלים את היומן, המיילים החשובים ומה הוחלט בפעם הקודמת",
-        "en": "Once mail and calendar are connected: ask \"what's on today?\" and get your calendar, the important mail and what was decided last time"
+        "en": "Once mail and calendar are connected: ask \"what's on today?\" and get your calendar, the important mail and what was decided last time",
+        "he": "אחרי שמחברים מייל ויומן: שואלים \"מה יש לי היום?\" ומקבלים את היומן, המיילים החשובים ומה הוחלט בפעם הקודמת"
       },
-      "eta": { "he": "פחות מדקה, ועוד כמה דקות לחיבור האפליקציות", "en": "Under a minute, plus a few minutes to connect your apps" },
+      "eta": { "en": "Under a minute, plus a few minutes to connect your apps", "he": "פחות מדקה, ועוד כמה דקות לחיבור האפליקציות" },
       "items": ["skill:connect-app", "skill:recall", "skill:defuddle", "tool:composio"]
     },
     {
       "id": "research",
-      "name": { "he": "מחקר", "en": "Research" },
+      "name": { "en": "Research", "he": "מחקר" },
       "gives": {
-        "he": "חוקר נושא, קורא דפים נקיים וקבצי Word, PowerPoint ו-Excel, מחפש בפתקים שלכם ומצטט מקורות",
-        "en": "Researches a topic, reads clean pages and Word, PowerPoint and Excel files, searches your notes and cites its sources"
+        "en": "Researches a topic, reads clean pages and Word, PowerPoint and Excel files, searches your notes and cites its sources",
+        "he": "חוקר נושא, קורא דפים נקיים וקבצי Word, PowerPoint ו-Excel, מחפש בפתקים שלכם ומצטט מקורות"
       },
-      "eta": { "he": "2 עד 4 דקות", "en": "2 to 4 minutes" },
+      "eta": { "en": "2 to 4 minutes", "he": "2 עד 4 דקות" },
       "items": ["skill:defuddle", "tool:defuddle", "skill:qmd", "tool:qmd", "tool:context7", "skill:council", "skill:knowledge-pack", "skill:research-notebook", "tool:notebooklm", "skill:research-last30days", "skill:office-docs", "tool:anydoc"]
     },
     {
       "id": "content",
-      "name": { "he": "יצירת תוכן", "en": "Making content" },
+      "name": { "en": "Making content", "he": "יצירת תוכן" },
       "gives": {
-        "he": "מוריד סרטונים, מסתכל לתוכם, קורא מצגות ומסמכים, ויוצר תמונות ווידאו מתיאור במילים",
-        "en": "Downloads videos, looks inside them, reads decks and documents, and makes images and video from a description"
+        "en": "Downloads videos, looks inside them, reads decks and documents, and makes images and video from a description",
+        "he": "מוריד סרטונים, מסתכל לתוכם, קורא מצגות ומסמכים, ויוצר תמונות ווידאו מתיאור במילים"
       },
-      "eta": { "he": "3 עד 5 דקות", "en": "3 to 5 minutes" },
+      "eta": { "en": "3 to 5 minutes", "he": "3 עד 5 דקות" },
       "items": ["skill:video-download", "tool:yt-dlp", "skill:video-analysis", "tool:ffmpeg", "skill:eli5", "skill:media-gen", "skill:media-nano-banana", "skill:office-docs", "tool:anydoc"]
     },
     {
       "id": "websites",
-      "name": { "he": "עיצוב אתרים", "en": "Website design" },
+      "name": { "en": "Website design", "he": "עיצוב אתרים" },
       "gives": {
-        "he": "מעצב אתר ככמה כיוונים חיים, מוסיף תנועה ובודק את האתר בדפדפן אמיתי",
-        "en": "Designs a site as live directions, adds motion and checks it in a real browser"
+        "en": "Designs a site as live directions, adds motion and checks it in a real browser",
+        "he": "מעצב אתר ככמה כיוונים חיים, מוסיף תנועה ובודק את האתר בדפדפן אמיתי"
       },
-      "eta": { "he": "1 עד 3 דקות", "en": "1 to 3 minutes" },
+      "eta": { "en": "1 to 3 minutes", "he": "1 עד 3 דקות" },
       "items": ["skill:shufi-design", "skill:charles-ux-animation", "tool:playwright", "skill:playwright-cli", "skill:design-modern-web-guidance", "skill:animation-gsap"]
     },
     {
       "id": "code",
-      "name": { "he": "פיתוח וקוד", "en": "Coding" },
+      "name": { "en": "Coding", "he": "פיתוח וקוד" },
       "gives": {
-        "he": "תיעוד עדכני לכל ספרייה, היסטוריית שינויים, בדיקת הגדרות ואבטחה לפני העלאה, ו-GitHub ו-Vercel כשמתחברים",
-        "en": "Up-to-date docs for any library, change history, a settings and security check before you deploy, plus GitHub and Vercel once you sign in"
+        "en": "Up-to-date docs for any library, change history, a settings and security check before you deploy, plus GitHub and Vercel once you sign in",
+        "he": "תיעוד עדכני לכל ספרייה, היסטוריית שינויים, בדיקת הגדרות ואבטחה לפני העלאה, ו-GitHub ו-Vercel כשמתחברים"
       },
-      "eta": { "he": "1 עד 3 דקות", "en": "1 to 3 minutes" },
+      "eta": { "en": "1 to 3 minutes", "he": "1 עד 3 דקות" },
       "items": ["tool:context7", "tool:git", "skill:preflight", "skill:security-check", "skill:grill-me", "tool:playwright", "tool:github", "tool:vercel", "tool:supabase"]
     }
   ]

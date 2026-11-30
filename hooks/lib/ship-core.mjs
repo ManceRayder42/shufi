@@ -1,4 +1,4 @@
-// shufi: "about to ship" detection, pure part (Hebrew and English). No I/O.
+// shufi: "about to ship" detection, pure part (English first, then Hebrew). No I/O.
 //
 //   detectShip(text) -> the phrase that matched, or null
 //   asksSecurity(text) -> true when the prompt already asks for a security check (then the hook is quiet)

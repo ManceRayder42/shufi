@@ -14,7 +14,7 @@
   var d = document.documentElement, t = 'dark', l = '';
   try { var s = localStorage.getItem('shufi-setup-theme'); if (s === 'light' || s === 'dark') t = s; else if (matchMedia('(prefers-color-scheme: light)').matches) t = 'light'; } catch (e) {}
   try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'he' || q === 'en') l = q; else l = localStorage.getItem('shufi-setup-lang') || ''; } catch (e) {}
-  if (l !== 'he' && l !== 'en') l = /^he\b/i.test(navigator.language || '') ? 'he' : 'en';
+  if (l !== 'he' && l !== 'en') l = 'en';   // English by default: never guessed from the browser or OS
   d.dataset.theme = t; d.lang = l; d.dir = l === 'he' ? 'rtl' : 'ltr';
   var tok = ''; try { tok = encodeURIComponent(new URLSearchParams(location.search).get('t') || ''); } catch (e) {}
   var f = function (name, file, w) { return '@font-face{font-family:"' + name + '";font-style:normal;font-weight:' + w + ';font-display:swap;src:url(/assets/fonts/' + file + '.woff2?t=' + tok + ') format("woff2-variations"),url(/assets/fonts/' + file + '.woff2?t=' + tok + ') format("woff2")}'; };
@@ -823,8 +823,9 @@ details.opt .body{display:grid;gap:.6rem}
    =========================================================================== */
 
 /* ---- language -------------------------------------------------------------
-   Hebrew (right to left) when the address says &lang=he (the launcher sets it from
-   the computer's language) or the browser is Hebrew; English otherwise. Everything
+   English by default for everyone. Hebrew (right to left) only when the address says
+   &lang=he (`shufi start --he`, or the server remembers the viewer's last toggle) or this
+   browser saved the toggle; never guessed from the browser or OS language. Everything
    is translated: the shell, the tree, its panels, the catalog, the details and every
    step form. Commands, paths and addresses are isolated left to right inside a
    Hebrew sentence. */
@@ -1056,9 +1057,11 @@ function setTheme(t) {
   try { localStorage.setItem('shufi-setup-theme', t); } catch { /* storage blocked: the choice just does not persist */ }
   paintToggles();
 }
-function switchLang() {
+async function switchLang() {
   const next = LANG === 'he' ? 'en' : 'he';
   try { localStorage.setItem('shufi-setup-lang', next); } catch { /* ignore */ }
+  // the server remembers it too: every `shufi start` opens on a new port, and localStorage is per port
+  try { await post('/api/lang', { lang: next }); } catch { /* not remembered across restarts; this tab still switches */ }
   const u = new URL(location.href); u.searchParams.set('lang', next); location.href = u.toString();
 }
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // shufi: UserPromptSubmit hook. An opt-in security reminder at the moment you ship.
 //
-// OFF unless you turned it on. When it is on and your message says you are about to ship ("deploy
-// it", "push to prod", "merge the PR", "להעלות לאוויר", "תעשה דיפלוי"), it adds ONE short line to
+// OFF unless you turned it on. When it is on and your message says you are about to ship (English
+// first: "deploy it", "ship it", "merge the PR", "push to prod", "go live"; Hebrew too: "להעלות
+// לאוויר", "תעשה דיפלוי"), it adds ONE short line to
 // that turn: offer a quick security check first (the security-check skill, or /security-review),
 // and carry on if you say no. Once per session. It never blocks and never runs a check by itself.
 //
 // On:  an empty file ~/.shufi/security-check.on (the security-check skill creates it when you say
-//      "תזכיר לי לבדוק אבטחה לפני כל העלאה" / "remind me before every deploy"), or env JARVIS_SECURITY_CHECK=1.
+//      "remind me before every deploy" / "תזכיר לי לבדוק אבטחה לפני כל העלאה"), or env JARVIS_SECURITY_CHECK=1.
 // Off: delete that file, or env JARVIS_SECURITY_CHECK=0 (wins over the file).
 //
 // Safe by construction: model-free, no network, no subprocess, fails open (always exit 0). When it

@@ -35,11 +35,20 @@ const HEARTBEAT_CHECK_MS = 2_000; // how often we check for idleness
 const HARD_CAP_MS = 60 * 60 * 1000; // exit after this, no matter what
 const minutes = (ms) => Math.round(ms / 60_000);
 
-// The page language. The launcher exports SHUFI_LANG ('he' | 'en') from the OS
-// locale; anything else means "let the page decide" and no lang is put on the URL.
+// The language. English by default for everyone; never guessed from the OS or browser.
+// SHUFI_LANG ('he' | 'en') is set only when the person asked (`shufi start --he`, or the env var).
 const SHUFI_LANG = /^(he|en)$/.test(process.env.SHUFI_LANG || '') ? process.env.SHUFI_LANG : '';
 // A line for the terminal in the language the person chose.
 const say = (en, he) => (SHUFI_LANG === 'he' ? he : en);
+// The page's language toggle is remembered here (localStorage alone does not survive a restart:
+// every run gets a new port). Holds "he" or nothing; English is never written.
+const LANG_FILE = path.join(process.env.SHUFI_HOME || path.join(os.homedir(), '.shufi'), 'setup-lang');
+function savedLang() {
+  try { return fs.readFileSync(LANG_FILE, 'utf8').trim() === 'he' ? 'he' : ''; } catch { return ''; }
+}
+// &lang=he on the URL only for an explicit Hebrew choice; an explicit SHUFI_LANG wins over the toggle.
+// Never &lang=en: English is the default, and the param would override a saved toggle in the page.
+const PAGE_LANG = SHUFI_LANG ? (SHUFI_LANG === 'he' ? 'he' : '') : savedLang();
 
 const PLUGIN_ROOT = path.join(__dirname, '..');
 const MEMORY_TEMPLATE_DIR = path.join(PLUGIN_ROOT, 'memory-template');
@@ -1158,6 +1167,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname === '/api/config') return await handleConfig(req, res);
     if (req.method === 'POST' && url.pathname === '/api/heartbeat') return handleHeartbeat(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/lang') return await handleLang(req, res);
     if (req.method === 'POST' && url.pathname === '/api/secret') return await handleSecret(req, res);
     if (req.method === 'POST' && url.pathname === '/api/secret/check') return await handleSecretCheck(req, res);
     if (req.method === 'POST' && url.pathname === '/api/git-init') return await handleGitInit(req, res);
@@ -1547,6 +1557,25 @@ async function readJSONBody(req, res) {
   }
 }
 
+// POST /api/lang { lang: 'he' | 'en' } -- remember the page's language toggle for the next run.
+async function handleLang(req, res) {
+  const body = await readJSONBody(req, res);
+  if (body === null) return;
+  const lang = body.lang;
+  if (lang !== 'he' && lang !== 'en') return sendJSON(res, 400, { ok: false, error: 'lang must be he or en' });
+  try {
+    if (lang === 'he') {
+      fs.mkdirSync(path.dirname(LANG_FILE), { recursive: true });
+      fs.writeFileSync(LANG_FILE, 'he\n');
+    } else {
+      fs.rmSync(LANG_FILE, { force: true });
+    }
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: 'could not save the language: ' + e.message });
+  }
+  sendJSON(res, 200, { ok: true, lang });
+}
+
 // POST /api/tools/install { id } -- install a cli/app tool, or clone a repo.
 async function handleToolsInstall(req, res) {
   const body = await readJSONBody(req, res);
@@ -1825,7 +1854,7 @@ server.listen(0, '127.0.0.1', () => {
   lastHeartbeat = Date.now();
   // The token stays first so every reader of this line (agent.mjs, bin/shufi) still matches
   // `?t=<token>`; the language rides after it.
-  const url = `http://127.0.0.1:${port}/?t=${TOKEN}${SHUFI_LANG ? '&lang=' + SHUFI_LANG : ''}`;
+  const url = `http://127.0.0.1:${port}/?t=${TOKEN}${PAGE_LANG ? '&lang=' + PAGE_LANG : ''}`;
   console.log(say('Shufi setup is running:', 'ההתקנה של Shufi רצה:'));
   console.log('');
   console.log(`  ${url}`);
