@@ -78,6 +78,7 @@ they're not part of the default set:
 | **`json-canvas`** | `.canvas` files — mind maps and flowcharts |
 | **`obsidian-cli`** | Command-line control of a running Obsidian vault |
 | **`voice`** | Turn a voice message into text, or a reply into speech, via ElevenLabs — **off by default**, needs your own key |
+| **`connect-app`** | Connects one of your apps (mail, calendar, Drive and more) through the Composio plugin: one approval link, one harmless test read, noted in memory. Switched on together with the "Connect your apps" card |
 | **`knowledge-pack`**, **`preflight`** | Listed above; also optional, so switching them off really unloads them |
 | **`release-watch`** | Reads the Claude Code changelog for you and keeps only what changes something for your setup — silence is a normal result |
 | **`charles-ux-animation`** | Decides how an interface moves and responds (easing, durations, press states, tap targets) and reviews a UI against that; MIT, by Charles Liu — **off by default** |
