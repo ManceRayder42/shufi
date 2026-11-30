@@ -526,6 +526,22 @@ function detectObsidian() {
   return { present: Boolean(appPath || vaultPath), app_path: appPath, vault_path: vaultPath };
 }
 
+// The local-voice skill's precondition (`detect: "accelerator"`): Chatterbox only
+// runs at a usable speed on an Apple Silicon Mac (Metal) or an NVIDIA card (CUDA).
+// Node under Rosetta reports x64, so a Mac also asks sysctl. JARVIS_ACCELERATOR
+// (apple-silicon | nvidia | none) overrides the probe, for tests and screenshots.
+let acceleratorCache;
+function detectAccelerator() {
+  const forced = process.env.JARVIS_ACCELERATOR;
+  if (forced) return forced === 'none' ? null : forced;
+  if (acceleratorCache !== undefined) return acceleratorCache;
+  let found = null;
+  if (IS_MAC && (process.arch === 'arm64' || runCommand('sysctl', ['-n', 'hw.optional.arm64']).output === '1')) found = 'apple-silicon';
+  else if (hasCommand('nvidia-smi') && runCommand('nvidia-smi', ['-L']).ok) found = 'nvidia';
+  acceleratorCache = found;
+  return found;
+}
+
 // auto_eli5 is the same defect class as obsidian_vault: a setting the page
 // collects but that nothing reads is worse than no setting -- it looks
 // configured while doing nothing. Turning it on writes a rule file the
@@ -1083,10 +1099,13 @@ function skillRows() {
     // A recommended external install (`install` array) has no directory here:
     // it is never "enabled" from this server, the page shows its commands.
     const enabled = !s.install && fs.existsSync(path.join(PLUGIN_ROOT, 'skills', s.id));
-    const preconditionMet = s.detect === 'obsidian' ? detectObsidian().present : null;
+    const preconditionMet = s.detect === 'obsidian' ? detectObsidian().present : s.detect === 'accelerator' ? Boolean(detectAccelerator()) : null;
     // A folder that is there but has no SKILL.md (or a dangling link) is damaged: Claude cannot load it.
     const damaged = enabled && !fs.existsSync(path.join(PLUGIN_ROOT, 'skills', s.id, 'SKILL.md'));
-    return { ...s, enabled, damaged, precondition_met: preconditionMet };
+    // `run.command` is only ever SHOWN to copy (never executed here): {dir} becomes the skill's
+    // folder as it sits right now, under skills/ once switched on or optional-skills/ before.
+    const run = s.run && { ...s.run, command: s.run.command.replace('{dir}', path.join(PLUGIN_ROOT, enabled ? 'skills' : 'optional-skills', s.id)) };
+    return { ...s, ...(run ? { run } : {}), enabled, damaged, precondition_met: preconditionMet };
   });
 }
 function handleSkillsList(req, res) {
@@ -1129,6 +1148,10 @@ async function handleSkillsSet(req, res) {
   }
   if (entry.install) {
     return sendJSON(res, 400, { ok: false, error: 'this one is installed from its own source, not switched on here: ' + entry.install.join(' ; ') });
+  }
+
+  if (enabled && entry.detect === 'accelerator' && !detectAccelerator()) {
+    return sendJSON(res, 409, { ok: false, id, enabled, action: 'unsupported', error: 'this computer cannot run it: it needs ' + (entry.requires_tool || 'an Apple Silicon Mac or an NVIDIA card') });
   }
 
   const result = await materializeSkill(id, enabled);
