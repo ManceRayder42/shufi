@@ -559,6 +559,38 @@ test('session-start budget: an index that fits but whose rules do not keeps the 
   assert.ok(r.out.length <= 9500);
 });
 
+test('session-start budget: a mid-size index (7,000 chars) keeps the template working rules in full', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  const lines = ['# Memory Index', '', '## Feedback'];
+  while (lines.join('\n').length < 7000) lines.push('- [Rule ' + lines.length + '](feedback-' + lines.length + '.md) — always check the numbers before saying done');
+  write(path.join(hub, 'MEMORY.md'), lines.join('\n'));
+  const r = startIn(home, { ...env, JARVIS_HUB: hub });
+  assert.ok(r.out.length <= 9500, 'chars ' + r.out.length);
+  assert.match(r.out, /\n# Working rules \(/, 'rules whole, not a pointer');
+  assert.match(r.out, /\[shufi\] Showing \d+ of \d+ memory lines/);
+});
+
+test('session-start budget: a folder word that is everywhere takes at most a third of the room; User and Feedback survive', () => {
+  const { home, env } = mkEnv();
+  const hub = mkTemplateHub(home);
+  const L = ['# Memory Index', '', '## User'];
+  for (let i = 0; i < 10; i++) L.push('- [User ' + i + '](user-' + i + '.md) — fact ' + i);
+  L.push('', '## Feedback');
+  for (let i = 0; i < 20; i++) L.push('- [Rule ' + i + '](feedback-' + i + '.md) — rule ' + i);
+  L.push('', '## Project');
+  for (let i = 0; i < 200; i++) L.push('- [Orchard ' + i + '](orchard-' + i + '.md) — orchard note ' + i + ' with what was decided and the next step');
+  write(path.join(hub, 'MEMORY.md'), L.join('\n'));
+  const cwd = path.join(home, 'orchard'); fs.mkdirSync(cwd);
+  const r = startIn(cwd, { ...env, JARVIS_HUB: hub });
+  for (let i = 0; i < 10; i++) assert.ok(r.out.includes('user-' + i + '.md'), 'user-' + i);
+  for (let i = 0; i < 20; i++) assert.ok(r.out.includes('feedback-' + i + '.md'), 'feedback-' + i);
+  assert.ok(r.out.includes('orchard-0.md'), 'folder lines still come in');
+  assert.ok(r.out.length <= 9500);
+  // Hebrew: two-letter words and generic folder words are never folder terms
+  assert.deepEqual(folderTerms('/u/me/של/פרויקטים', '/u/me', null), []);
+});
+
 test('folderTerms and mentions: folder words, Hebrew prefixes and final letters, nothing from home or the hub', () => {
   assert.deepEqual(folderTerms('/u/me/Desktop/projects/shufi-mem-wt', '/u/me', '/u/me/hub'), ['shufi', 'mem']);
   assert.deepEqual(folderTerms('/u/me', '/u/me', null), []);

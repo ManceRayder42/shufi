@@ -1594,7 +1594,7 @@ async function handleToolsInstall(req, res) {
   if (tool.kind === 'plugin') {
     const pl = tool.plugin || {};
     if (!pl.marketplace || !pl.name) return sendJSON(res, 400, { ok: false, error: 'tool has no plugin source' });
-    if (isPluginPresent(tool, readMcpState())) return sendJSON(res, 200, { ok: true, tool: toolStatus(tool), detail: 'Already installed' });
+    if (isPluginPresent(tool, readMcpState())) return sendJSON(res, 200, { ok: true, tool: toolStatus(tool), skills_on: await switchOnToolSkills(tool), detail: 'Already installed' });
     if (!hasCommand('claude')) return sendJSON(res, 200, { ok: false, error: 'Claude Code CLI not found', tool: toolStatus(tool) });
     const m = await runAsync('claude', ['plugin', 'marketplace', 'add', pl.marketplace], { timeout: 180_000 });
     // Adding a marketplace that is already there is not a failure.

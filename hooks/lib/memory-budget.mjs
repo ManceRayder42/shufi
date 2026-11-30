@@ -32,7 +32,8 @@ const heNorm = (w) => w.replace(/[ךםןףץ]/g, (c) => FINALS[c]);
 // Words in folder names that say nothing about a project.
 const STOP = new Set(['users', 'user', 'home', 'desktop', 'documents', 'downloads', 'projects', 'project', 'repos', 'repo',
   'src', 'code', 'dev', 'work', 'git', 'tmp', 'temp', 'private', 'var', 'folders', 'volumes', 'library', 'main', 'master',
-  'app', 'apps', 'the', 'and', 'new', 'old', 'test', 'tests', 'files', 'onedrive', 'icloud', 'drive', 'mobile']);
+  'app', 'apps', 'the', 'and', 'new', 'old', 'test', 'tests', 'files', 'onedrive', 'icloud', 'drive', 'mobile',
+  'פרויקט', 'פרויקטים', 'תיקייה', 'תיקיה', 'מסמכים', 'עבודה', 'חדש', 'ישן', 'שלי', 'הורדות', 'שולחן']);
 
 // The words that name the session's folder: its last two path parts below home, split on - _ . and spaces.
 // Nothing when the session starts in home, in the filesystem root, or inside the memory hub itself.
@@ -52,7 +53,7 @@ export function folderTerms(cwd, home, hub) {
     const terms = new Set();
     for (const part of parts.slice(-2)) {
       for (const w of part.replace(NIQQUD, '').split(/[\s\-_.,()[\]{}]+|(?<=[a-z])(?=[A-Z])/)) {
-        if (/[א-ת]/.test(w)) { for (const m of w.matchAll(HE_TOKEN)) if (m[0].length >= 2) terms.add(heNorm(m[0])); continue; }
+        if (/[א-ת]/.test(w)) { for (const m of w.matchAll(HE_TOKEN)) if (m[0].length >= 3 && !STOP.has(m[0])) terms.add(heNorm(m[0])); continue; }
         const lw = w.toLowerCase();
         if (lw.length >= 3 && !/^\d+$/.test(lw) && !STOP.has(lw)) terms.add(lw);
       }
@@ -107,19 +108,25 @@ export function fitIndex(content, room, terms = []) {
     }
     if (isItem(l)) items.push({ idx, line: l, section: section.idx, match: mentions(l, terms), weight: section.weight });
   });
-  const ranked = [...items].sort((a, b) => (Number(b.match) - Number(a.match)) || (b.weight - a.weight) || (a.idx - b.idx));
+  const byWeight = (a, b) => (b.weight - a.weight) || (a.idx - b.idx);
   const title = headings.find((h) => h.level === 1);
   let used = title ? title.line.length + 1 : 0;
   const chosen = new Set();
   const openSections = new Set();
-  for (const it of ranked) {
+  const take = (it, limit) => {
+    if (chosen.has(it.idx)) return;
     const head = it.section >= 0 && !openSections.has(it.section) ? lines[it.section].length + 2 : 0;
     const cost = it.line.length + 1 + head;
-    if (used + cost > room) continue;   // a shorter line further down may still fit
+    if (used + cost > limit) return;   // a shorter line further down may still fit
     used += cost;
     chosen.add(it.idx);
     if (it.section >= 0) openSections.add(it.section);
-  }
+  };
+  // Lines about this folder go first, but take at most a third of the room, so a word that is
+  // everywhere in the memory cannot push out the User and Feedback lines.
+  const matchLimit = used + Math.floor(Math.max(0, room - used) / 3);
+  items.filter((i) => i.match).sort(byWeight).forEach((it) => take(it, matchLimit));
+  [...items].sort(byWeight).forEach((it) => take(it, room));
   const out = [];
   if (title) out.push(title.line);
   lines.forEach((l, idx) => {

@@ -113,9 +113,10 @@ function emitMemory(hub) {
     emit(full + rules);
     return;
   }
-  // 2. The index fits but the rules do not: the index, and where the rules are.
+  // 2. The rules alone take more than half the budget and the index fits: the index, and where the rules are.
+  // (Rules up to half the budget are always loaded whole, in step 1 or in step 3.)
   const pointer = rules ? '\n\n# Working rules: read ' + hub + '/working-rules.md before acting (too long to load here).' : '';
-  if (full.length + pointer.length <= BUDGET) {
+  if (rules.length > BUDGET * 0.5 && full.length + pointer.length <= BUDGET) {
     emit(full + pointer);
     return;
   }

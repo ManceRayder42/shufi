@@ -19,7 +19,8 @@ All notable changes to this project are documented here. Format follows
   `--ocr hosted` uploads the whole file to Firecrawl. The same press switches on the new original skill
   `office-docs`, which runs `anydoc <file>` for .docx/.pptx/.xlsx. Added to the Research and Making content
   goal bundles. A `cli` tool can now carry `skills` (switched on once the program is installed), and any
-  tool can carry a `warn` line shown on its card and detail.
+  tool can carry a `warn` line shown on its card and detail. A tool that is already installed but whose skill
+  is off shows its button, and the press only switches the skill on.
 - Setup page: goal bundles above the tree on the Recommended extras step (Morning briefing, Research, Making
   content, Website design, Coding), defined in `setup/goal-bundles.json` from existing catalog ids. Each card
   says what you get, what is inside, the time, and whether a key or sign-in is needed. One press installs

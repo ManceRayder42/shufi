@@ -62,6 +62,11 @@ test('office-docs: original skill, says "say -> what happens", runs anydoc and r
   assert.ok(!/--ocr/.test(fenced), 'no recipe runs hosted OCR');
 });
 
+test('page: a tool whose program is there but whose skill is off is not "installed" (one press finishes it)', () => {
+  const i = page.indexOf('function itemState(it)');
+  assert.match(page.slice(i, i + 600), /r\.state === 'ready'\) return toolSkillsOff\(r\) \? 'missing' : 'installed'/);
+});
+
 test('goal bundles: research and content carry the skill and the tool together', () => {
   for (const id of ['research', 'content']) {
     const g = goals.find((x) => x.id === id);
@@ -94,8 +99,12 @@ test('anydoc press: npm runs the catalog args only, and office-docs is switched 
     assert.deepEqual(r.skills_on, ['office-docs']);
     assert.ok(fs.existsSync(path.join(root, 'skills', 'office-docs', 'SKILL.md')), 'office-docs switched on');
     assert.equal(fs.readFileSync(path.join(home, 'npm-calls.log'), 'utf8').trim(), 'install -g @firecrawl/anydoc');
+    // anydoc already there but the skill switched off (installed outside the page): the same press turns it on
+    fs.rmSync(path.join(root, 'skills', 'office-docs'), { recursive: true, force: true });
     const again = await post('/api/tools/install', { id: 'anydoc' });
     assert.equal(again.detail, 'Already installed');
     assert.deepEqual(again.skills_on, ['office-docs']);
+    assert.ok(fs.existsSync(path.join(root, 'skills', 'office-docs', 'SKILL.md')));
+    assert.equal(fs.readFileSync(path.join(home, 'npm-calls.log'), 'utf8').trim().split('\n').length, 1, 'npm not run again');
   } finally { s.child.kill(); }
 });

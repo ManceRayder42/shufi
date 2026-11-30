@@ -33,12 +33,13 @@ things in order:
 
 1. **Both files fit:** load both whole. A memory that loaded whole before (each file
    under 8 KB, both together under the budget) prints the same output, byte for byte.
-2. **The index fits but the rules do not:** load the index whole, plus one line saying
-   where the rules are.
+2. **The rules alone take more than half the budget, and the index fits:** load the
+   index whole, plus one line saying where the rules are.
 3. **Too big:** keep whole list lines only. Working rules load whole if they take at
    most half the budget; otherwise they become a pointer line. Lines are ranked like
    this:
-   - Lines that name the current folder come first.
+   - Lines that name the current folder come first, but they get at most a third of the
+     room, so a word that appears all over the memory cannot crowd out the rest.
    - Then lines from User and Feedback sections.
    - Then Project and other sections.
    - Then Reference.

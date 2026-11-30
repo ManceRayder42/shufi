@@ -1283,12 +1283,14 @@ const INSTALLING = new Set();
    blocked (a skill whose program is missing) | needskey | manual (by hand) */
 function itemState(it) {
   const r = it.raw;
+  /* a tool's catalog `skills` (e.g. anydoc -> office-docs) that ship here but are switched off */
+  const toolSkillsOff = (t) => (t.skills || []).some((id) => { const s = ((typeof state !== 'undefined' && state.skills) || []).find((x) => x.id === id && !x.install); return s && !s.enabled; });
   if (it.kind === 'skill') {
     if (r.install) return 'external';
     if (r.enabled) return 'installed';
     return r.precondition_met === false ? 'blocked' : 'missing';
   }
-  if (r.state === 'ready') return 'installed';
+  if (r.state === 'ready') return toolSkillsOff(r) ? 'missing' : 'installed';   // the program is there, its skill is not on yet: one press finishes it
   if (r.secret) return 'needskey';
   const can = r.kind === 'mcp' ? r.can_connect !== false : r.can_install !== false;
   return can ? 'missing' : 'manual';
@@ -1320,7 +1322,7 @@ const needsKey = (it) => keyNamesOf(it).length > 0 || (it.kind === 'tool' && Boo
 const needsSignIn = (it) => it.kind === 'tool' && /sign.?in|log.?in|התחבר/i.test(it.raw.after || '');
 function oneClick(it) {
   const st = itemState(it);
-  if (st === 'installed') return true;
+  if (st === 'installed' || (it.kind === 'tool' && it.raw.installed === true)) return true;   // ready but its skill is off: the press only switches the skill on
   if (it.kind === 'skill') return !it.raw.install && st !== 'blocked';
   return it.raw.kind === 'mcp' ? it.raw.can_connect !== false : it.raw.can_install !== false && it.raw.state !== 'no-installer';
 }
