@@ -7,6 +7,19 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Security: a new original optional skill `security-check`. Before you ship, merge or deploy (or when you ask
+  "is my app secure?"), it reviews the diff or the whole app: secrets in the repo or the browser bundle, a login
+  check on every API route, other users' data behind a changed id (IDOR), public storage buckets, SSRF, rate
+  limits on login and AI routes, security headers, prompt injection into AI features, and `npm audit` /
+  `pip-audit`. Each finding: file:line, the risk in plain words, the fix. Only your own apps, static review
+  first, no traffic to a live site without your yes. It points to Claude Code's built-in `/security-review`
+  for diffs and to the external Claude BugHunter (MIT, `elementalsouls` only) for deep checks.
+- Setup page: an "אבטחה" / Security card in Recommended extras, `security-check` in the Coding goal bundle,
+  and a Claude BugHunter card that only shows its install commands to copy (never run, in no bundle).
+- Hook `ship-check` (UserPromptSubmit), OFF until you ask for it ("תזכיר לי לבדוק אבטחה לפני כל העלאה" /
+  "remind me before every deploy" creates `~/.shufi/security-check.on`; env `JARVIS_SECURITY_CHECK=1|0`).
+  When on and you say you are about to ship ("deploy it", "merge the PR", "להעלות לאוויר"), it adds one line
+  asking Claude to offer the check; once per session, never blocking, no network.
 - Memory at session start stays under a 9,500-character budget (Claude Code replaces hook output over
   10,000 characters with a 2,000-character preview, so a large memory used to arrive as its first few lines
   and without the working rules). Over budget it is index-first: whole lines, User and Feedback first, then

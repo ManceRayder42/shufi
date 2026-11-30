@@ -78,10 +78,18 @@ reasons, not quality ones.
   `office-docs` skill only calls it. Nothing from it is bundled. Its `--ocr hosted` option
   uploads the file to Firecrawl; the skill never uses it without an explicit yes.
 
+- **Claude BugHunter** — skill bundle by Sachin Sharma (`github.com/elementalsouls/Claude-BugHunter`),
+  MIT ("Copyright (c) 2026 Sachin Sharma"), read from the upstream raw LICENSE on 2026-11-30 at
+  commit `08e7a233aef636d778555076f339270dd8f86928`. Recommended external install only: the setup
+  page shows its two `claude plugin` commands to copy and never runs them; the `security-check`
+  skill names it for deep checks. Nothing from it is bundled, and its skill files were not read
+  while writing `security-check`. Install only from the owner `elementalsouls`: other accounts
+  host same-named copies.
+
 ## Original to this project
 
 **council**, **knowledge-pack**, **preflight**, **release-watch**, **video-download**,
-**video-analysis**, **connect-app**, **office-docs** and the
+**video-analysis**, **connect-app**, **office-docs**, **security-check** and the
 `working-rules.md` memory template are original work of this project, MIT.
 `council` is an independent implementation of a publicly described method
 (independent advisors, anonymous peer review, a chair's verdict); it contains no

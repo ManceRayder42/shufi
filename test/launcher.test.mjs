@@ -97,7 +97,7 @@ test('plugin: every hook and every command that runs a script goes through the s
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
   const cmds = [];
   for (const groups of Object.values(manifest.hooks)) for (const g of groups) for (const h of g.hooks) cmds.push(h.command);
-  assert.equal(cmds.length, 5);
+  assert.equal(cmds.length, 6);
   for (const c of cmds) assert.match(c, /^sh "\$\{CLAUDE_PLUGIN_ROOT\}\/bin\/shufi-node" --hook "\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/[a-z-]+\.mjs"$/, c);
 
   const docs = [path.join(ROOT, 'commands', 'shufi-setup.md')];

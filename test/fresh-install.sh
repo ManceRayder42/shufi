@@ -10,7 +10,7 @@ T=$(cd "$(mktemp -d)" && pwd -P); mkdir -p "$T/home" "$T/bin"
 rsync -a --exclude .git --exclude .claude "$SRC/" "$T/plugin/"
 ln -s "$(command -v node)" "$T/bin/node"; ln -s "$(command -v git)" "$T/bin/git"
 printf '#!/bin/sh\necho "2.1.325 (Claude Code)"\n' > "$T/bin/claude"; chmod +x "$T/bin/claude"
-unset JARVIS_HUB JARVIS_MEMORY_CHECK JARVIS_CORRECTION_CAPTURE CLAUDE_CONFIG_DIR JARVIS_HOST
+unset JARVIS_HUB JARVIS_MEMORY_CHECK JARVIS_CORRECTION_CAPTURE JARVIS_SECURITY_CHECK CLAUDE_CONFIG_DIR JARVIS_HOST
 export HOME="$T/home" PATH="$T/bin:/usr/bin:/bin" CLAUDE_PLUGIN_ROOT="$T/plugin" JARVIS_STATE_DIR="$T/state"
 fail=0
 check() { if eval "$2"; then echo "  ok    $1"; else echo "  FAIL  $1"; fail=1; fi; }
@@ -61,6 +61,12 @@ check "correction hook exit 0" "rc_ok"
 check "English correction -> one rule instruction" "[ \"\$(printf '%s\\n' \"\$en\" | grep -c '')\" = 1 ] && printf '%s' \"\$en\" | grep -q 'If this corrects you'"
 check "Hebrew correction -> one rule instruction" "printf '%s' \"\$he\" | grep -q 'If this corrects you'"
 check "ordinary prompt -> silence" "[ -z \"\$no\" ]"
+ship=$(hook UserPromptSubmit "$(prompt 'ok, deploy it' s7)")
+check "ship reminder is off by default (no opt-in file)" "[ -z \"\$ship\" ]"
+mkdir -p "$HOME/.shufi" && : > "$HOME/.shufi/security-check.on"
+ship=$(hook UserPromptSubmit "$(prompt 'תעלה את האתר לאוויר' s8)"); again=$(hook UserPromptSubmit "$(prompt 'push to prod' s8)")
+check "opted in: one ship reminder, once per session" "printf '%s' \"\$ship\" | grep -q 'about to ship' && [ -z \"\$again\" ]"
+rm -f "$HOME/.shufi/security-check.on"; rmdir "$HOME/.shufi"
 check "memory files unchanged by every hook" "[ \"\$(cd $T/nest && find . -type f -not -name '.memory-check-stamp' -not -path './reports/*' | sort | xargs cat | cksum)\" = '$snap' ]"
 
 echo "== 4. seeded hub: dead path, dangling index line, bad check: verb"
