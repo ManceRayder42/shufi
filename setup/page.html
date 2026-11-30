@@ -1275,6 +1275,7 @@ const ITEM_HE = {
   'tool:yt-dlp': ['yt-dlp', 'מוריד סרטון, שמע או כתוביות מיוטיוב וממאות אתרים'],
   'tool:anydoc': ['קבצי וורד, פאוורפוינט ואקסל (AnyDoc)', 'הופך קבצי Word, PowerPoint ו-Excel לטקסט נקי ש-Claude קורא בפחות טוקנים. רץ על המחשב שלכם'],
   'skill:office-docs': ['קריאת קבצי אופיס', 'קוראת קבצי Word, PowerPoint ו-Excel כטקסט נקי, על המחשב שלכם'],
+  'skill:local-voice': ['קול מקומי (Chatterbox)', 'העוזר שלכם יכול לדבר, בכל קול, בחינם ולגמרי על המק שלכם'],
   'skill:connect-app': ['חיבור אפליקציה', 'מחברת אפליקציה (מייל, יומן, Drive), בודקת שזה עובד וזוכרת אותה'],
 };
 const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };

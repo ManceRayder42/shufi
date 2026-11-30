@@ -28,8 +28,6 @@ one is the free, offline option.
 - **Size and time.** About 3.6 GB on a Mac, about 6 GB on NVIDIA Linux, and about
   20 minutes, mostly the model download. A fresh Python 3.11 may be fetched by
   `uv` if the machine has none.
-- **Speed.** Faster than real time on recent Apple Silicon, slower on older chips.
-  The first sentence of each run takes a moment while the model loads.
 
 ## Setup (the agent follows these steps in order)
 

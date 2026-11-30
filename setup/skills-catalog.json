@@ -599,6 +599,7 @@
       "default": false,
       "solo": true,
       "category": "media",
+      "warn": { "en": "A big download (about 20 minutes, about 3.6 GB) from a project that is retired upstream. Every file carries an inaudible watermark. Switching it on downloads nothing.", "he": "הורדה גדולה (בערך 20 דקות, כ-3.6 GB) מפרויקט שהופסק אצל היוצרים. בכל קובץ יש סימן מים שלא שומעים. ההפעלה עצמה לא מורידה כלום." },
       "eta": { "en": "about 20 minutes (about 3.6 GB to download on a Mac, about 6 GB on an NVIDIA PC)", "he": "בערך 20 דקות (הורדה של כ-3.6 GB במק, כ-6 GB במחשב עם NVIDIA)" },
       "notes": [
         { "en": "Retired upstream: Resemble AI stopped maintaining Chatterbox in August 2026. It still works, but nobody fixes it.", "he": "הפרויקט המקורי הופסק: Resemble AI הפסיקה לתחזק את Chatterbox באוגוסט 2026. הוא עובד, אבל אף אחד לא מתקן אותו." },

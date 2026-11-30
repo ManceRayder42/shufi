@@ -86,10 +86,23 @@ reasons, not quality ones.
   while writing `security-check`. Install only from the owner `elementalsouls`: other accounts
   host same-named copies.
 
+- **Chatterbox** — text-to-speech by Resemble AI (`github.com/resemble-ai/chatterbox`), MIT
+  ("Copyright (c) 2025 Resemble AI"), read from the upstream raw LICENSE on 2026-12-01 at commit
+  `ab55923c27757c90cfcc407baa57dc25a7d25217`. Its README: "As of August 2026, Chatterbox is retired
+  research and is no longer maintained." Every file it generates carries Resemble AI's Perth
+  watermark. The `local-voice` skill installs the user's own copy (`chatterbox-tts==0.1.7` from
+  PyPI, weights from Hugging Face `ResembleAI/chatterbox`) only after a yes; no code or weights are
+  bundled.
+- **Dicta Hebrew vowel marks** (`local-voice`, Hebrew opt-in only) — model
+  `dicta-il/dictabert-large-char-menaked`, CC-BY-4.0 (credit Dicta), via the `dicta-onnx` wrapper
+  (PyPI 1.0.9, `github.com/thewh1teagle/dicta-onnx`), which has no licence file (repo LICENSE 404,
+  no licence on GitHub or PyPI, checked 2026-12-01). Neither is bundled; the opt-in step tells the
+  user this before anything downloads.
+
 ## Original to this project
 
 **council**, **knowledge-pack**, **preflight**, **release-watch**, **video-download**,
-**video-analysis**, **connect-app**, **office-docs**, **security-check** and the
+**video-analysis**, **connect-app**, **office-docs**, **security-check**, **local-voice** and the
 `working-rules.md` memory template are original work of this project, MIT.
 `council` is an independent implementation of a publicly described method
 (independent advisors, anonymous peer review, a chair's verdict); it contains no
