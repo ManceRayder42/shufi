@@ -194,13 +194,14 @@ test('JARVIS_HUB: used as is, no pointer file written; --hub wins over the env',
   assert.ok(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8').includes(hub2), 'block follows the hub');
 });
 
-test('--lang he prints Hebrew; --lang en does not; LANG picks the default', () => {
+test('--lang he prints Hebrew; --lang en does not; English by default even with a Hebrew LANG', () => {
   const he = setup(tmp(), ['--lang', 'he']);
   assert.match(he.out, /[֐-׿]/);
   assert.match(he.out, /נוצר/);
   const en = setup(tmp(), ['--lang', 'en']);
   assert.doesNotMatch(en.out, /[֐-׿]/);
-  assert.match(setup(tmp(), [], { LANG: 'he_IL.UTF-8' }).out, /[֐-׿]/);
+  assert.doesNotMatch(setup(tmp(), [], { LANG: 'he_IL.UTF-8', LC_ALL: 'he_IL.UTF-8' }).out, /[֐-׿]/, 'the OS locale is not read');
+  assert.match(setup(tmp(), [], { SHUFI_LANG: 'he' }).out, /[֐-׿]/);
   assert.doesNotMatch(setup(tmp(), [], { LANG: 'en_US.UTF-8' }).out, /[֐-׿]/);
   assert.doesNotMatch(setup(tmp(), ['--lang', 'xx']).out, /[֐-׿]/, 'unknown language falls back');
 });

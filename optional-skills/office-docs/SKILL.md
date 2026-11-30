@@ -15,11 +15,16 @@ anydoc is bundled.
 
 ## Say → what happens
 
+| Say | → What happens |
+|---|---|
+| "Summarize this deck for me: ~/Downloads/q3.pptx" | Claude runs `anydoc` on the file, reads the text (speaker notes included) and sums it up |
+| "What's the total in the March column of the spreadsheet?" | The sheet becomes a Markdown table and Claude answers from it |
+| "Read this contract and list the deadlines" | The .docx becomes Markdown on your computer; Claude lists the dates from it |
+
 | תגיד | ← מה קורה |
 |---|---|
 | "תסכם לי את המצגת הזאת: ~/Downloads/q3.pptx" | Claude מריץ `anydoc` על הקובץ, קורא את הטקסט (כולל הערות הדובר) ומסכם |
 | "מה הסכום בעמודה של מרץ באקסל?" | הגיליון הופך לטבלת Markdown ו-Claude עונה ממנה |
-| "Read this contract and list the deadlines" | The .docx becomes Markdown on your computer; Claude lists the dates from it |
 
 ## Before the first file
 

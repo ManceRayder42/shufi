@@ -435,8 +435,8 @@ node skills/memory-setup/scripts/memory-setup.mjs [--lang he|en] [--dry-run] [--
 
 Files are created with an exclusive-create write, so a file that appears between the check and the
 write is never overwritten. `--dry-run` writes nothing, not even the pointer file or a folder. The
-output language is `--lang`, else `JARVIS_LANG`, else `LC_ALL` / `LANG` (a value starting with `he`
-means Hebrew), else English; the seeded README and index files follow it too, their frontmatter keys
+output language is `--lang`, else `JARVIS_LANG` / `SHUFI_LANG` (a value starting with `he` means
+Hebrew), else English (the OS locale is never read); the seeded README and index files follow it too, their frontmatter keys
 stay English. The CLAUDE.md block is English in every language (it is an instruction to the model,
 and one text means a run in another language never rewrites it).
 

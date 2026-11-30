@@ -98,7 +98,7 @@ Rules for the whole job:
 
 5. **Hand the screen to the user.** Open the `Setup screen:` URL for them (macOS: `open '<Setup screen URL>'`;
    Linux: `xdg-open '<Setup screen URL>'`; over SSH or if that fails, give them the URL). The URL may end in
-   `&lang=he`: keep it whole, the page then speaks Hebrew. Tell them to click through it. Hooks and skills
+   `&lang=he` (only when Hebrew was asked for): keep it whole, the page then speaks Hebrew. Tell them to click through it. Hooks and skills
    load when Claude Code starts, so the user must restart Claude Code afterwards (`/exit`, then `claude`).
 
 6. **Report back in plain words, in the user's language** (the language of their last message), in a few short sentences,

@@ -21,6 +21,7 @@ const SHUFI = path.join(ROOT, 'bin', 'shufi');
 const SHIM = path.join(ROOT, 'bin', 'shufi-node');
 const INSTALL = path.join(ROOT, 'install.sh');
 const COMMAND = path.join(ROOT, 'Install Shufi.command');
+const COMMAND_HE = path.join(ROOT, 'התקנת שופי.command');
 
 const OS = process.platform === 'darwin' ? 'darwin' : 'linux';
 const ARCH = process.arch === 'arm64' ? 'arm64' : 'x64';
@@ -69,7 +70,7 @@ function mirror(version, { tamper = false, omitShasum = false } = {}) {
 }
 
 // SHUFI_TTY=none: nobody to ask. Without it a test run from a real Terminal would find /dev/tty and prompt.
-// SHUFI_LANG=en: the dev-tools-stub test puts the real /usr/bin on PATH, so a Hebrew Mac would otherwise flip the language.
+// SHUFI_LANG=en: explicit English (the default anyway; the OS locale is never read).
 // A key set to undefined is dropped, so a test can leave it unset.
 function launcherEnv(home, pathDir, extra = {}) {
   const env = { PATH: pathDir, HOME: home, SHELL: '/bin/zsh', SHUFI_TTY: 'none', SHUFI_LANG: 'en', ...extra };
@@ -86,7 +87,7 @@ const runtimeDirs = (home) => { try { return fs.readdirSync(path.join(home, '.sh
 // ---------------------------------------------------------------- syntax
 
 test('scripts: bin/shufi, bin/shufi-node, install.sh and the double-click installer parse under sh (and dash when present)', () => {
-  for (const f of [SHUFI, SHIM, INSTALL, COMMAND]) {
+  for (const f of [SHUFI, SHIM, INSTALL, COMMAND, COMMAND_HE]) {
     assert.equal(run('sh', ['-n', f]).status, 0, f);
     if (fs.existsSync('/bin/dash')) assert.equal(run('/bin/dash', ['-n', f]).status, 0, 'dash ' + f);
     assert.ok(fs.statSync(f).mode & 0o111, f + ' is executable');
@@ -284,7 +285,7 @@ test('launcher start: no terminal and Claude Code not signed in stops with exit 
 
 // ---------------------------------------------------------------- shufi start with a fake `claude`
 
-// Like the real setup/server.mjs: prints its URL, with &lang=<SHUFI_LANG> after the token when the launcher exported one.
+// Prints its URL, with &lang=<SHUFI_LANG> after the token when the launcher exported one (it exports only an explicit choice).
 const SERVER_STUB = "const l = /^(he|en)$/.test(process.env.SHUFI_LANG || '') ? '&lang=' + process.env.SHUFI_LANG : ''; console.log('Shufi setup is running:\\n  http://127.0.0.1:1234/?t=abc' + l); setTimeout(() => {}, 1500);\n";
 // Records every call; keeps "installed" state in $FAKE_STATE; `plugin list` reports $FAKE_ROOT.
 const FAKE_CLAUDE = `#!/bin/sh
@@ -453,27 +454,49 @@ function startLang(env, fakeBin = {}) {
   return { f, r, url: (r.stdout.match(/^Setup screen: (.*)$/m) || [])[1] };
 }
 
-test('language: SHUFI_LANG is detected from the OS locale, exported to the server, and the whole URL (with &lang) is captured', () => {
-  // macOS: the FIRST AppleLanguages entry decides
-  let x = startLang({ SHUFI_LANG: undefined }, { defaults: DEFAULTS_STUB('he-IL', 'en-IL') });
+test('language: English by default, never from the OS locale; Hebrew only with --he or SHUFI_LANG=he', () => {
+  const HE = /[֐-׿]/;
+  // a Hebrew Mac (AppleLanguages and LANG) with nothing asked: English, and nothing exported to the server
+  let x = startLang({ SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8', LC_ALL: 'he_IL.UTF-8' }, { defaults: DEFAULTS_STUB('he-IL', 'en-IL') });
   assert.equal(x.r.status, 0, x.r.stderr);
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
-  x = startLang({ SHUFI_LANG: undefined }, { defaults: DEFAULTS_STUB('en-IL', 'he-IL') });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en', 'English first, Hebrew second: English');
-  // no defaults tool: LC_ALL beats LANG
-  x = startLang({ SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8' });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
-  x = startLang({ SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8', LC_ALL: 'en_US.UTF-8' });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en');
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc', 'no &lang: the page opens in English');
+  assert.doesNotMatch(x.r.stderr + x.r.stdout, HE, 'no Hebrew on a Hebrew Mac unless asked');
   x = startLang({ SHUFI_LANG: undefined });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en', 'nothing set: English');
-  // the user's own choice wins; an invalid value is ignored
-  x = startLang({ SHUFI_LANG: 'en', LANG: 'he_IL.UTF-8' }, { defaults: DEFAULTS_STUB('he-IL') });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en');
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc', 'nothing set: English');
+  // asked for: --he (also before the command), or SHUFI_LANG=he; the whole URL with &lang is captured
+  const f = startFixture({ withGit: true });
+  let r = run('sh', [SHUFI, 'start', '--background', '--no-open', '--he'], { env: f.env({ SHUFI_LANG: undefined }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc&lang=he$/m);
+  assert.match(r.stderr, HE);
+  r = run('sh', [SHUFI, '--he', 'start', '--background', '--no-open'], { env: f.env({ SHUFI_LANG: undefined }) });
+  assert.match(r.stdout, /^Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc&lang=he$/m);
   x = startLang({ SHUFI_LANG: 'he' }, { defaults: DEFAULTS_STUB('en-US') });
   assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he');
+  // an explicit English stays explicit; an invalid value is ignored (English, nothing exported)
+  x = startLang({ SHUFI_LANG: 'en', LANG: 'he_IL.UTF-8' }, { defaults: DEFAULTS_STUB('he-IL') });
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=en');
   x = startLang({ SHUFI_LANG: 'fr', LANG: 'he_IL.UTF-8' });
-  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc&lang=he', 'fr is not a choice: fall back to detection');
+  assert.equal(x.url, 'http://127.0.0.1:1234/?t=abc', 'fr is not a choice, and the OS locale is not read');
+});
+
+test('language: doctor and install.sh are English on a Hebrew Mac, Hebrew with --he', () => {
+  const HE = /[֐-׿]/;
+  const heMac = farm();
+  stubTool(heMac, 'defaults', DEFAULTS_STUB('he-IL'));
+  const env = launcherEnv(tmp(), heMac, { SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8' });
+  const d = run('sh', [SHUFI, 'doctor'], { env });
+  assert.doesNotMatch(d.stdout + d.stderr, HE);
+  assert.match(d.stdout, /something needs fixing/);
+  const dh = run('sh', [SHUFI, 'doctor', '--he'], { env });
+  assert.match(dh.stdout, /משהו דורש תיקון/);
+  const i = run('sh', [INSTALL, '--no-start'], { env: launcherEnv(tmp(), heMac, { SHUFI_LANG: undefined, LANG: 'he_IL.UTF-8' }) });
+  assert.equal(i.status, 0, i.stderr);
+  assert.doesNotMatch(i.stdout + i.stderr, HE);
+  assert.match(i.stdout, /Shufi launcher installed/);
+  const ih = run('sh', [INSTALL, '--no-start', '--he'], { env: launcherEnv(tmp(), heMac, { SHUFI_LANG: undefined }) });
+  assert.equal(ih.status, 0, ih.stderr);
+  assert.match(ih.stdout, /שופי הותקן/);
 });
 
 test('language: Hebrew user messages, with no jargon in the main lines; machine lines stay English', () => {
@@ -671,13 +694,29 @@ test('doctor and start reject unknown options', () => {
 
 // ---------------------------------------------------------------- the double-click installer and install.sh messages
 
-test('Install Shufi.command: is executable, Hebrew first with an English line, and tells the user they can close the window', () => {
+test('Install Shufi.command: is executable, English first (Hebrew kept for SHUFI_LANG=he), and tells the user they can close the window', () => {
   assert.ok(fs.statSync(COMMAND).mode & 0o111, 'needs the exec bit to open on double-click (commit it as 100755)');
   const text = fs.readFileSync(COMMAND, 'utf8');
   assert.match(text, /^#!\/bin\/sh\n/);
-  assert.match(text, /[֐-׿]/);
+  assert.ok(text.indexOf('What happens now') > 0, 'English text');
   assert.match(text, /You can close this window/);
-  assert.match(text, /אפשר לסגור את החלון/);
+  assert.match(text, /אפשר לסגור את החלון/, 'the Hebrew lines stay, for SHUFI_LANG=he');
+});
+
+// The separate Hebrew double-click installer. To drop it: delete the file, its README line and this test.
+test('התקנת שופי.command: executable, runs the same flow in Hebrew from this checkout', () => {
+  assert.ok(fs.statSync(COMMAND_HE).mode & 0o111, 'exec bit (100755)');
+  assert.equal(run('sh', ['-n', COMMAND_HE]).status, 0);
+  const f = startFixture({ withGit: true });
+  const env = f.env({ SHUFI_NO_DIALOG: '1', SHUFI_LANG: undefined });
+  const no = run('sh', [COMMAND_HE], { env, input: 'n\n' });
+  assert.equal(no.status, 0, no.stderr);
+  assert.match(no.stdout, /לא התקנו כלום/);
+  assert.doesNotMatch(no.stdout, /Nothing was installed/);
+  const yes = run('sh', [COMMAND_HE], { env, input: '\n' });
+  assert.equal(yes.status, 0, yes.stdout + yes.stderr);
+  assert.match(yes.stdout, /סיימנו! מסך ההגדרה נפתח בדפדפן/);
+  assert.match(yes.stdout, /Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc&lang=he/, 'the setup page opens in Hebrew too');
 });
 
 test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes installs from this checkout and finishes with the close-window line', () => {
@@ -695,7 +734,8 @@ test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes 
   assert.equal(yes.status, 0, yes.stdout + yes.stderr);
   assert.ok(fs.statSync(path.join(f.home, '.local', 'bin', 'shufi')).mode & 0o100, 'launcher installed');
   assert.match(yes.stdout, /Done! The setup page opened/);
-  assert.match(yes.stdout, /אפשר לסגור את החלון הזה/);
+  assert.match(yes.stdout, /You can close this window/);
+  assert.doesNotMatch(yes.stdout, /[\u0590-\u05FF]/, 'English only by default');
   assert.match(yes.stdout, /Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc/);
   assert.doesNotMatch(yes.stdout, /Next:/, 'no stray "Next" hint from install.sh');
   assert.ok(f.calls().includes('plugin install shufi@shufi'));
@@ -705,8 +745,11 @@ test('Install Shufi.command: a failing step ends with a plain failure message an
   const f = startFixture({ withGit: true, noClaude: true });
   const r = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_DIALOG: '1', SHUFI_SKIP_CLAUDE_INSTALL: '1' }), input: '\n' });
   assert.equal(r.status, 5);
-  assert.match(r.stdout, /משהו השתבש \(קוד 5\)/);
+  assert.match(r.stdout, /Something went wrong \(code 5\)/);
   assert.doesNotMatch(r.stdout, /Done!/);
+  const he = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_DIALOG: '1', SHUFI_SKIP_CLAUDE_INSTALL: '1', SHUFI_LANG: 'he' }), input: '\n' });
+  assert.equal(he.status, 5);
+  assert.match(he.stdout, /משהו השתבש \(קוד 5\)/);
 });
 
 test('install.sh: Hebrew when SHUFI_LANG=he, absolute path in the next step, and SHUFI_NO_NEXT_HINT hides it', () => {

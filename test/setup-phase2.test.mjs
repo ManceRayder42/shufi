@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { computeLayers, layersText, LAYERS } from '../setup/layers.mjs';
-import { sayTable, withTable } from '../scripts/say-table.mjs';
+import { sayTable, sayTableHe, withTable } from '../scripts/say-table.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -160,10 +160,16 @@ test('say: shown on extras cards, in the skill detail, and as a table of the ski
 test('say: the README table is generated from the catalog and up to date (fix: node scripts/say-table.mjs)', () => {
   const readme = read('README.md');
   assert.equal(withTable(readme, sayTable()), readme);
-  const t = sayTable();
-  for (const s of skills.filter((x) => !x.install)) assert.ok(t.includes('`' + s.id + '`'), s.id);
-  assert.match(t, /<summary>בעברית: תגיד ← מה קורה<\/summary>/);
-  assert.doesNotMatch(t.replace(/<\/?(details|summary)>/g, '').replace(/<!-- say-table:(start|end) -->/g, ''), /<[a-z]/, 'no raw < in the table (GitHub would eat it)');
+  assert.equal(withTable(readme, sayTableHe()), readme);
+  const t = sayTable(), he = sayTableHe();
+  for (const s of skills.filter((x) => !x.install)) assert.ok(t.includes('`' + s.id + '`') && he.includes('`' + s.id + '`'), s.id);
+  assert.doesNotMatch(t, /[\u0590-\u05FF]/, 'the main table is English only');
+  assert.match(he, /\| תגיד \| מה קורה \| מיומנות \|/);
+  // English first: the Hebrew table lives in the lower "עברית" section, after the English one
+  assert.ok(readme.indexOf('<!-- say-table:start -->') < readme.indexOf('\n## עברית\n'), 'English table first');
+  assert.ok(readme.indexOf('\n## עברית\n') < readme.indexOf('<!-- say-table-he:start -->'), 'Hebrew table under the עברית heading');
+  assert.ok(readme.indexOf('\n## Quick start') < readme.indexOf('\n## עברית\n'));
+  for (const x of [t, he]) assert.doesNotMatch(x.replace(/<!-- say-table(-he)?:(start|end) -->/g, ''), /<[a-z]/, 'no raw < in the table (GitHub would eat it)');
 });
 
 // ---- the Composio press, end to end against a stub `claude` in a copy of the plugin --------

@@ -74,21 +74,49 @@ test('the idle caps are minutes, built from the constants, and no log line still
   assert.match(server, /minutes\(FIRST_HEARTBEAT_GRACE_MS\)/);
 });
 
-test('SHUFI_LANG=he|en puts &lang=<x> after the token in the printed URL; anything else adds nothing', async () => {
-  for (const lang of ['he', 'en']) {
-    const s = await startServer({ SHUFI_LANG: lang });
-    try {
-      assert.match(s.url, new RegExp(`^http://127\\.0\\.0\\.1:\\d+/\\?t=[0-9a-f]+&lang=${lang}$`), 'token first, then lang');
-      const html = await (await fetch(s.url)).text();
-      assert.match(html, /<title>Shufi/, 'the url with &lang still opens the page');
-    } finally { s.child.kill(); }
-  }
-  for (const bad of [undefined, '', 'fr', 'he-IL']) {
-    const s = await startServer(bad === undefined ? {} : { SHUFI_LANG: bad });
-    try { assert.ok(!s.url.includes('lang='), `SHUFI_LANG=${bad}`); } finally { s.child.kill(); }
+test('English by default: only SHUFI_LANG=he puts &lang=he after the token; en or anything else adds nothing', async () => {
+  const s = await startServer({ SHUFI_LANG: 'he' });
+  try {
+    assert.match(s.url, /^http:\/\/127\.0\.0\.1:\d+\/\?t=[0-9a-f]+&lang=he$/, 'token first, then lang');
+    const html = await (await fetch(s.url)).text();
+    assert.match(html, /<title>Shufi/, 'the url with &lang still opens the page');
+  } finally { s.child.kill(); }
+  for (const other of [undefined, '', 'en', 'fr', 'he-IL']) {
+    const o = await startServer(other === undefined ? { LANG: 'he_IL.UTF-8' } : { SHUFI_LANG: other, LANG: 'he_IL.UTF-8' });
+    try { assert.ok(!o.url.includes('lang='), `SHUFI_LANG=${other}: never &lang=en, never from LANG`); } finally { o.child.kill(); }
   }
   assert.match(server, /xdg-open|\['open', \[url\]\]/);
   assert.ok(!/spawn\(opener\[0\], \[?['"]?http/.test(server), 'the opener is given the same url that is printed');
+});
+
+test('the page never guesses Hebrew from the browser; only ?lang=he or the saved toggle', () => {
+  const boot = page.slice(page.indexOf('(function () {'), page.indexOf('d.dataset.theme = t;'));
+  assert.ok(!/navigator\.language/.test(boot), 'no navigator.language in the first-paint language pick');
+  assert.match(boot, /if \(l !== 'he' && l !== 'en'\) l = 'en';/);
+});
+
+test('the language toggle is remembered across restarts (new port each run): POST /api/lang', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-lang-'));
+  const env = { HOME: home, JARVIS_HUB: path.join(home, 'hub') };
+  const post = (s, body) => fetch(s.base + '/api/lang', { method: 'POST', headers: { 'content-type': 'application/json', 'x-jarvis-token': s.token, origin: s.base }, body: JSON.stringify(body) });
+  let s = await startServer(env);
+  try {
+    assert.ok(!s.url.includes('lang='));
+    assert.equal((await post(s, { lang: 'xx' })).status, 400);
+    const r = await post(s, { lang: 'he' });
+    assert.equal(r.status, 200, await r.text());
+    assert.equal(fs.readFileSync(path.join(home, '.shufi', 'setup-lang'), 'utf8').trim(), 'he');
+  } finally { s.child.kill(); }
+  s = await startServer(env);
+  try {
+    assert.match(s.url, /&lang=he$/, 'the next run opens in Hebrew');
+    assert.equal((await post(s, { lang: 'en' })).status, 200);
+    assert.equal(fs.existsSync(path.join(home, '.shufi', 'setup-lang')), false, 'English removes the file');
+  } finally { s.child.kill(); }
+  // an explicit SHUFI_LANG=en wins over a saved Hebrew toggle
+  fs.writeFileSync(path.join(home, '.shufi', 'setup-lang'), 'he\n');
+  s = await startServer({ ...env, SHUFI_LANG: 'en' });
+  try { assert.ok(!s.url.includes('lang=')); } finally { s.child.kill(); }
 });
 
 test('the terminal text follows SHUFI_LANG and names `shufi start`, with the cap numbers from the constants', async () => {

@@ -32,24 +32,16 @@ computer has none.
 1. Download the ZIP: [github.com/ManceRayder42/shufi](https://github.com/ManceRayder42/shufi) > green **Code** button > **Download ZIP**, then double-click the ZIP to unpack it.
 2. Open the unpacked folder and double-click **`Install Shufi.command`**.
 
-A Terminal window opens, explains in Hebrew (with an English line) what will happen and about how long it
-takes (3 to 6 minutes, mostly downloads), and asks for your yes before it installs anything. At the end
-it says you can close the window, and the setup page is open in your browser.
+A Terminal window opens, explains what will happen and about how long it takes (3 to 6 minutes, mostly
+downloads), and asks for your yes before it installs anything. At the end it says you can close the
+window, and the setup page is open in your browser. Everything is in English; for Hebrew, double-click
+**`התקנת שופי.command`** in the same folder instead (see [עברית](#עברית) below).
 
 If macOS says the file "cannot be opened" because it is from an unidentified developer: on recent
 macOS open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to the
 message about `Install Shufi.command`, and double-click the file again. On older macOS, right-click
 the file, choose **Open**, then **Open** again. (Download the ZIP rather than the single file: a lone
 downloaded file loses the permission that makes the double-click work.)
-
-<div dir="rtl" lang="he">
-
-**בעברית:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים לחיצה
-כפולה על **`Install Shufi.command`**. נפתח חלון שמסביר מה יקרה ובערך כמה זמן זה לוקח, ושואל אם
-להמשיך. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
-אבטחה ופרטיות, **Open Anyway** ("לפתוח בכל זאת"), ואז שוב לחיצה כפולה.
-
-</div>
 
 **Or let Claude do it.** Paste this into any Claude Code session:
 
@@ -70,7 +62,8 @@ private copy in `~/.shufi`, checked against its published checksum, only if you 
 Code is not signed in, Shufi explains and opens the sign-in for you, then carries on by itself. Run
 `~/.local/bin/shufi start` any time to reopen the setup screen (a new terminal window finds plain
 `shufi`). `shufi doctor` checks that everything is in place, and `shufi doctor --fix` repairs what is
-missing. The messages are in Hebrew when your Mac's language is Hebrew (`SHUFI_LANG=he` or `en` overrides).
+missing. Messages and the setup page are in English; add `--he` (`shufi start --he`) or set
+`SHUFI_LANG=he` for Hebrew. The page also has a language button, and it remembers your choice.
 
 When the page is done, restart Claude Code. Rather skip the page? Restart Claude Code and say
 "set me up": Claude creates your memory folder, turns on the default skills and connects the free
@@ -159,42 +152,6 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Check security before I deploy" | What goes live is checked for leaks and open data, each problem with a fix | `security-check` (optional) |
 | "What's new in Claude Code?" | Only what matters to you; if nothing does, it stays quiet | `release-watch` (optional) |
 | "What did we decide about ...?" | The answer comes from your earlier sessions | `recall` (optional) |
-
-<details><summary>בעברית: תגיד ← מה קורה</summary>
-
-| תגיד | מה קורה | מיומנות |
-|---|---|---|
-| "תעצב לי דף נחיתה לעסק שלי" | תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור | `shufi-design` |
-| "סיימנו להיום, תסכם ת'סשן (/done)" | הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה | `done` |
-| "תגדיר לי הכל" | ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם | `setup-for-me` |
-| "תרכז את מה שלמדת מהשיחות האחרונות" | הדברים החשובים משיחות אחרונות נשמרים בזיכרון | `memory-consolidation` |
-| "תכתוב מאמר בוויקי על הפרויקט הזה" | מה שהבנו על הפרויקט נשמר כמאמר קצר | `wiki-article` |
-| "תעשה לי grill me על התוכנית" | תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים | `grill-me` |
-| "מה שלמדתי היום מהספר: ..." | המסקנות נשמרות בארכיון הלמידה שלכם | `learn` |
-| "תסביר לי כאילו אני בן 5: איך עובד אינטרנט" | תקבלו הסבר בתמונות גדולות ובמעט מילים | `eli5` |
-| "תקרא את הדף הזה: &lt;קישור&gt;" | תקבלו את הטקסט נקי, בלי פרסומות ותפריטים | `defuddle` |
-| "תחפש בפתקים שלי מה כתבתי על ..." | הפתקים הרלוונטיים עולים, גם כשהמילים שונות | `qmd` |
-| "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
-| "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
-| "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
-| "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
-| "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |
-| "תחפש באובסידיאן פתק על ..." | הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם | `obsidian-cli` (לא חובה) |
-| "תכתוב לי פתק באובסידיאן עם קישורים" | הפתק נכתב בדיוק כמו ש-Obsidian מצפה | `obsidian-markdown` (לא חובה) |
-| "תבנה לי טבלה מהפתקים שלי באובסידיאן" | תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים | `obsidian-bases` (לא חובה) |
-| "תבנה לי מפת חשיבה על ..." | תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian | `json-canvas` (לא חובה) |
-| "תוריד לי סרטון מהקישור הזה" | הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ | `video-download` (לא חובה) |
-| "תסכם לי את המצגת הזאת" | המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה | `office-docs` (לא חובה) |
-| "מה יש בסרטון הזה?" | הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים | `video-analysis` (לא חובה) |
-| "תתמלל את ההודעה הקולית הזו" | תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול | `voice` (לא חובה) |
-| "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |
-| "תבנה חבילת ידע על ..." | תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד | `knowledge-pack` (לא חובה) |
-| "/preflight לפני שאני מעלה את האתר" | קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר | `preflight` (לא חובה) |
-| "תבדוק אבטחה לפני שאני מעלה" | מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון | `security-check` (לא חובה) |
-| "מה חדש ב-Claude Code?" | תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט | `release-watch` (לא חובה) |
-| "מה החלטנו בפעם הקודמת לגבי ...?" | התשובה מגיעה מהסשנים הקודמים שלכם | `recall` (לא חובה) |
-
-</details>
 <!-- say-table:end -->
 
 ## It keeps your memory honest
@@ -246,6 +203,56 @@ this one.**
   different, narrower feature; the two work fine side by side.
 - **Not going to tell you how to work.** A couple of routing/workflow
   defaults ship with a stated reason, never as "the one correct way."
+
+## עברית
+
+<div dir="rtl" lang="he">
+
+**התקנה ב-Mac:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים
+לחיצה כפולה על **`התקנת שופי.command`**. נפתח חלון שמסביר בעברית מה יקרה ובערך כמה זמן זה לוקח, ושואל
+אם להמשיך. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
+אבטחה ופרטיות, **Open Anyway** ("לפתוח בכל זאת"), ואז שוב לחיצה כפולה.
+
+שופי באנגלית כברירת מחדל. בטרמינל: `shufi start --he` פותח את ההודעות ואת מסך ההגדרה בעברית, וגם
+`SHUFI_LANG=he`. במסך ההגדרה יש כפתור שפה, והבחירה נשמרת לפעם הבאה.
+
+**תגיד ← מה קורה:**
+
+</div>
+
+<!-- say-table-he:start -->
+| תגיד | מה קורה | מיומנות |
+|---|---|---|
+| "תעצב לי דף נחיתה לעסק שלי" | תקבלו כמה כיוונים חיים ללחוץ עליהם ולבחור | `shufi-design` |
+| "סיימנו להיום, תסכם ת'סשן (/done)" | הסשן נשמר בזיכרון, ומחר ממשיכים מאותה נקודה | `done` |
+| "תגדיר לי הכל" | ההתקנה מסתיימת, ונשאר לכם רק מה שחייבים לעשות בעצמכם | `setup-for-me` |
+| "תרכז את מה שלמדת מהשיחות האחרונות" | הדברים החשובים משיחות אחרונות נשמרים בזיכרון | `memory-consolidation` |
+| "תכתוב מאמר בוויקי על הפרויקט הזה" | מה שהבנו על הפרויקט נשמר כמאמר קצר | `wiki-article` |
+| "תעשה לי grill me על התוכנית" | תישאלו שאלה אחרי שאלה עד שהתוכנית מחזיקה מים | `grill-me` |
+| "מה שלמדתי היום מהספר: ..." | המסקנות נשמרות בארכיון הלמידה שלכם | `learn` |
+| "תסביר לי כאילו אני בן 5: איך עובד אינטרנט" | תקבלו הסבר בתמונות גדולות ובמעט מילים | `eli5` |
+| "תקרא את הדף הזה: &lt;קישור&gt;" | תקבלו את הטקסט נקי, בלי פרסומות ותפריטים | `defuddle` |
+| "תחפש בפתקים שלי מה כתבתי על ..." | הפתקים הרלוונטיים עולים, גם כשהמילים שונות | `qmd` |
+| "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
+| "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
+| "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
+| "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
+| "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |
+| "תחפש באובסידיאן פתק על ..." | הפתק נמצא או נוצר ב-Obsidian הפתוח אצלכם | `obsidian-cli` (לא חובה) |
+| "תכתוב לי פתק באובסידיאן עם קישורים" | הפתק נכתב בדיוק כמו ש-Obsidian מצפה | `obsidian-markdown` (לא חובה) |
+| "תבנה לי טבלה מהפתקים שלי באובסידיאן" | תקבלו טבלה חיה שמתעדכנת כשהפתקים משתנים | `obsidian-bases` (לא חובה) |
+| "תבנה לי מפת חשיבה על ..." | תקבלו קנבס של קופסאות וחיצים לפתוח ב-Obsidian | `json-canvas` (לא חובה) |
+| "תוריד לי סרטון מהקישור הזה" | הסרטון, האודיו או הכתוביות נשמרים אצלכם כקובץ | `video-download` (לא חובה) |
+| "תסכם לי את המצגת הזאת" | המצגת הופכת לטקסט נקי על המחשב שלכם, ו-Claude מסכם אותה | `office-docs` (לא חובה) |
+| "מה יש בסרטון הזה?" | הוא נבדק פריים אחרי פריים, ותקבלו תיאור של מה שרואים | `video-analysis` (לא חובה) |
+| "תתמלל את ההודעה הקולית הזו" | תקבלו אותה כטקסט, ואפשר לבקש גם תשובה בקול | `voice` (לא חובה) |
+| "חבר את היומן שלי" | תקבלו קישור לאישור, ואז Claude יכול לעבוד מול האפליקציה | `connect-app` (לא חובה) |
+| "תבנה חבילת ידע על ..." | תקבלו מדריך מסודר עם מקורות, שאפשר לחזור אליו תמיד | `knowledge-pack` (לא חובה) |
+| "/preflight לפני שאני מעלה את האתר" | קבצי ההגדרות והנתיבים נבדקים לפני שהאתר עולה לאוויר | `preflight` (לא חובה) |
+| "תבדוק אבטחה לפני שאני מעלה" | מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון | `security-check` (לא חובה) |
+| "מה חדש ב-Claude Code?" | תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט | `release-watch` (לא חובה) |
+| "מה החלטנו בפעם הקודמת לגבי ...?" | התשובה מגיעה מהסשנים הקודמים שלכם | `recall` (לא חובה) |
+<!-- say-table-he:end -->
 
 ## More
 

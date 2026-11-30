@@ -14,32 +14,28 @@
 # No sudo. Nothing else on the machine is touched here.
 #
 # Environment: SHUFI_RAW_BASE (where bin/shufi is fetched from when this script is piped);
-# SHUFI_LANG=he|en (default: from the OS locale; see bin/shufi); SHUFI_ASSUME_YES=1 is passed on
-# to `shufi start` (allows installing Claude Code without a question); SHUFI_NO_NEXT_HINT=1 hides
-# the "Next:" line after --no-start (for callers that run the next step themselves).
+# SHUFI_LANG=he or --he: Hebrew messages (English otherwise, never from the OS locale);
+# SHUFI_ASSUME_YES=1 is passed on to `shufi start` (allows installing Claude Code without a
+# question); SHUFI_NO_NEXT_HINT=1 hides the "Next:" line after --no-start.
 # Run from a checkout (`sh install.sh`) it installs that checkout's bin/shufi instead.
 
-# Same rule as bin/shufi: keep SHUFI_LANG if he|en, else macOS AppleLanguages (first entry), else LC_ALL / LANG.
+# Same rule as bin/shufi: English unless asked for Hebrew (--he or SHUFI_LANG=he).
 detect_lang() {
-  case ${SHUFI_LANG:-} in he | en) return 0 ;; esac
-  SHUFI_LANG=en
-  first=""
-  if command -v defaults >/dev/null 2>&1; then
-    first=$(defaults read -g AppleLanguages 2>/dev/null | grep -v '^[[:space:]]*[()][[:space:]]*$' | head -n 1 | tr -d ' ",')
-  fi
-  if [ -n "$first" ]; then l=$first; else l=${LC_ALL:-${LANG:-}}; fi
-  case $l in he* | iw*) SHUFI_LANG=he ;; esac
+  for a in "$@"; do
+    case $a in --he) SHUFI_LANG=he ;; esac
+  done
+  case ${SHUFI_LANG:-} in he | en) export SHUFI_LANG ;; *) unset SHUFI_LANG ;; esac
 }
-msg() { if [ "$SHUFI_LANG" = he ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+msg() { if [ "${SHUFI_LANG:-}" = he ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
 main() {
-  detect_lang
-  export SHUFI_LANG
+  detect_lang "$@"
   RAW_BASE="${SHUFI_RAW_BASE:-https://raw.githubusercontent.com/ManceRayder42/shufi/master}"
   no_start="${SHUFI_NO_START:-}"
   for a in "$@"; do
     case $a in
       --no-start) no_start=1 ;;
+      --he) ;; # read by detect_lang
       -h | --help) sed -n '2,20p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
       *) printf 'install.sh: unknown option %s\n' "$a" >&2; exit 2 ;;
     esac
