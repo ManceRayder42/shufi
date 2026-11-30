@@ -368,6 +368,7 @@ html{background:var(--sky-a)}
   #app{height:auto;min-height:100vh;grid-template-rows:auto 1fr}
   #main{grid-template-columns:minmax(0,1fr);padding:0 1rem 1.5rem;gap:1rem}
   #scenewrap{display:none}
+  #goals{padding:0}
   #treebar{justify-content:flex-start;padding:0}#treebar p{text-align:start;flex:1 1 100%}#treebar .tb-btn{width:100%}
   #leftcol.topic-on ~ #treecol{display:none}
   #topics-m{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-content:start}
@@ -705,7 +706,33 @@ body.offline #stepfoot{opacity:.55;pointer-events:none}
 /* the one big button of the Basic tier */
 #shufi .sh-actions .btn.pri.big{min-height:3.6rem;font-size:1.2rem;min-width:100%}
 /* extras cards */
-.xlist{display:grid;gap:.7rem}
+.xlist{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+.xcard{min-width:0}
+/* goal bundles: a row of cards above the tree, one per thing you want to get done */
+#goals{display:grid;gap:.45rem;padding:0 .5rem}
+#goals[hidden]{display:none}
+#goals .gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem}
+#goals .gh h2{margin:0;font-family:var(--display);font-weight:600;font-size:1.15rem;color:var(--ink)}
+#goals .gh p{margin:0;font-size:.82rem;color:var(--muted)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.6rem}
+.gcard{background:var(--surface);border-style:solid;border-color:color-mix(in srgb,var(--stitch) 70%,transparent);gap:.4rem}
+.gcard .fn{font-family:var(--display);font-size:1.02rem}
+.gcard .meta{font-size:.76rem;color:var(--muted)}
+.gin{margin:0;font-size:.76rem;line-height:1.4;color:var(--muted)}
+.gin b{color:var(--ink);font-weight:600}
+.gin span{unicode-bidi:isolate}
+.gin .on{color:var(--ok)}
+.gin .on::before{content:"\2713\00a0";font-weight:700}
+.gconf summary{cursor:pointer;font-size:.76rem;font-weight:600;color:var(--amber-ink);min-height:1.6rem;display:flex;align-items:center}
+.gconf summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:.3rem}
+.gitems{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.1rem}
+.gitems button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;width:100%;min-height:1.7rem;font-size:.76rem;color:var(--ink);border-bottom:1px dashed var(--stitch)}
+.gitems .gw{color:var(--amber-ink);font-size:.7rem;white-space:nowrap}
+.gitems button:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:.3rem}
+@media (hover:hover) and (pointer:fine){.gitems button:hover .gn{text-decoration:underline;text-underline-offset:.2rem}}
+.gcard .acts{margin-top:auto}
+.gcard .acts .sbtn{width:100%;justify-content:center}
+
 .xcard header{align-items:flex-start}
 .say{display:grid;gap:.15rem;padding:.5rem .7rem;border-radius:10px;border:1.5px dashed var(--stitch);font-size:.84rem;line-height:1.35}
 .say-h{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--amber-ink)}
@@ -773,6 +800,7 @@ details.opt .body{display:grid;gap:.6rem}
     </div>
     <nav id="topics-m"></nav>
     <div id="treecol">
+      <section id="goals" aria-labelledby="goals-h" hidden></section>
       <div id="scenewrap" role="group"><div id="scene">
         <svg class="layer" id="back" viewBox="0 0 720 780" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div id="items"></div>
@@ -877,6 +905,8 @@ const I18N = {
     f_s_basicsOk: 'Ready', f_s_basicsIdle: 'Not set up yet',
     f_xLead: 'Each one says what it gives you, how long it takes, and whether it needs a key or a sign-in. Pick only what you like.', f_xNone: 'Nothing to add right now. Everything recommended is already here.', f_xFreeH: 'No key needed', f_xKeyH: 'Needs a key', f_xTime: 'Time: {0}', f_xKeyFirst: 'Add the key first, then install.', f_xKeyMissing: 'Still needs its key.',
     b_key: 'Needs a key', b_sign: 'Needs a sign-in', b_none: 'No key needed', b_browser: 'Approve in the browser',
+    g_head: 'Pick by goal', g_lead: 'One press installs a whole goal. Tagged items wait for your OK: press one to do it.', g_inside: 'Inside', g_conf: '{0} wait for your OK, each on its own.', g_conf1: '1 waits for your OK.', g_btn: 'Install this goal ({0})', g_pressDone: 'The rest waits for your OK', g_cmd: 'Copy a command',
+    f_xCmd: 'Copy this and paste it to Claude Code: it runs it for you once you approve. Or paste it in Terminal.', f_xSrc: 'By {0} · {1} licence',
     sayH: 'Say → what happens', sayArrow: '→', f_fSayH: 'Say → what happens', f_fSayM: 'Type one of these in Claude Code, in your own words:', f_lyH: 'Part by part',
     f_xBrowser: 'No key and no password: the first time you ask for an app (mail, calendar, Drive…), Claude gives you a link and you click Allow.',
     eta_0: 'under a minute', eta_1: 'about a minute', eta_2: '1 to 3 minutes', eta_3: '3 to 5 minutes, including getting the key',
@@ -966,6 +996,8 @@ const I18N = {
     f_s_basicsOk: 'מוכן', f_s_basicsIdle: 'עוד לא הוקם',
     f_xLead: 'כל אחת אומרת מה היא נותנת לכם, כמה זמן זה לוקח, ואם צריך מפתח או התחברות. בחרו רק מה שאתם אוהבים.', f_xNone: 'אין מה להוסיף כרגע. כל המומלץ כבר כאן.', f_xFreeH: 'בלי מפתח', f_xKeyH: 'צריך מפתח', f_xTime: 'זמן: {0}', f_xKeyFirst: 'קודם מוסיפים את המפתח, ואז מתקינים.', f_xKeyMissing: 'עדיין חסר לזה מפתח.',
     b_key: 'צריך מפתח', b_sign: 'צריך התחברות', b_none: 'בלי מפתח', b_browser: 'אישור בדפדפן',
+    g_head: 'לפי מטרה', g_lead: 'לחיצה אחת מתקינה מטרה שלמה. פריט עם תגית מחכה לאישור שלכם: לוחצים עליו כדי לעשות אותו.', g_inside: 'בפנים', g_conf: '{0} מחכים לאישור שלכם, כל אחד בנפרד.', g_conf1: 'אחד מחכה לאישור שלכם.', g_btn: 'להתקין את המטרה ({0})', g_pressDone: 'השאר מחכה לאישור שלכם', g_cmd: 'פקודה להעתקה',
+    f_xCmd: 'העתיקו את זה והדביקו ל-Claude Code: הוא יריץ את זה בשבילכם אחרי שתאשרו. או הדביקו בטרמינל.', f_xSrc: 'מאת {0} · רישיון {1}',
     sayH: 'תגיד ← מה קורה', sayArrow: '←', f_fSayH: 'תגיד ← מה קורה', f_fSayM: 'כתבו אחד מאלה ב-Claude Code, במילים שלכם:', f_lyH: 'לפי חלקים',
     f_xBrowser: 'בלי מפתח ובלי סיסמה: בפעם הראשונה שמבקשים אפליקציה (מייל, יומן, Drive…), Claude נותן קישור ולוחצים "אישור".',
     eta_0: 'פחות מדקה', eta_1: 'בערך דקה', eta_2: '1 עד 3 דקות', eta_3: '3 עד 5 דקות, כולל השגת המפתח',
@@ -1061,17 +1093,18 @@ setInterval(beat, 3000); beat();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
 window.addEventListener('focus', beat);
 
-const state = { advOpen: {}, savedKeys: new Set(), cfg: null, profile: null, preflight: [], skills: [], tools: [], telegram: null, current: null, setupResult: null, scanned: false, reach: 0, online: true, busy: false, over: null, more: false };
+const state = { advOpen: {}, savedKeys: new Set(), cfg: null, profile: null, preflight: [], skills: [], goals: [], goalOpen: {}, tools: [], telegram: null, current: null, setupResult: null, scanned: false, reach: 0, online: true, busy: false, over: null, more: false };
 const DEFAULT_PROFILE = {
   product: 'Shufi', title: 'Set up Shufi', subtitle: 'Memory that follows you into every Claude Code session.',
   steps: ['machine', 'memory', 'skills', 'tools', 'phone', 'finish'],
   finish: { headline: "You're set.", lines: ['Open Claude Code in any folder — it already knows you.', 'Say "done" when you finish working, so it remembers.'] },
 };
-async function refresh(parts = ['cfg', 'preflight', 'skills', 'tools', 'telegram', 'layers']) {
+async function refresh(parts = ['cfg', 'preflight', 'skills', 'goals', 'tools', 'telegram', 'layers']) {
   const jobs = {
     cfg: async () => { state.cfg = await api('/api/state'); (state.cfg.secrets_set || []).forEach((k) => state.savedKeys.add(k)); state.profile = { ...DEFAULT_PROFILE, ...((state.cfg && state.cfg.profile) || {}) }; },
     preflight: async () => { state.preflight = (await api('/api/preflight')).checks || []; },
     skills: async () => { state.skills = (await api('/api/skills')).skills || []; },
+    goals: async () => { state.goals = (await api('/api/goals')).goals || []; },
     tools: async () => { state.tools = (await api('/api/tools')).tools || []; },
     telegram: async () => { state.telegram = await api('/api/telegram-status'); },
     /* the same part-by-part summary `shufi doctor` prints (setup/layers.mjs) */
@@ -1132,7 +1165,7 @@ function stepStatus(id) {
       return installable(kitItems()).length ? { s: 'warn', line: tr('f_s_basicsIdle') } : { s: 'ok', line: tr('f_s_basicsOk') };
     }
     case 'extras': {
-      const list = extraItems(), on = list.filter((i) => itemState(i) === 'installed').length;
+      const list = extraItems().filter((i) => itemState(i) !== 'external'), on = list.filter((i) => itemState(i) === 'installed').length;
       if (!list.length) return { s: 'ok', line: '—' };
       return { s: on === list.length ? 'ok' : (on ? 'warn' : 'idle'), line: tr('f_s_on', on, list.length) };
     }
@@ -1219,6 +1252,19 @@ const ITEM_HE = {
   'tool:supabase': ['Supabase', 'נותן ל-Claude להסתכל על מסדי הנתונים שלכם ולעבוד איתם'],
   'tool:vercel': ['Vercel', 'מעלה אתרים ואפליקציות לאוויר ישר מ-Claude'],
   'tool:composio': ['לחבר את האפליקציות שלכם (Composio)', 'חיבור אחד למייל, ליומן, ל-Drive ועוד: מאשרים כל אפליקציה בדפדפן, בלי מפתח ובלי סיסמה'],
+  'skill:recall': ['מה החלטנו', 'מוצאת מה הוחלט בשיחות קודמות'],
+  'skill:knowledge-pack': ['חבילת ידע', 'בונה מדריך קבוע על נושא אחד'],
+  'skill:research-last30days': ['מה אומרים עכשיו', 'מסכמת מה אנשים כתבו על נושא ב-30 הימים האחרונים'],
+  'skill:video-download': ['הורדת סרטונים', 'מורידה סרטון, שמע או כתוביות מקישור'],
+  'skill:video-analysis': ['צפייה בסרטון', 'נותנת ל-Claude להסתכל לתוך קובץ וידאו'],
+  'skill:media-nano-banana': ['תמונות עם Gemini', 'יוצרת ועורכת תמונות עם Google Gemini'],
+  'skill:charles-ux-animation': ['תנועה ולחיצות', 'מחליטה איך הממשק זז ומגיב, ובודקת שקל ללחוץ'],
+  'skill:playwright-cli': ['בדיקת אתר', 'בודקת אתר ומצלמת מסך'],
+  'skill:design-modern-web-guidance': ['קוד אתרים עדכני', 'קוד האתר משתמש ביכולות הדפדפן של היום'],
+  'skill:animation-gsap': ['אנימציית גלילה (GSAP)', 'תנועה שזזה בגלילה, צירי זמן ו-SVG'],
+  'skill:preflight': ['בדיקה לפני העלאה', 'בודקת הגדרות ונתיבים לפני שמעלים אתר'],
+  'skill:find-skills': ['חיפוש סקילים (Find Skills)', 'מוצאת סקיל מוכן למה שאתם רוצים לעשות, ומתקינה רק את מה שאישרתם'],
+  'tool:yt-dlp': ['yt-dlp', 'מוריד סרטון, שמע או כתוביות מיוטיוב וממאות אתרים'],
   'skill:connect-app': ['חיבור אפליקציה', 'מחברת אפליקציה (מייל, יומן, Drive), בודקת שזה עובד וזוכרת אותה'],
 };
 const heText = (kind, id, name, desc) => { const h = LANG === 'he' && ITEM_HE[kind + ':' + id]; return h ? { name: h[0], desc: h[1] } : { name, desc }; };
@@ -1277,6 +1323,7 @@ function oneClick(it) {
 }
 function isRecommended(it) {
   const r = it.raw;
+  if (it.kind === 'skill' && r.install) return r.recommended === true;   // an external row the catalog recommends: a card with its command to copy
   if (it.cat === 'workspace' || NOT_AS_EXTRA.has(it.id) || needsSignIn(it) || !oneClick(it)) return false;
   if (it.kind === 'skill') return !r.default && !r.install && !r.detect && (r.recommended === true || needsKey(it));   // default skills are the basics
   return Boolean(r.default || r.featured || r.recommended);
@@ -1304,6 +1351,71 @@ const topicList = (key) => {
   const t = d.topics.find((x) => x.key === key);
   return { items: t.items, anim: key === 'design' ? d.anim : [] };
 };
+/* ---- goal bundles (setup/goal-bundles.json, served at /api/goals) ----------------------
+   One card per goal ("Research", "Making content"...). The one press installs only what this page can
+   finish alone with no key and no sign-in. Everything else on the goal is listed with its reason and its
+   own control (the item's detail panel), and the person confirms it separately. */
+const goalItems = (g) => (g.items || []).map((ref) => itemByKey(ref)).filter(Boolean);
+const goalAuto = (it) => itemState(it) === 'missing' && oneClick(it) && !it.raw.solo && !needsKey(it) && !needsSignIn(it);
+function goalSplit(g) {
+  const items = goalItems(g);
+  return { items, auto: items.filter(goalAuto), confirm: items.filter((i) => itemState(i) !== 'installed' && !goalAuto(i)) };
+}
+/* why an item is left out of the press, in the words of the extras badges */
+function goalWhy(it) {
+  const st = itemState(it);
+  if (needsKey(it) || st === 'needskey') return tr('b_key');
+  if (needsSignIn(it)) return tr('b_sign');
+  if (approvesInBrowser(it) || it.raw.solo) return tr('b_browser');
+  if (st === 'external') return tr('g_cmd');
+  if (st === 'blocked') return tr('needsFirst', it.raw.requires_tool || '?');
+  return tr('f_aByHand');
+}
+const goalTxt = (o) => (o ? o[LANG] || o.en || '' : '');
+const GOAL_STEPS = new Set(['extras', 'skills']);   // the Shufi edition's skills tier is Extras; other editions keep a Skills step
+function goalCard(g) {
+  const { items, auto, confirm } = goalSplit(g), done = !auto.length && !confirm.length;
+  const card = el('article', { className: 'tcard gcard felt' }); card.dataset.goal = g.id; card.dataset.state = done ? 'ready' : 'idle';
+  const keyed = confirm.some((i) => needsKey(i)), signed = confirm.some(needsSignIn);
+  const badge = done ? el('span', { className: 'chip ok', textContent: tr('installed') })
+    : el('span', { className: 'chip' + (keyed || signed ? ' warn' : ' ok-soft'), textContent: tr(keyed ? 'b_key' : signed ? 'b_sign' : 'b_none') });
+  card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: goalTxt(g.name) }), badge),
+    el('div', { className: 'why', dir: 'auto', textContent: goalTxt(g.gives) }));
+  if (!done) card.append(el('div', { className: 'meta', textContent: tr('f_xTime', goalTxt(g.eta)) }));
+  /* what is inside, in one quiet line: a tick for what is already here */
+  const inside = el('p', { className: 'gin', dir: 'auto' }, el('b', { textContent: tr('g_inside') + ': ' }));
+  items.forEach((it, n) => { if (n) inside.append(' · '); inside.append(el('span', { className: itemState(it) === 'installed' ? 'on' : '', textContent: short(it) })); inside.lastChild.dataset.gitem = it.key; });
+  card.append(inside);
+  if (confirm.length) {
+    /* the rest: each with its reason and its own control (the item's detail panel) */
+    const ul = el('ul', { className: 'gitems', 'aria-label': tr(confirm.length === 1 ? 'g_conf1' : 'g_conf', confirm.length) });
+    confirm.forEach((it) => {
+      const why = goalWhy(it), b = el('button', { type: 'button', 'aria-label': short(it) + ': ' + why }, el('span', { className: 'gn', textContent: short(it) }), el('span', { className: 'gw', textContent: why }));
+      b.addEventListener('click', () => openDetail(it.key));
+      const li = el('li', { dir: 'auto' }, b); li.dataset.gitem = it.key; ul.append(li);
+    });
+    const d = el('details', { className: 'gconf' }, el('summary', { textContent: tr(confirm.length === 1 ? 'g_conf1' : 'g_conf', confirm.length) }), ul);
+    d.open = Boolean(state.goalOpen[g.id]); d.addEventListener('toggle', () => { state.goalOpen[g.id] = d.open; requestAnimationFrame(fitScene); });
+    card.append(d);
+  }
+  if (!done) {
+    const ing = auto.some((i) => INSTALLING.has(i.key));
+    const b = el('button', { className: 'sbtn' + (auto.length ? ' pri' : ''), type: 'button', textContent: auto.length ? tr('g_btn', auto.length) : tr('g_pressDone') });
+    if (ing) b.replaceChildren(el('i', { className: 'spin' }), document.createTextNode(' ' + tr('installing')));
+    b.disabled = !auto.length || installing;
+    b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; installRows(goalSplit(g).auto, goalTxt(g.name)); });
+    card.append(el('div', { className: 'acts' }, b));
+  }
+  return card;
+}
+function renderGoals() {
+  const box = $('#goals'); if (!box) return;
+  const show = GOAL_STEPS.has(state.current) && (state.goals || []).length > 0;
+  if (box.hidden === show) { box.hidden = !show; requestAnimationFrame(fitScene); }   // the tree gives the row its height back
+  if (!show) { box.replaceChildren(); return; }
+  box.replaceChildren(el('div', { className: 'gh' }, el('h2', { id: 'goals-h', textContent: tr('g_head') }), el('p', { textContent: tr('g_lead') })),
+    el('div', { className: 'glist' }, ...state.goals.map(goalCard)));
+}
 /* everything a topic bundle covers (Design includes its Animation twig) */
 const topicBundle = (key) => { const l = topicList(key); return key === 'design' ? l.items : l.items; };
 
@@ -1748,7 +1860,7 @@ function setLink(on) {
 }
 
 /* ---- the steps ------------------------------------------------------------ */
-function repaint() { paintTop(); renderGuide(true); renderStepForm(); paintGround(); paintTree(); paintReveal(); if (TOPIC) renderTopic(false); renderCat(); patchDetail(); }
+function repaint() { paintTop(); renderGuide(true); renderStepForm(); renderGoals(); paintGround(); paintTree(); paintReveal(); if (TOPIC) renderTopic(false); renderCat(); patchDetail(); }
 function go(id, opts = {}) {
   if (id === 'phone' && state.current !== 'phone') state.phoneChoice = null;   // entering the phone step always opens on the choice
   state.current = id;
@@ -1981,7 +2093,11 @@ function extraCard(it) {
   const keysReady = names.every((k) => state.savedKeys.has(k));
   names.forEach((k) => card.append(secretField(k, tr('k_label', it.name))));   // shows "saved" once the key is on this computer
   const msg = el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] || '' });
-  if (!done) {
+  if (st === 'external') {
+    /* installed from its own source: the page shows the command, it never runs it */
+    card.append(el('div', { className: 'note', textContent: tr('f_xCmd') }), ...(it.raw.install || []).map(copyCmd));
+    if (it.raw.license) card.append(el('div', { className: 'note', dir: 'auto', textContent: tr('f_xSrc', it.raw.author || '', it.raw.license) }));
+  } else if (!done) {
     const b = el('button', { className: 'sbtn pri', type: 'button', textContent: tr(isMcp ? 'connectBtn' : 'installBtn') });
     if (ing) { b.disabled = true; b.replaceChildren(el('i', { className: 'spin' }), document.createTextNode(' ' + tr('installing'))); }
     else if (!keysReady) { b.disabled = true; card.append(el('div', { className: 'note', textContent: tr('f_xKeyFirst') })); }
@@ -2371,6 +2487,7 @@ function patchRows() {
     row.replaceWith(tmp.firstElementChild);
   });
   const all = $('#tp-all'); if (all && TOPIC) paintTopicAll(all);
+  renderGoals();
   paintTree();
 }
 

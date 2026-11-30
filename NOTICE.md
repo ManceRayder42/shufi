@@ -49,6 +49,13 @@ reasons, not quality ones.
   Anyone who installs a copy from the AGPL window (2026-04-08 to 2026-09-30) gets it
   under AGPL-3.0, so install the current release.
 
+- **Find Skills** — finds a ready-made skill for what you want to do and installs the one
+  you approve. By Vercel (`github.com/vercel-labs/skills`, `skills/find-skills/`), MIT
+  ("Copyright (c) 2026 Vercel, Inc."), read from the upstream raw LICENSE on `main` at
+  commit `281623211e5a315d8c60dc08bf5cd911c1d8fd46` (2026-11-30). Not bundled: the setup
+  page's Recommended extras shows its install command,
+  `npx skills add vercel-labs/skills --skill find-skills -g -y -a claude-code codex cursor`.
+
 ## Tools these skills call (not bundled)
 
 - **yt-dlp** — Unlicense (public domain), `github.com/yt-dlp/yt-dlp`, checked against

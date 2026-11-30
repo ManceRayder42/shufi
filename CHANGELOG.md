@@ -7,6 +7,13 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Setup page: goal bundles above the tree on the Recommended extras step (Morning briefing, Research, Making
+  content, Website design, Coding), defined in `setup/goal-bundles.json` from existing catalog ids. Each card
+  says what you get, what is inside, the time, and whether a key or sign-in is needed. One press installs
+  only what needs no key, no sign-in and no separate OK; the rest is listed with its reason and confirmed
+  one by one.
+- Recommended extra: Find Skills (Vercel, MIT), shown as a card with its install command
+  (`npx skills add vercel-labs/skills --skill find-skills -g -y -a claude-code codex cursor`); not bundled.
 - Setup page: three tiers (one-button basics, recommended extras as cards, advanced), "Step X of Y" with
   Back and Next on every step, Hebrew-first copy, a key field with a "בדוק" (Check) button, and a real
   finish step that says how to open Claude Code.
