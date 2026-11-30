@@ -18,9 +18,8 @@
 //   - Only the user's own words are read: <pasted_content> blocks are cut out first.
 // Tuned against a replay of 1760 real prompts: see test/fixtures/correction-fixtures.json.
 
-const HE_PREFIX = new Set('והבכלמש');
-const NIQQUD = /[֑-ׇ]/g;
-const HE_TOKEN = /[א-ת]+/g;
+import { HE_PREFIX, NIQQUD, HE_TOKEN, matchesWithPrefix } from './hebrew.mjs';
+
 const MAX_ANALYSED = 600; // longer prompts are pastes (logs, code, articles): scan the head only
 const MAX_WEAK = 200;     // weak terms: short statements only
 
@@ -142,13 +141,7 @@ function hebrewTokens(text) {
 }
 
 function tokenMatchesAt(tokens, i, term, prefixes) {
-  const first = term[0];
-  const tok = tokens[i];
-  if (tok !== first) {
-    if (!prefixes || !tok.endsWith(first)) return false;
-    const pre = tok.slice(0, tok.length - first.length);
-    if (pre.length < 1 || pre.length > 3 || ![...pre].every((c) => prefixes.has(c))) return false;
-  }
+  if (!matchesWithPrefix(tokens[i], term[0], prefixes)) return false;
   for (let k = 1; k < term.length; k++) if (tokens[i + k] !== term[k]) return false;
   return true;
 }

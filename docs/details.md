@@ -17,6 +17,17 @@ from.** A small startup script does this in milliseconds and silently does
 nothing on any error — a memory feature that breaks your session start would
 be worse than no memory feature.
 
+**It stays inside the session's budget.** Claude Code cuts any hook's output
+over 10,000 characters down to a file path and a 2,000-character preview, so
+the startup script keeps `MEMORY.md` plus `working-rules.md` under 9,500
+characters (set `JARVIS_MEMORY_BUDGET` to lower it). When they fit, both load
+whole. When they do not, it loads the index first: whole list lines, User and
+Feedback first, then lines that name the folder you started Claude in (Hebrew
+too: a folder called `פרדס` finds a line that says `בפרדס`), then Project, then
+Reference, and ends with how many lines it left out and where the full index
+is. The details stay in the linked files, read only when a task needs them.
+Background: [docs/memory-budget.md](memory-budget.md).
+
 **Obsidian is recommended, not required.** Obsidian is a popular
 note-taking app; if you have it, the setup page links your memory folder into
 it automatically so you can browse and cross-link your notes visually.

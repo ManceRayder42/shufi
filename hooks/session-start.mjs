@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { budgetFrom, folderTerms, renderOverBudget } from './lib/memory-budget.mjs';
 
 // Host adapters (setup/hosts.mjs) register this same script for other agents:
 //   node session-start.mjs --host codex    plain text on stdout (Codex adds it as developer context)
@@ -43,7 +44,10 @@ function flush() {
   process.stdout.write(HOST === 'cursor' ? JSON.stringify({ additional_context: text }) : text);
 }
 
-const MAX_BYTES = 8 * 1024;
+// Everything this hook prints stays under this many characters (default 9,500; JARVIS_MEMORY_BUDGET
+// may lower it). Claude Code replaces hook output over 10,000 characters with a file path and a
+// 2,000-character preview, so an over-size memory used to reach Claude as its first few lines only.
+const BUDGET = budgetFrom();
 
 function expandHome(p) {
   if (!p) return p;
@@ -79,11 +83,10 @@ function nudge() {
 }
 
 // Working rules live next to MEMORY.md. Optional: absent or unreadable means
-// nothing is added. Capped so MEMORY.md + rules stay inside the session budget.
+// nothing is added. Their size is weighed against the budget in emitMemory.
 function readWorkingRules(hub) {
   try {
     const rules = fs.readFileSync(path.join(hub, 'working-rules.md'), 'utf8');
-    if (Buffer.byteLength(rules, 'utf8') > MAX_BYTES) return '';
     return '\n\n# Working rules (' + hub + '/working-rules.md)\n\n' + rules;
   } catch (e) {
     return '';
@@ -103,23 +106,22 @@ function emitMemory(hub) {
     return;
   }
 
-  const byteLength = Buffer.byteLength(content, 'utf8');
-  if (byteLength <= MAX_BYTES) {
-    emit('# Shufi memory (' + hub + '/MEMORY.md)\n\n' + content + readWorkingRules(hub));
+  // 1. Everything fits: the whole index and the working rules, as always.
+  const full = '# Shufi memory (' + hub + '/MEMORY.md)\n\n' + content;
+  const rules = readWorkingRules(hub);
+  if (full.length + rules.length <= BUDGET) {
+    emit(full + rules);
     return;
   }
-
-  // Too big — emit only index lines (headers + list items), never truncate
-  // mid-line or ship the full body over budget.
-  const indexLines = content
-    .split('\n')
-    .filter((line) => /^\s*#/.test(line) || /^\s*[-*]\s/.test(line));
-
-  let out = '# Shufi memory index (' + hub + '/MEMORY.md — full file is '
-    + Math.round(byteLength / 1024) + 'KB, over the ' + Math.round(MAX_BYTES / 1024)
-    + 'KB session-start budget; showing index lines only)\n\n';
-  out += indexLines.join('\n');
-  emit(out + readWorkingRules(hub));
+  // 2. The index fits but the rules do not: the index, and where the rules are.
+  const pointer = rules ? '\n\n# Working rules: read ' + hub + '/working-rules.md before acting (too long to load here).' : '';
+  if (full.length + pointer.length <= BUDGET) {
+    emit(full + pointer);
+    return;
+  }
+  // 3. Too big: index lines only, the ones most likely to matter in this folder first, whole lines,
+  // under the budget, and a closing line that says how many were left out (lib/memory-budget.mjs).
+  emit(renderOverBudget({ hub, content, rulesBlock: rules, budget: BUDGET, terms: folderTerms(process.cwd(), os.homedir(), hub) }));
 }
 
 try {

@@ -7,6 +7,13 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Memory at session start stays under a 9,500-character budget (Claude Code replaces hook output over
+  10,000 characters with a 2,000-character preview, so a large memory used to arrive as its first few lines
+  and without the working rules). Over budget it is index-first: whole lines, User and Feedback first, then
+  lines that name the current folder (Hebrew-aware), then Project and Reference, with a closing line that
+  says how many were left out and where. Long working rules become a pointer line. `JARVIS_MEMORY_BUDGET`
+  lowers the budget. Hebrew memory is measured in characters, not bytes, so it no longer drops to the
+  index at half the text. Ideas from claude-mem, no code: see `docs/memory-budget.md`.
 - Recommended extra: AnyDoc (Firecrawl, MIT), installed with `npm install -g @firecrawl/anydoc`. Turns Word,
   PowerPoint and Excel files into clean text on your computer. Its card warns in Hebrew and English that
   `--ocr hosted` uploads the whole file to Firecrawl. The same press switches on the new original skill
