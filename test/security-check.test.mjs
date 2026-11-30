@@ -27,8 +27,8 @@ test('skill: original, Hebrew-first description with English, and the say table'
   assert.ok(fm, 'frontmatter with name security-check');
   const d = fm[1];
   assert.match(d.slice(0, 20), /[א-ת]/, 'description starts in Hebrew');
-  assert.match(d, /Use when the user is about to ship\/merge\/deploy/);
-  assert.match(d, /להעלות לאוויר/);
+  assert.match(d, /Use when the user is about to ship\/merge\/deploy and asks for or accepts a check/);
+  assert.match(d, /לפני שאני מעלה לאוויר/);
   assert.ok(d.length < 1024, 'description fits the 1024-char limit');
   assert.match(SKILL, /\| תגיד \| ← מה קורה \|/);
   assert.match(SKILL, /"תבדוק אבטחה לפני שאני מעלה"/);
@@ -46,6 +46,8 @@ test('skill: the safety rules, /security-review, and BugHunter from its real own
   assert.match(SKILL, /\*\*Static review first\.\*\*/);
   assert.match(SKILL, /\*\*Never send traffic to production without the user's yes\.\*\*/);
   assert.match(SKILL, /\*\*Never print a secret\.\*\*/);
+  // the skill's own scan commands list files and commits, never the matching lines
+  assert.match(SKILL, /`git grep -cIE /); assert.doesNotMatch(SKILL, /git grep -n/); assert.doesNotMatch(SKILL, /git log -p/);
   assert.match(SKILL, /`\/security-review`/);
   assert.match(SKILL, /On Codex or Cursor/, 'not Claude-Code-only');
   assert.match(SKILL, /github\.com\/elementalsouls\/Claude-BugHunter/);
@@ -110,12 +112,18 @@ test('page rules: both are extras; the Security card installs with one press, Bu
 
 // ------------------------------------------------------------------ detection
 const SHIP = ['deploy it', "let's deploy", 'push to prod', 'Push the changes to production please', 'merge the PR', 'merge it into main',
-  'ok ship it', 'we go live tomorrow, ready?', 'Deploy.', 'vercel --prod', 'publish the app', 'release this to the app store', 'git push origin main',
+  'ok ship it', 'we go live tomorrow, ready?', 'Deploy.', 'vercel --prod', 'release this to the app store',
   'תעלה את האתר לאוויר', 'בוא נעלה לאוויר', 'אני רוצה להעלות לאוויר', 'תעשה דיפלוי', 'תעלה את האפליקציה', 'תמזג את הPR', 'תמזג ל-main',
-  'תעלה לפרודקשן', 'מעלים לאוויר היום', 'ובואו נעלה את האתר לאוויר'];
+  'תעלה לפרודקשן', 'מעלים לאוויר היום', 'ובואו נעלה את האתר לאוויר', 'נעלה ל-Vercel', 'תמזג את ה-Pull Request', 'תעשה מרג׳ לבראנץ'];
 const QUIET = ['merge these two arrays', 'what is my shipping address', 'how does the deploy script work', 'the deployment failed yesterday, why?',
   'ship-to field missing', 'please add a README section', 'להעלות תמונה', 'תעלה את התמונה לפוסט', 'למזג שני קבצים', 'מה מזג האוויר',
   'הדיפלוי נכשל', 'יש באג בפרודקשן', 'תסביר לי מה זה דיפלוימנט', 'להעלות לאינסטגרם לייב',
+  // review round: descriptions, routine pushes, negations and questions
+  'תעלה את הקובץ לשרת', 'איך מעלים קובץ לשרת', 'הלוגו עולה לאוויר בכל מיני אנימציה', 'הפרויקט עולה לאוויר?', 'מרג׳ קונפליקט איך פותרים',
+  'launch this script in the terminal', 'launch it in the browser', 'publish this article to the blog', 'release it', "let's go live reload",
+  'please deploy a mock server for tests', 'write a test for ship it logic', 'upload this to the server endpoint handler', 'push to github',
+  'git push origin main', "don't deploy it", 'do not push to prod', 'אל תעלה לאוויר', 'לא להעלות לפרודקשן', 'how will we deploy it',
+  'explain how to deploy it', 'did you merge the PR', 'איך מעלים לאוויר?',
   'x'.repeat(700) + ' deploy it'];
 
 test('detect: intent phrases fire in English and Hebrew, bare words and look-alikes stay quiet', () => {
@@ -135,7 +143,7 @@ test('instruction: one line, offers and never blocks, names the right tool', () 
   for (const t of [on, off]) {
     assert.equal(t.split('\n').filter(Boolean).length, 1);
     assert.match(t, /^\[shufi\] /); assert.match(t, /offer in ONE short line/); assert.match(t, /Do not block/);
-    assert.match(t, /rm ~\/\.shufi\/security-check\.on/);
+    assert.match(t, /stop reminding me/); assert.match(t, /~\/\.shufi\/security-check\.on/);
     assert.ok(t.length < 600, 'short: ' + t.length);
   }
   assert.match(on, /security-check skill/); assert.match(off, /\/security-review/);
@@ -170,7 +178,7 @@ test('hook: opted in by ~/.shufi/security-check.on, fires once per session, Engl
   optIn(home);
   const s = sid();
   const first = run(env, prompt('ok, deploy it', s));
-  assert.equal(first.code, 0); assert.match(first.out, /^\[shufi\] The user is about to ship/);
+  assert.equal(first.code, 0); assert.match(first.out, /^\[shufi\] The user may be about to ship/);
   assert.equal(run(env, prompt('push to prod', s)).out, '', 'not again in the same session');
   assert.match(run(env, prompt('בוא נעלה לאוויר')).out, /about to ship/, 'a new session gets it once');
   assert.equal(run(env, prompt('please add a README section')).out, '');
@@ -202,6 +210,11 @@ test('hook: fails open (bad stdin, empty stdin, unwritable state dir) and always
   }
   const r = run({ ...env, JARVIS_STATE_DIR: '/dev/null/x' }, prompt('deploy it'));
   assert.equal(r.code, 0); assert.match(r.out, /about to ship/, 'no state: still reminds');
+  // no session id: once per day, keyed by date, not one shared marker for a week
+  const { env: e2 } = mkEnv({ JARVIS_SECURITY_CHECK: '1' });
+  const noSid = JSON.stringify({ hook_event_name: 'UserPromptSubmit', cwd: '/tmp', prompt: 'deploy it' });
+  assert.match(run(e2, noSid).out, /about to ship/); assert.equal(run(e2, noSid).out, '');
+  assert.deepEqual(fs.readdirSync(e2.JARVIS_STATE_DIR), ['ship-nosession-' + new Date().toISOString().slice(0, 10)]);
 });
 
 test('hook: registered for UserPromptSubmit through the shim, with a 3 s timeout', () => {

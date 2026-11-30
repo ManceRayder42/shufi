@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: בדיקת אבטחה ממוקדת לאפליקציה שלכם לפני שהיא עולה לאוויר - סודות בקוד, הרשאות בכל נתיב API, מידע של משתמש אחר, אחסון פתוח לציבור, SSRF, הגבלת קצב, כותרות אבטחה, הזרקת פרומפט ותלויות פגיעות; כל ממצא עם קובץ:שורה, הסיכון במילים פשוטות ותיקון. הפעל כשאומרים "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "לפני שאני מעלה לאוויר", "להעלות לאוויר", "תמזג", "דיפלוי". Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy".
+description: בדיקת אבטחה ממוקדת לאפליקציה שלכם לפני שהיא עולה לאוויר - סודות בקוד, הרשאות בכל נתיב API, מידע של משתמש אחר, אחסון פתוח לציבור, SSRF, הגבלת קצב, כותרות אבטחה, הזרקת פרומפט ותלויות פגיעות; כל ממצא עם קובץ:שורה, הסיכון במילים פשוטות ותיקון. הפעל כשמבקשים בדיקה: "תבדוק אבטחה", "האפליקציה שלי מאובטחת?", "תבדוק לפני שאני מעלה לאוויר", או כשהמשתמש עומד להעלות ומסכים לבדיקה שהוצעה לו. Focused security review of the user's own app or current diff before ship, merge or deploy - secrets, auth on every API route, IDOR, public buckets, SSRF, rate limits, headers, prompt injection, dependency audit - each finding with file:line, plain-language risk and fix. Use when the user is about to ship/merge/deploy and asks for or accepts a check, asks "is my app secure?", "security check", "check before I deploy", or says "remind me to check security before every deploy".
 ---
 
 # Security check
@@ -57,10 +57,13 @@ Original to this project (MIT). It recommends two other tools by name and copies
 For each item: where to look, what is wrong, what "fixed" looks like.
 
 ### 1. Secrets in the repo or in the browser bundle
-- Search tracked files and git history for keys:
-  `git grep -nIE '(sk-[A-Za-z0-9_-]{20,}|sk_live_|rk_live_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|xox[bp]-|-----BEGIN (RSA |EC )?PRIVATE KEY|service_role)'`
-  and `git log -p -S 'sk_live_' --all | head` for ones that were deleted but are still in history.
-- Is `.env` (or `.env.local`, `*.pem`, `credentials.json`) tracked? `git ls-files | grep -iE '\.env|\.pem$|credentials'`.
+- Search tracked files for keys. List **files and counts only** (`-c`), so no value lands in the chat:
+  `git grep -cIE '(sk-[A-Za-z0-9_-]{20,}|sk_live_|rk_live_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|xox[bp]-|-----BEGIN (RSA |EC )?PRIVATE KEY|service_role)'`
+  Then open each hit yourself to find the line, and quote it masked (rule 4).
+- Keys deleted but still in history: `git log --all --oneline -S 'sk_live_'` (commits only, no `-p`;
+  repeat for the other prefixes that matter in this stack).
+- Is a real env or key file tracked? `git ls-files | grep -iE '(^|/)\.env($|\.)|\.pem$|credentials' | grep -viE '\.(example|sample|template)$'`
+  (`.env.example` with placeholder values is normal to commit).
 - **Client bundle:** any secret behind a public prefix ships to every visitor:
   `NEXT_PUBLIC_*`, `VITE_*`, `REACT_APP_*`, `EXPO_PUBLIC_*`, `PUBLIC_*`. A Supabase
   `service_role` key, an OpenAI/Anthropic key or a Stripe secret key there is critical.

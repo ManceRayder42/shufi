@@ -50,7 +50,9 @@ function stateDir() {
 // Once per session: a marker file per session id. Returns true the first time only.
 function firstInSession(sid) {
   const dir = stateDir();
-  const file = path.join(dir, 'ship-' + (String(sid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'default'));
+  // no session id (not sent by Claude Code, but by other callers): one reminder per day, not one per week
+  const key = String(sid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'nosession-' + new Date().toISOString().slice(0, 10);
+  const file = path.join(dir, 'ship-' + key);
   try {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     fs.writeFileSync(file, '', { flag: 'wx' });
