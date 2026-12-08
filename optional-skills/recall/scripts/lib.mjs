@@ -58,25 +58,10 @@ export function safeId(s) {
   return String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
 }
 
-const SECRET_RES = [
-  /sk-[A-Za-z0-9_-]{16,}/g,
-  /AKIA[0-9A-Z]{16}/g,
-  /gh[pousr]_[A-Za-z0-9]{20,}/g,
-  /github_pat_[A-Za-z0-9_]{20,}/g,
-  /xox[baprs]-[A-Za-z0-9-]{10,}/g,
-  /AIza[0-9A-Za-z_-]{30,}/g,
-  /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
-  /bearer\s+[A-Za-z0-9._-]{20,}/gi,
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
-  /\b(api[_-]?key|secret|token|password|passwd|pwd|auth[_-]?token|ct0)\b\s*[:=]\s*['"]?[^\s'",;]{8,}/gi,
-  /\b[A-Fa-f0-9]{40,}\b/g,
-];
-
-export function redact(text) {
-  let t = String(text);
-  for (const rx of SECRET_RES) t = t.replace(rx, '[REDACTED]');
-  return t;
-}
+// Key shapes live in hooks/lib/secrets.mjs, shared with the memory checker. ./vendor/ holds a byte-identical
+// copy so this skill still loads when its folder is copied on its own (Cursor installs). redact() also
+// removes hidden characters first, so a key split by a zero-width space is still caught.
+export { redact } from './vendor/secrets.mjs';
 
 export function clip(text, n) {
   const t = String(text).trim();

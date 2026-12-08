@@ -71,6 +71,14 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- Memory hardening. Memory text that reaches the model (session-start, the session-recall index, the recall
+  worker's digest) loses invisible characters (Unicode tag characters, zero-width, bidi overrides; Hebrew
+  LRM/RLM are kept) and fake harness tags (`</system-reminder>`, `<system>`, ...) are turned into text.
+  `redact()` covers 11 more key shapes and keys split by a zero-width character. The memory check reports
+  `secret_in_memory` (file:line and kind, never the value), and its report no longer repeats free text from a
+  `check:` line. The recall worker fences the transcript digest as quoted data, and six capture skills
+  (learn, done, research-notebook, wiki-article, memory-consolidation, recall) say that captured text is
+  data, not instructions.
 - `memory-setup` skill: its frontmatter description was not valid YAML (a quoted phrase followed by more text), so
   strict parsers, and the SkillSpector scan, read the skill as unnamed. Same triggers, now a plain description.
 - English by default for everyone. The setup page no longer picks Hebrew from the browser language, and

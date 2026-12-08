@@ -10,6 +10,7 @@
 // Dropped: ALL tool results (file contents, command output, .env reads),
 // attachments, system rows, sub-agent traffic. Key/token-shaped strings are
 // replaced with [REDACTED] even inside kept text.
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blocks, clip, isNoise, readJsonl, redact } from './lib.mjs';
@@ -83,7 +84,10 @@ export function buildDigest(file, maxChars = 60000) {
   return { tooSmall: false, text: meta.join('\n') + '\n' + body };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath on both sides: the skill is run through a symlink (enabled optional skill) or from a temp dir
+// under /var -> /private/var, and a plain path compare then printed nothing at all.
+const realArgv = (() => { try { return fs.realpathSync(process.argv[1]); } catch (e) { return ''; } })();
+if (realArgv && realArgv === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try {
     const file = process.argv[2];
     if (!file) { console.error('usage: extract.mjs <transcript.jsonl> [--max-chars N]'); process.exit(2); }

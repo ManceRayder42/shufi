@@ -81,6 +81,7 @@ function onSessionEnd(hub, input) {
 async function onSessionStart(hub, input) {
   if (process.env.JARVIS_RECALL_WORKER) return;
   const { projectDirFor, stagingDir, redact } = await import(pathToFileURL(path.join(SCRIPTS, 'lib.mjs')).href);
+  const { sanitizeMemory } = await import(pathToFileURL(path.join(HERE, 'lib', 'sanitize.mjs')).href);
   const cwd = String(input.cwd || process.cwd());
   const current = String(input.session_id || '');
   const dir = projectDirFor(cwd);
@@ -105,7 +106,7 @@ async function onSessionStart(hub, input) {
   const out = [];
   for (const f of files) {
     if (f.sid === current || f.size < 20000) continue;
-    const prompt = redact(firstPrompt(f.p));
+    const prompt = sanitizeMemory(redact(firstPrompt(f.p))); // old prompts can carry pasted pages: no hidden text, no fake tags
     if (!prompt) continue;
     const d = new Date(f.mtime);
     const day = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

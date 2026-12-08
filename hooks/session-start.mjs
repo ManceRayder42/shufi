@@ -24,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { budgetFrom, folderTerms, renderOverBudget } from './lib/memory-budget.mjs';
+import { sanitizeMemory } from './lib/sanitize.mjs';
 
 // Host adapters (setup/hosts.mjs) register this same script for other agents:
 //   node session-start.mjs --host codex    plain text on stdout (Codex adds it as developer context)
@@ -86,7 +87,8 @@ function nudge() {
 // nothing is added. Their size is weighed against the budget in emitMemory.
 function readWorkingRules(hub) {
   try {
-    const rules = fs.readFileSync(path.join(hub, 'working-rules.md'), 'utf8');
+    // Hidden characters and fake harness tags are removed from memory text; everything else is verbatim.
+    const rules = sanitizeMemory(fs.readFileSync(path.join(hub, 'working-rules.md'), 'utf8'));
     return '\n\n# Working rules (' + hub + '/working-rules.md)\n\n' + rules;
   } catch (e) {
     return '';
@@ -97,7 +99,7 @@ function emitMemory(hub) {
   const memoryPath = path.join(hub, 'MEMORY.md');
   let content;
   try {
-    content = fs.readFileSync(memoryPath, 'utf8');
+    content = sanitizeMemory(fs.readFileSync(memoryPath, 'utf8'));
   } catch (e) {
     // Hub is configured but MEMORY.md isn't there yet (e.g. setup was
     // interrupted, or the hub was pointed somewhere without a seeded index).
