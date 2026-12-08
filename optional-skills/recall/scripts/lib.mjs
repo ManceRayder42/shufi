@@ -58,9 +58,10 @@ export function safeId(s) {
   return String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
 }
 
-// Key shapes live in hooks/lib/secrets.mjs, shared with the memory checker. redact() also removes
-// hidden characters first, so a key split by a zero-width space is still caught.
-export { redact } from '../../../hooks/lib/secrets.mjs';
+// Key shapes live in hooks/lib/secrets.mjs, shared with the memory checker. ./vendor/ holds a byte-identical
+// copy so this skill still loads when its folder is copied on its own (Cursor installs). redact() also
+// removes hidden characters first, so a key split by a zero-width space is still caught.
+export { redact } from './vendor/secrets.mjs';
 
 export function clip(text, n) {
   const t = String(text).trim();

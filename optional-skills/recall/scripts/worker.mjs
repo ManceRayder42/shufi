@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildDigest } from './extract.mjs';
 import { safeId, stagingDir } from './lib.mjs';
-import { sanitizeMemory } from '../../../hooks/lib/sanitize.mjs';
+import { sanitizeMemory } from './vendor/sanitize.mjs';
 
 process.env.JARVIS_RECALL_WORKER = '1'; // recursion guard: our own `claude -p` fires SessionEnd too
 
