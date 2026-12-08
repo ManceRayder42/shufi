@@ -1,0 +1,17 @@
+{
+  "_about": "Findings in scripts/scan-skills.mjs high-signal families that a person read and judged harmless. Key = skill + rule id + SkillSpector match_fingerprint (stable across checkout paths). A reason is required. If the skill text changes the fingerprint changes and the finding comes back for another read.",
+  "allow": [
+    {
+      "skill": "optional-skills/connect-app",
+      "id": "SC2",
+      "fingerprint": "168eba54cf9c46bdfdf92dc99f5601a5c586eefb42777252c6a56fc1230c236b",
+      "reason": "SKILL.md:20 is a prohibition: 'Never run a `curl | bash` installer yourself.' The skill tells the agent not to do the thing the rule matches."
+    },
+    {
+      "skill": "optional-skills/security-check",
+      "id": "YR1",
+      "fingerprint": "155e4061060ab9007e18761da5b3e6c370f17a72c46f164e288890c9a1e44ac4",
+      "reason": "SKILL.md:181 documents `rm -f ~/.shufi/security-check.on`: it removes one opt-in flag file, only when the user says 'stop reminding me'. The YARA rule joined it with 'Do not ask again if they say no' from the next bullet."
+    }
+  ]
+}
