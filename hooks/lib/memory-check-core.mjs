@@ -10,6 +10,7 @@
 //   - a missing path on a line that says moved/gone/archived is a history note: listed, not counted;
 //   - `check:` is a closed vocabulary (exists, absent, grep). Anything else is reported, never run.
 
+import { findSecrets } from './secrets.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -24,10 +25,11 @@ export const SYSTEM_FILES = new Set(['memory.md', 'context.md', 'patterns.md', '
 // not be reported as unindexed (hubs created before working-rules.md existed never got one).
 export const UNINDEXED_OK = new Set(['working-rules.md']);
 
-export const TYPES = ['dead_path', 'dangling_index', 'unindexed', 'check_failed', 'check_invalid',
+export const TYPES = ['secret_in_memory', 'dead_path', 'dangling_index', 'unindexed', 'check_failed', 'check_invalid',
   'review_overdue', 'malformed'];
 
 const TITLES = {
+  secret_in_memory: 'A memory file holds something that looks like a secret (value not shown)',
   dead_path: 'A path in a memory file does not exist',
   dangling_index: 'MEMORY.md links to a file that is missing',
   unindexed: 'A memory file has no line in MEMORY.md',
@@ -255,14 +257,47 @@ export function runCheck(value, home) {
   return { type: 'check_invalid', msg: 'unknown verb ' + JSON.stringify(verb) + ' (allowed: exists, absent, grep); not run' };
 }
 
+// The report is a file the agent reads when asked to "fix them", and a `check:` value is free text from
+// a memory file. So the report never repeats it: it names the verb and, for exists/absent/grep, a
+// path-shaped first argument (plain characters only), and says the rest was not shown. The line number
+// is in the finding, the user can open the file.
+const PATHISH = /^[\w.\-\/~@+:]{1,160}$/;
+function shownCheck(val) {
+  const m = /^(exists|absent|grep)\s+(\S+)([\s\S]*)$/.exec(val.trim());
+  if (!m) {
+    const w = /^([A-Za-z][\w.-]{0,19})(?:\s|$)/.exec(val.trim()); // one short word is safe to name; the rest is not shown
+    return { text: w ? w[1] + ' <rest not shown>' : '<text not shown>', known: false, word: w ? w[1] : '' };
+  }
+  const [, verb, arg, rest] = m;
+  if (!PATHISH.test(arg)) return { text: verb + ' <text not shown>', known: true, verb };
+  const more = verb === 'grep' ? rest.trim() !== '' : rest.trim() !== '';
+  return { text: verb + ' ' + arg + (more ? ' <rest not shown>' : ''), known: true, verb };
+}
+function failMsg(r, s) {
+  if (r.type === 'check_invalid') return s.known ? 'the check line is malformed (needs: exists <path>, absent <path>, or grep <path> <text>); never run'
+    : 'unknown verb ' + (s.word ? JSON.stringify(s.word) : '<not shown>') + ' (allowed: exists, absent, grep); not run';
+  if (s.verb === 'exists') return 'expected to exist, missing';
+  if (s.verb === 'absent') return 'expected to be absent, still there';
+  return 'the text was not found in the file, or the file is not readable';
+}
 function scanChecks(file, text, home, out) {
   for (const [ln, val] of collectChecks(frontmatter(text.split('\n')))) {
     const r = runCheck(val, home);
     if (!r) continue;
-    out.findings.push({ type: r.type, file, line: ln, detail: '`check: ' + val + '` -> ' + r.msg,
+    const s = shownCheck(val);
+    out.findings.push({ type: r.type, file, line: ln, detail: '`check: ' + s.text + '` -> ' + failMsg(r, s),
       proposed: r.type === 'check_failed'
         ? 'verify this fact again, then update the memory file or retire it.'
         : 'rewrite the `check:` line with exists, absent or grep only.' });
+  }
+}
+
+// A key or token in a file that session-start loads (or that the index points to) goes into every
+// session. Reports file:line and the kind of secret, never the value.
+function scanSecrets(file, text, out) {
+  for (const f of findSecrets(text)) {
+    out.findings.push({ type: 'secret_in_memory', file, line: f.line, detail: 'looks like a ' + f.kind + ' (value not shown)',
+      proposed: 'remove it from memory, keep it in an environment variable or the hub .env, and rotate it if it was ever shared.' });
   }
 }
 
@@ -384,12 +419,17 @@ export function checkMemory({ hub, home, today = localDate(), budgetMs = 150, st
     if (file === indexPath) scanIndex(indexPath, text, hub, recordNames, out);
     scanDeadPaths(file, text, home, out);
     if (file !== indexPath) scanChecks(file, text, home, out);
+    scanSecrets(file, text, out);
   }
+
+  // working-rules.md is loaded by session-start but is neither in the index nor a record file.
+  const rules = path.join(hub, 'working-rules.md');
+  if (exists(rules) && !over()) { try { scanSecrets(rules, readHead(rules), out); } catch (e) { /* unreadable */ } }
 
   const patterns = path.join(hub, 'patterns.md');
   if (exists(patterns)) {
     if (over()) out.stats.partial = true;
-    else { try { scanPatterns(patterns, readHead(patterns), today, out); } catch (e) { /* unreadable */ } }
+    else { try { const pt = readHead(patterns); scanPatterns(patterns, pt, today, out); scanSecrets(patterns, pt, out); } catch (e) { /* unreadable */ } }
   }
 
   const rank = new Map(TYPES.map((t, i) => [t, i]));
