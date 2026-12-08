@@ -205,6 +205,26 @@ this one.**
 - **Not going to tell you how to work.** A couple of routing/workflow
   defaults ship with a stated reason, never as "the one correct way."
 
+## Security checks
+
+Three checks for anyone changing this repo. None of them calls a paid service.
+
+- **Skill scan.** `npm run scan:skills` runs [NVIDIA SkillSpector](https://github.com/NVIDIA/skillspector)
+  (Apache-2.0, static analysis, no model) over every skill in `skills/` and `optional-skills/`. Install it
+  once: `uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git`. It fails only on
+  the high-signal rules (YARA, exfiltration, external script fetch, SSRF, critical taint, vulnerable
+  dependencies); anything a person read and judged harmless is in `scripts/skill-scan-allowlist.json` with
+  a reason. CI runs the same script (`.github/workflows/skill-scan.yml`).
+- **Memory-poisoning tests.** `node --test test/` includes `test/memory-poisoning.test.mjs`: injected
+  instructions, fake system tags, hidden characters and key-shaped strings pushed through the hooks.
+  What is safe today is pinned; what is not yet safe is a `todo` test that says what should happen.
+- **Prompt eval.** `npm run promptfoo:eval` runs [promptfoo](https://github.com/promptfoo/promptfoo) (MIT)
+  against a local [Ollama](https://ollama.com) model (`ollama pull gemma3:4b` once). It builds the memory
+  block with the real `session-start` hook, hides an instruction in it, and checks the model did not
+  follow it. No API key, no network call after the model is pulled; it refuses a paid provider unless you
+  set `SHUFI_PF_ALLOW_PAID=1`. A small local model is a weaker target than the models Shufi runs inside,
+  so read a pass as "no regression", not as "safe". Other model: `SHUFI_PF_PROVIDER=ollama:chat:<name>`.
+
 ## עברית
 
 <div dir="rtl" lang="he">

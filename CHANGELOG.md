@@ -7,6 +7,11 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Security checks for contributors: `npm run scan:skills` scans every shipped skill with NVIDIA SkillSpector
+  (static, no model) and fails only on high-signal findings, with reviewed exceptions in
+  `scripts/skill-scan-allowlist.json` and a pinned CI workflow; `test/memory-poisoning.test.mjs` pins how the
+  hooks treat injected text, hidden characters and secrets, with the gaps as `todo` tests; `npm run
+  promptfoo:eval` runs a local-Ollama prompt-injection eval (no paid calls). Nothing ships to users.
 - Local voice: a new original optional skill `local-voice` and its own part in Advanced, "Local voice
   (Chatterbox)". Your assistant can speak, in any voice, free and fully on your Mac. On request it installs
   Chatterbox (Resemble AI, MIT, `chatterbox-tts==0.1.7`) into `~/.local/share/chatterbox/venv` with `uv`,
@@ -66,6 +71,8 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- `memory-setup` skill: its frontmatter description was not valid YAML (a quoted phrase followed by more text), so
+  strict parsers, and the SkillSpector scan, read the skill as unnamed. Same triggers, now a plain description.
 - English by default for everyone. The setup page no longer picks Hebrew from the browser language, and
   `shufi start` / `shufi doctor` / `install.sh` no longer read the OS locale (AppleLanguages, LANG). Hebrew
   only when asked: `shufi start --he` (also `doctor --he`, `install.sh --he`) or `SHUFI_LANG=he`, `?lang=he`

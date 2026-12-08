@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test test/",
-    "scan:skills": "node scripts/scan-skills.mjs"
+    "scan:skills": "node scripts/scan-skills.mjs",
+    "promptfoo:eval": "node promptfoo/run.mjs"
   }
 }
