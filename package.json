@@ -1,0 +1,12 @@
+{
+  "name": "shufi",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Dev scripts for the Shufi repo. Nothing here is installed or run by the plugin itself.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/",
+    "scan:skills": "node scripts/scan-skills.mjs",
+    "promptfoo:eval": "node promptfoo/run.mjs"
+  }
+}

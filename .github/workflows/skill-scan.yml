@@ -1,0 +1,46 @@
+# Scans every skill the plugin ships with NVIDIA SkillSpector (Apache-2.0), static analysis only:
+# no model call, no API key, no secret. Fails only on the high-signal rules listed in
+# scripts/scan-skills.mjs (YARA YR*, P3 exfiltration, SC2 external script fetch, SSRF1, CRITICAL
+# TT* taint, SC4 vulnerable deps), minus the findings a person reviewed in
+# scripts/skill-scan-allowlist.json. Raw risk scores are noisy and never fail the build.
+name: skill-scan
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'optional-skills/**'
+      - 'scripts/scan-skills.mjs'
+      - 'scripts/skill-scan-allowlist.json'
+      - '.github/workflows/skill-scan.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'skills/**'
+      - 'optional-skills/**'
+      - 'scripts/scan-skills.mjs'
+      - 'scripts/skill-scan-allowlist.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Pinned on purpose: a scanner that tracks `main` changes its verdicts under you, and
+      # installing unreviewed code to vet skills would defeat the point. Bump it by hand, re-run
+      # `npm run scan:skills` locally, and review any new finding before changing this line.
+      SKILLSPECTOR_REF: 9af01233e8f77a83c230829787e243e56d5c24e7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@v5
+      - name: Install SkillSpector
+        run: uv tool install --python 3.13 "git+https://github.com/NVIDIA/skillspector.git@${SKILLSPECTOR_REF}"
+      - name: Scan skills
+        run: node scripts/scan-skills.mjs

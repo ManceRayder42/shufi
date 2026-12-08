@@ -1,6 +1,6 @@
 ---
 name: memory-setup
-description: "Set up memory", "build my memory system" (Hebrew: "תגדיר זיכרון", "תבנה לי מערכת זיכרון"). Creates the layered CLAUDE.md block, knowledge pack, wiki/raw folders and checks the memory hooks.
+description: Set up memory, "build my memory system", Hebrew "תגדיר זיכרון", "תבנה לי מערכת זיכרון". Creates the layered CLAUDE.md block, knowledge pack, wiki/raw folders and checks the memory hooks.
 ---
 
 # Memory setup
