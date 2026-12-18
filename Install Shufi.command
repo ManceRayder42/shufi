@@ -132,11 +132,12 @@ if [ "$rc" = 0 ]; then
   hub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
   # Show the folder in Finder: the Claude app has no way to be told a folder, so this is the one thing left to do.
   # `claude --desktop` (Claude Code 2.1.285+, subscription sign-in) opens the Claude app on the current folder.
+  # It refuses to run when its output is redirected, so it keeps this window's terminal as its output.
   # When that works there is nothing left to do; otherwise the folder is shown in Finder instead.
   desktop=0
   if [ -n "$hub" ] && [ -d "$hub" ] && [ -z "${SHUFI_NO_OPEN:-}" ]; then
     cl=$(command -v claude 2>/dev/null); [ -n "$cl" ] || cl="$HOME/.local/bin/claude"
-    if [ -x "$cl" ] && (cd "$hub" && "$cl" --desktop) >/dev/null 2>&1; then desktop=1
+    if [ -x "$cl" ] && (cd "$hub" && "$cl" --desktop 2>/dev/null); then desktop=1
     elif [ "$(uname -s)" = Darwin ]; then open "$hub" 2>/dev/null; fi
   fi
 fi

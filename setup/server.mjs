@@ -1208,6 +1208,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/git-init') return await handleGitInit(req, res);
     if (req.method === 'POST' && url.pathname === '/api/telegram-install') return await handleTelegramInstall(req, res);
     if (req.method === 'GET' && url.pathname === '/api/telegram-status') return handleTelegramStatus(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/phone/status') return handlePhoneStatus(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/start') return await handlePhoneStart(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/stop') return await handlePhoneStop(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/approve') return await handlePhoneApprove(req, res);
     if (req.method === 'GET' && url.pathname === '/api/skills') return handleSkillsList(req, res);
     if (req.method === 'GET' && url.pathname === '/api/goals') return sendJSON(res, 200, { ok: true, goals: GOALS });
     if (req.method === 'POST' && url.pathname === '/api/skills') return await handleSkillsSet(req, res);
@@ -1853,6 +1857,112 @@ async function handleToolsConnect(req, res) {
   const out = { ok: r.ok, tool: toolStatus(tool), detail: r.detail || r.error };
   if (!r.ok) { out.error = r.error; out.detail = r.detail || ''; }
   sendJSON(res, 200, out);
+}
+
+// --- Phone (Telegram) that stays on with no Terminal open -----------------------------------------------
+// The official Telegram plugin only listens while a Claude Code session started with --channels is alive.
+// bridge/shufi-phone.sh keeps one such session running; on a Mac this installs it as a LaunchAgent
+// (ai.shufi.phone) so it starts at login and again if it stops. Pairing the first person is a button the
+// person presses on this page after checking that the code matches the one the bot sent in Telegram.
+// It is never done from a chat message (the plugin refuses that on purpose).
+const PHONE_LABEL = 'ai.shufi.phone';
+const PHONE_DIR = path.join(os.homedir(), '.shufi', 'phone');
+const PHONE_PLIST = path.join(os.homedir(), 'Library', 'LaunchAgents', PHONE_LABEL + '.plist');
+const xmlEsc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function phoneLaunchState() {
+  if (!IS_MAC) return { supported: false, loaded: false, running: false };
+  const r = runCommand('launchctl', ['print', 'gui/' + process.getuid() + '/' + PHONE_LABEL]);
+  const loaded = r.ok;
+  return { supported: true, loaded, running: loaded && /state = running/.test(r.output || ''), installed: fs.existsSync(PHONE_PLIST) };
+}
+
+function phoneTokenSaved() {
+  try { return /^TELEGRAM_BOT_TOKEN=.{10,}/m.test(fs.readFileSync(TELEGRAM_ENV_PATH, 'utf8')); } catch { return false; }
+}
+
+function handlePhoneStatus(req, res) {
+  let pending = [], allow = 0;
+  try {
+    const a = JSON.parse(fs.readFileSync(TELEGRAM_ACCESS_PATH, 'utf8'));
+    allow = Array.isArray(a.allowFrom) ? a.allowFrom.length : 0;
+    const now = Date.now();
+    pending = Object.entries(a.pending || {}).filter(([, p]) => typeof p.expiresAt !== 'number' || p.expiresAt > now).map(([code, p]) => ({ code, sender_id: p.senderId }));
+  } catch { /* no file yet: nobody has written to the bot */ }
+  sendJSON(res, 200, { ok: true, token: phoneTokenSaved(), launch: phoneLaunchState(), paired: allow, pending, paused: fs.existsSync(path.join(config.hub || '', '.phone-off')) });
+}
+
+// POST /api/phone/start -- plugin installed, script copied to ~/.shufi/phone, LaunchAgent loaded.
+async function handlePhoneStart(req, res) {
+  if (!IS_MAC) return sendJSON(res, 400, { ok: false, error: 'This button is for the Mac. On other computers, start a Claude Code session with --channels in a terminal.' });
+  if (!phoneTokenSaved()) return sendJSON(res, 400, { ok: false, error: 'Save the bot token first.' });
+  const steps = [];
+  const m = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
+  const i = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
+  if (!(m.ok || looksAlreadyDone(m.output)) || !(i.ok || looksAlreadyDone(i.output))) {
+    return sendJSON(res, 500, { ok: false, error: 'Could not add the Telegram connector: ' + String(i.output || i.error || m.output || m.error || '').slice(0, 300) });
+  }
+  steps.push('connector');
+  try {
+    fs.mkdirSync(PHONE_DIR, { recursive: true });
+    const script = path.join(PHONE_DIR, 'shufi-phone.sh');
+    fs.copyFileSync(path.join(PLUGIN_ROOT, 'bridge', 'shufi-phone.sh'), script);
+    fs.chmodSync(script, 0o755);
+    fs.mkdirSync(path.dirname(PHONE_PLIST), { recursive: true });
+    fs.rmSync(path.join(config.hub || os.homedir(), '.phone-off'), { force: true });
+    const plist = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
+      + '  <key>Label</key><string>' + PHONE_LABEL + '</string>\n'
+      + '  <key>ProgramArguments</key><array><string>/bin/sh</string><string>' + xmlEsc(script) + '</string></array>\n'
+      + '  <key>EnvironmentVariables</key><dict><key>HOME</key><string>' + xmlEsc(os.homedir()) + '</string></dict>\n'
+      + '  <key>RunAtLoad</key><true/>\n'
+      + '  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>\n'
+      + '  <key>ThrottleInterval</key><integer>30</integer>\n'
+      + '  <key>ProcessType</key><string>Background</string>\n'
+      + '  <key>StandardOutPath</key><string>' + xmlEsc(path.join(PHONE_DIR, 'launchd.log')) + '</string>\n'
+      + '  <key>StandardErrorPath</key><string>' + xmlEsc(path.join(PHONE_DIR, 'launchd.log')) + '</string>\n'
+      + '</dict>\n</plist>\n';
+    fs.writeFileSync(PHONE_PLIST, plist);
+    steps.push('files');
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: 'Could not write the startup file: ' + e.message });
+  }
+  const dom = 'gui/' + process.getuid();
+  runCommand('launchctl', ['bootout', dom + '/' + PHONE_LABEL]); // fine if it was not loaded
+  const b = runCommand('launchctl', ['bootstrap', dom, PHONE_PLIST]);
+  if (!b.ok) {
+    const l = runCommand('launchctl', ['load', '-w', PHONE_PLIST]);
+    if (!l.ok) return sendJSON(res, 500, { ok: false, error: 'macOS would not start it: ' + String(b.output || b.error || '').slice(0, 300) });
+  }
+  steps.push('started');
+  sendJSON(res, 200, { ok: true, steps, launch: phoneLaunchState() });
+}
+
+// POST /api/phone/stop -- pause or remove it for good.
+async function handlePhoneStop(req, res) {
+  if (!IS_MAC) return sendJSON(res, 400, { ok: false, error: 'Mac only' });
+  runCommand('launchctl', ['bootout', 'gui/' + process.getuid() + '/' + PHONE_LABEL]);
+  fs.rmSync(PHONE_PLIST, { force: true });
+  sendJSON(res, 200, { ok: true, launch: phoneLaunchState() });
+}
+
+// POST /api/phone/approve { code } -- the same file changes /telegram:access pair <code> makes.
+async function handlePhoneApprove(req, res) {
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJSON(res, 400, { ok: false, error: 'invalid JSON' }); }
+  const code = String(body.code || '').trim();
+  if (!/^[A-Za-z0-9]{4,12}$/.test(code)) return sendJSON(res, 400, { ok: false, error: 'that is not a pairing code' });
+  let a;
+  try { a = JSON.parse(fs.readFileSync(TELEGRAM_ACCESS_PATH, 'utf8')); } catch { return sendJSON(res, 404, { ok: false, error: 'Nobody has written to the bot yet.' }); }
+  const p = (a.pending || {})[code];
+  if (!p || (typeof p.expiresAt === 'number' && p.expiresAt < Date.now())) return sendJSON(res, 404, { ok: false, error: 'That code is not waiting any more. Send the bot another message for a new one.' });
+  a.allowFrom = Array.isArray(a.allowFrom) ? a.allowFrom : [];
+  if (!a.allowFrom.includes(p.senderId)) a.allowFrom.push(p.senderId);
+  delete a.pending[code];
+  const dir = path.dirname(TELEGRAM_ACCESS_PATH);
+  fs.writeFileSync(TELEGRAM_ACCESS_PATH, JSON.stringify(a, null, 2) + '\n', { mode: 0o600 });
+  fs.mkdirSync(path.join(dir, 'approved'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'approved', String(p.senderId)), String(p.chatId == null ? p.senderId : p.chatId));
+  sendJSON(res, 200, { ok: true, paired: a.allowFrom.length });
 }
 
 // POST /api/telegram-token { value } -- writes the bot token where the official

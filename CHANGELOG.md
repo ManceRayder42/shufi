@@ -7,6 +7,13 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Telegram without a Terminal window (Mac): the phone step's "Turn on" installs a login item (`ai.shufi.phone`,
+  `bridge/shufi-phone.sh`) that keeps a Claude session with the Telegram channel running in the background and
+  restarts it if it stops; the first pairing is a button on the page after the person checks the code matches
+  the one the bot sent. New endpoints `/api/phone/{status,start,stop,approve}`; `test/phone.test.mjs`.
+- The one yes also switches on the free extras (skills and tools with `"quick": true` in the catalogs: no paid
+  key, no account, no Homebrew, no sudo). `start-here` and `memory-setup` are in the skills catalog.
+- The first chat in the memory folder runs `start-here` (session-start hook line, once).
 - Two-click install on a Mac: the one yes in `Install Shufi.command` now also builds the second brain. The
   launcher has `shufi start --quick` (no setup page): it installs what is missing, runs the Basics steps, prints
   `Hub: <folder>`; the installer opens that folder in Finder and ends with two sentences about opening it in the
