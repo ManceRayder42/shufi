@@ -20,7 +20,7 @@ All notable changes to this project are documented here. Format follows
 - `start-here` skill: finds the projects you already work on (folders Claude Code has used, names only), writes
   `projects/index.md` and one line in `MEMORY.md`, reports what is connected, and creates new projects ("new project <name>").
 - The setup page's last step shows the Claude app steps (Code tab, project folder, restart) before the Terminal ones.
-- `test/mom-ready.test.mjs`: a user with their own skills, settings, CLAUDE.md and MCP config presses Basics twice; nothing of theirs changes.
+- `test/second-brain.test.mjs`: a user with their own skills, settings, CLAUDE.md and MCP config presses Basics twice; nothing of theirs changes.
 
 ### Fixed
 

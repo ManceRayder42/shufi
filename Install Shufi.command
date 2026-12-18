@@ -131,11 +131,21 @@ hub=""
 if [ "$rc" = 0 ]; then
   hub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
   # Show the folder in Finder: the Claude app has no way to be told a folder, so this is the one thing left to do.
-  if [ -n "$hub" ] && [ -d "$hub" ] && [ "$(uname -s)" = Darwin ] && [ -z "${SHUFI_NO_OPEN:-}" ]; then open "$hub" 2>/dev/null; fi
+  # `claude --desktop` (Claude Code 2.1.285+, subscription sign-in) opens the Claude app on the current folder.
+  # When that works there is nothing left to do; otherwise the folder is shown in Finder instead.
+  desktop=0
+  if [ -n "$hub" ] && [ -d "$hub" ] && [ -z "${SHUFI_NO_OPEN:-}" ]; then
+    cl=$(command -v claude 2>/dev/null); [ -n "$cl" ] || cl="$HOME/.local/bin/claude"
+    if [ -x "$cl" ] && (cd "$hub" && "$cl" --desktop) >/dev/null 2>&1; then desktop=1
+    elif [ "$(uname -s)" = Darwin ]; then open "$hub" 2>/dev/null; fi
+  fi
 fi
 
 if [ "$rc" = 0 ]; then
-  if he; then printf '\n  סיימנו! פתחנו לכם את תיקיית Jarvis. באפליקציית Claude לחצו על Code, ואז Open a folder ובחרו בה: כאן עובדים מעכשיו.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
+  if [ "${desktop:-0}" = 1 ]; then
+    if he; then printf '\n  סיימנו! פתחנו לכם את אפליקציית Claude על תיקיית Jarvis: כתבו לה שלום, ומשם עובדים.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
+    else printf '\n  Done! I opened the Claude app on your Jarvis folder: say hello there, and work from it.\n  From that folder you can extend your system, and everything you need is in it. You can close this window.\n\n'; fi
+  elif he; then printf '\n  סיימנו! פתחנו לכם את תיקיית Jarvis. באפליקציית Claude לחצו על Code, ואז Open a folder ובחרו בה: כאן עובדים מעכשיו.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
   else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it: that is where you work from now on.\n  From that folder you can extend your system, and everything you need is in it. You can close this window.\n\n'; fi
 elif [ "$rc" = 3 ]; then
   if he; then printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו.\n  כשתרצו להמשיך, לחצו שוב לחיצה כפולה על הקובץ הזה.\n  אפשר לסגור את החלון.\n\n'

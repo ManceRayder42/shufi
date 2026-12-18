@@ -772,3 +772,20 @@ test('launcher start --quick: builds the Jarvis folder with no setup page, print
   assert.equal(r.status, 6);
   assert.match(r.stderr, /could not build the second brain/);
 });
+
+test('Install Shufi.command: `claude --desktop` in the Jarvis folder opens the Claude app; when that fails the folder opens in Finder instead', { skip: process.platform !== 'darwin' }, () => {
+  const openStub = '#!/bin/sh\necho "open $*" >> "$FAKE_STATE/calls.log"\n';
+  const f = startFixture({ withGit: true, fakeBin: { open: openStub } });
+  const ok = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_DIALOG: '1' }), input: '\n' });
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.ok(f.calls().includes('--desktop'), f.calls().join(' | '));
+  assert.match(ok.stdout, /I opened the Claude app on your Jarvis folder/);
+  assert.ok(!f.calls().some((c) => c.startsWith('open ')), 'no Finder window when the app opened');
+
+  const g = startFixture({ withGit: true, fakeBin: { open: openStub } });
+  write(path.join(g.bin, 'claude'), FAKE_CLAUDE.replace('case "$1 $2 $3" in', 'case "$1 $2 $3" in\n  "--desktop"*) exit 1 ;;'), 0o755);
+  const bad = run('sh', [COMMAND], { env: g.env({ SHUFI_NO_DIALOG: '1' }), input: '\n' });
+  assert.equal(bad.status, 0, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /I opened your Jarvis folder\. In the Claude app click Code/);
+  assert.ok(g.calls().some((c) => c.startsWith('open ') && c.endsWith('/Jarvis')), g.calls().join(' | '));
+});

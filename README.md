@@ -95,10 +95,10 @@ Shufi lives in your Claude configuration folder, and the Claude app (the **Code*
 in Terminal read the same one, so there is nothing to install twice.
 
 1. Open the Claude app and click the **Code** tab at the top.
-2. Under the message box, click the project folder and choose **Open a folder**. Pick the **Jarvis** folder
-   in your home folder: the installer already opened it in Finder for you. (The Claude app has no way to be
-   told a folder from outside, so this one click is yours.) Any folder works, because the memory loads
-   everywhere, but this one lets Claude save notes straight into it.
+2. If the installer already opened the app on your **Jarvis** folder (it tries `claude --desktop` from that
+   folder), you are there. Otherwise it opened the folder in Finder: under the message box click the project
+   folder, choose **Open a folder** and pick **Jarvis** in your home folder. Any folder works, because the
+   memory loads everywhere, but this one lets Claude save notes straight into it.
 3. Start a new chat and say hello. If the app was already open during setup, quit it completely first
    (`⌘Q`) and open it again, so it loads Shufi. In the Jarvis folder the first chat finds the projects you
    already have, builds an index of them, and tells you in a few lines what is connected.
@@ -118,16 +118,18 @@ the older `~/jarvis-hub` keeps using it.
 - Your `~/.claude/CLAUDE.md` is only ever touched between two marker lines (`shufi-memory:begin` and
   `shufi-memory:end`); a copy of the file as it was is kept next to it as `CLAUDE.md.shufi-bak`.
 - Running the installer or setup again is safe: the second run says "Nothing to do".
-- If one of your own skills has the same name as one of Shufi's (for example `done`), typing `/done` runs
-  yours. Shufi's is `/shufi:done`; saying "done" in plain words may pick either one.
+- Claude Code names a plugin's skills with the plugin name in front, so Shufi's is `/shufi:done`. If you
+  already have a skill called `done`, keep using yours by that name. Saying "done" in plain words may pick
+  either one. (This follows Claude Code's plugin naming; it has not been run here with a clashing skill.)
 - To remove it: `claude plugin uninstall shufi`, and delete the block between the two marker lines.
 
 **Windows:** the double-click installer and `install.sh` are for macOS and Linux. On Windows, Claude's
 plugins are not available in WSL sessions of the Claude app, so Shufi is not supported there yet.
 
 **Telegram (optional):** the phone assistant needs a bot token from BotFather in Telegram, and a
-Claude Code session started in Terminal with the Telegram channel on, kept running on one computer. It is not
-available from the Claude app alone, so skip it unless someone is helping you.
+Claude Code session started in Terminal with the Telegram channel on, kept running on one computer; the
+setup page does not start that session for you. It has not been tried from the Claude app, so skip it unless
+someone is helping you.
 
 ## Works with Claude Code, Codex and Cursor
 

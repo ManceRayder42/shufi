@@ -37,7 +37,7 @@ Everything works fine with a plain folder of text files if you don't.
 
 `/shufi-setup` opens a short-lived local web page (only reachable from your
 own computer, protected by a one-time code in its link) where you pick a
-memory folder (default `~/jarvis-hub`), turn skill groups on or off
+memory folder (default `~/Jarvis`; an older `~/jarvis-hub` that already exists is kept), turn skill groups on or off
 individually, and optionally point at an Obsidian vault (Obsidian's word for
 one of its note collections).
 

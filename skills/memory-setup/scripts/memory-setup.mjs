@@ -251,6 +251,7 @@ reports in a few lines. After that, answer what they asked.
 - Read \`MEMORY.md\` (already loaded for you). Save what they teach you as a note here, and tell them where.
 - "New project <name>": use the \`start-here\` skill. Each project is a folder under \`projects/\`.
 - When they say "done", close the session with the \`done\` skill.
+- "Add more tools or skills": use the \`setup-for-me\` skill (it does the setup itself and leaves only keys and sign-ins to them).
 `,
     he: `# המוח השני שלכם
 
@@ -267,6 +268,7 @@ reports in a few lines. After that, answer what they asked.
 - קוראים את \`MEMORY.md\` (כבר נטען). מה שהוא מלמד אותך נשמר כפתק כאן, ואומרים לו איפה.
 - "פרויקט חדש <שם>": משתמשים בסקיל \`start-here\`. כל פרויקט הוא תיקייה תחת \`projects/\`.
 - כשהוא אומר "done" או "סיימתי", סוגרים את הסשן עם הסקיל \`done\`.
+- "תוסיף כלים או יכולות": משתמשים בסקיל \`setup-for-me\` (הוא עושה את ההגדרה בעצמו ומשאיר להם רק מפתחות והתחברויות).
 `,
   },
   rawReadme: {

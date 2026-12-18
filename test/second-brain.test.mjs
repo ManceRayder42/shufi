@@ -1,7 +1,7 @@
 // A person who already uses Claude (own skills, settings, CLAUDE.md) presses the one Basics button:
 // the second brain is built, and nothing of theirs is touched. Real subprocess, throwaway HOME,
 // no `claude` on PATH (so no network and no tool connections).
-//   node --test test/mom-ready.test.mjs
+//   node --test test/second-brain.test.mjs
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,17 +24,17 @@ function walk(dir, out = []) {
 const sums = (dir) => Object.fromEntries(walk(dir).map((f) => [path.relative(dir, f), crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex')]));
 
 function fixture() {
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-mom-')));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-sb-')));
   const bin = path.join(home, '..', path.basename(home) + '-bin');
   fs.mkdirSync(bin);
   fs.symlinkSync(process.execPath, path.join(bin, 'node'));
   const cl = path.join(home, '.claude');
   fs.mkdirSync(path.join(cl, 'skills', 'done'), { recursive: true });
   fs.mkdirSync(path.join(cl, 'skills', 'my-recipes'), { recursive: true });
-  fs.writeFileSync(path.join(cl, 'skills', 'done', 'SKILL.md'), '---\nname: done\ndescription: her own done\n---\nHERS\n');
+  fs.writeFileSync(path.join(cl, 'skills', 'done', 'SKILL.md'), '---\nname: done\ndescription: their own done\n---\nHERS\n');
   fs.writeFileSync(path.join(cl, 'skills', 'my-recipes', 'SKILL.md'), '---\nname: my-recipes\ndescription: recipes\n---\n');
   fs.writeFileSync(path.join(cl, 'settings.json'), '{"model":"sonnet","permissions":{"allow":["Bash(ls:*)"]}}\n');
-  fs.writeFileSync(path.join(cl, 'CLAUDE.md'), '# My notes\nCall me Ima.\n');
+  fs.writeFileSync(path.join(cl, 'CLAUDE.md'), '# My notes\nCall me Sam.\n');
   fs.writeFileSync(path.join(home, '.claude.json'), '{"mcpServers":{"mine":{"command":"echo"}}}\n');
   return { home, bin };
 }
@@ -43,7 +43,7 @@ const run = ({ home, bin }, args) => spawnSync(process.execPath, [path.join(ROOT
   env: { PATH: bin + ':/usr/bin:/bin', HOME: home, JARVIS_NO_OPEN: '1', SHUFI_TTY: 'none' },
 });
 
-test('Basics builds the second brain (notes, inbox, wiki) and the CLAUDE.md block, and leaves her own files alone', () => {
+test('Basics builds the second brain (notes, inbox, wiki) and the CLAUDE.md block, and leaves their own files alone', () => {
   const fx = fixture();
   const before = sums(path.join(fx.home, '.claude'));
   const beforeJson = fs.readFileSync(path.join(fx.home, '.claude.json'), 'utf8');
@@ -54,10 +54,10 @@ test('Basics builds the second brain (notes, inbox, wiki) and the CLAUDE.md bloc
     assert.ok(fs.existsSync(path.join(hub, f)), f + ' exists');
   }
   const md = fs.readFileSync(path.join(fx.home, '.claude', 'CLAUDE.md'), 'utf8');
-  assert.ok(md.startsWith('# My notes\nCall me Ima.\n'), 'her text is kept byte for byte at the top');
+  assert.ok(md.startsWith('# My notes\nCall me Sam.\n'), 'her text is kept byte for byte at the top');
   assert.equal((md.match(/shufi-memory:begin/g) || []).length, 1);
   assert.ok(fs.existsSync(path.join(fx.home, '.claude', 'CLAUDE.md.shufi-bak')), 'a backup of her CLAUDE.md');
-  assert.equal(fs.readFileSync(path.join(fx.home, '.claude', 'CLAUDE.md.shufi-bak'), 'utf8'), '# My notes\nCall me Ima.\n');
+  assert.equal(fs.readFileSync(path.join(fx.home, '.claude', 'CLAUDE.md.shufi-bak'), 'utf8'), '# My notes\nCall me Sam.\n');
   const after = sums(path.join(fx.home, '.claude'));
   for (const [f, h] of Object.entries(before)) if (f !== 'CLAUDE.md') assert.equal(after[f], h, f + ' unchanged');
   assert.equal(fs.readFileSync(path.join(fx.home, '.claude.json'), 'utf8'), beforeJson, 'her MCP config is not touched without claude on PATH');
