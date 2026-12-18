@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { spawn, execFile, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -675,7 +675,13 @@ const IS_WIN = process.platform === 'win32';
 
 function hasCommand(cmd) {
   const probe = IS_WIN ? runCommand('where', [cmd]) : runCommand('which', [cmd]);
-  return Boolean(probe.ok && probe.output);
+  if (!(probe.ok && probe.output)) return false;
+  // A Mac without Apple's developer tools has /usr/bin/git as a stub: running it pops up an
+  // "install developer tools" window instead of working. Count it as missing and never run it.
+  if (cmd === 'git' && process.platform === 'darwin' && probe.output.split('\n')[0].trim() === '/usr/bin/git') {
+    return runCommand('xcode-select', ['-p']).ok;
+  }
+  return true;
 }
 
 // One package, spelled the way each platform's usual manager spells it.
@@ -722,7 +728,7 @@ function runPreflight() {
   // Node is already running us -- just report what we're executing under.
   checks.push({ id: 'node', label: 'Node.js', required: true, ok: true, detail: process.version });
 
-  const git = runCommand('git', ['--version']);
+  const git = hasCommand('git') ? runCommand('git', ['--version']) : { ok: false };
   if (!git.ok) {
     // git is NOT required. The memory is a folder of plain text files and works
     // without it; git only adds a history, and only the `done` skill uses it.
@@ -1250,6 +1256,21 @@ async function handleSetupAll(req, res) {
     const pointer = writeHubPointer(config.hub);
     const seed = seedHub(config.hub);
     return { hub: config.hub, pointer, seed };
+  });
+
+  // The second brain: knowledge/, raw/ and wiki/ folders, the short block in the user's own
+  // ~/.claude/CLAUDE.md that points Claude at them, and the check that the memory hooks are wired.
+  // The same script as the memory-setup skill. It only creates what is missing, never overwrites a
+  // file, backs up CLAUDE.md before touching it, and a second run says "Nothing to do".
+  step('brain', 'Building your second brain', () => {
+    const script = path.join(PLUGIN_ROOT, 'skills', 'memory-setup', 'scripts', 'memory-setup.mjs');
+    if (!fs.existsSync(script)) return { skipped: true, reason: 'memory-setup script not found' };
+    const r = spawnSync(process.execPath, [script, '--hub', config.hub], { encoding: 'utf8', timeout: 30000 });
+    if (r.error || r.status !== 0) throw new Error((r.error && r.error.message) || (r.stderr || '').trim() || 'memory-setup failed');
+    const out = String(r.stdout || '');
+    const errRows = out.split('\n').filter((l) => /^\s+error\s/.test(l));
+    if (errRows.length) throw new Error(errRows[0].trim());
+    return { summary: out.trim().split('\n').filter(Boolean).pop() || '' };
   });
 
   step('history', 'Turning on its history', () => {
