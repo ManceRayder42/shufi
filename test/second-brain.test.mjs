@@ -156,3 +156,16 @@ test('Install-all extras: the free optional skills switch on from a copy of the 
   // the repo itself was not touched
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills', 'voice')) && !fs.existsSync(path.join(ROOT, 'skills', 'preflight')));
 });
+
+test('first chat in the Jarvis folder: the session-start hook asks for start-here once, and only there', () => {
+  const fx = fixture();
+  run(fx, ['setup']);
+  const hub = path.join(fx.home, 'Jarvis');
+  const hook = (cwd) => spawnSync(process.execPath, [path.join(ROOT, 'hooks', 'session-start.mjs')], {
+    cwd, input: '{}', encoding: 'utf8', env: { PATH: fx.bin, HOME: fx.home },
+  }).stdout;
+  assert.match(hook(hub), /First chat in the memory folder[\s\S]*shufi:start-here/);
+  assert.doesNotMatch(hook(fx.home), /First chat/, 'not in any other folder');
+  fs.writeFileSync(path.join(hub, '.start-here-done'), 'x\n');
+  assert.doesNotMatch(hook(hub), /First chat/, 'not once the skill has run');
+});

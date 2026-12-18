@@ -789,3 +789,22 @@ test('Install Shufi.command: `claude --desktop` in the Jarvis folder opens the C
   assert.match(bad.stdout, /I opened your Jarvis folder\. In the Claude app click Code/);
   assert.ok(g.calls().some((c) => c.startsWith('open ') && c.endsWith('/Jarvis')), g.calls().join(' | '));
 });
+
+test('Install Shufi.command: the yes window\'s answers: Install, the Hebrew button, Not now, and giving up (checked with a stub osascript; the real window was displayed once by hand)', { skip: process.platform !== 'darwin' }, () => {
+  const osa = '#!/bin/sh\necho "$FAKE_BTN"\n';
+  const go = (btn, extra = {}) => {
+    const f = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+    const r = run('sh', [COMMAND], { env: f.env({ FAKE_BTN: btn, SHUFI_NO_OPEN: '1', ...extra }), input: 'n\n' });
+    return { r, f };
+  };
+  const install = go('button returned:Install, gave up:false');
+  assert.match(install.r.stdout, /Starting\. Progress shows here/);
+  assert.ok(!/[\u0590-\u05FF]/.test(install.r.stdout.split('Starting.')[1]), 'English install');
+  const he = go('button returned:עברית, gave up:false');
+  assert.match(he.r.stdout, /סיימנו!/, 'Hebrew button: the whole install runs in Hebrew');
+  const no = go('execution error: User canceled. (-128)');
+  assert.match(no.r.stdout, /Nothing was installed/);
+  assert.equal(fs.existsSync(path.join(no.f.home, '.local')), false);
+  const gaveUp = go('button returned:, gave up:true');
+  assert.match(gaveUp.r.stdout, /Nothing was installed/, 'giving up is not a yes (falls to the Terminal prompt, answered n)');
+});
