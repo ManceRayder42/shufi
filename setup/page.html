@@ -2405,7 +2405,7 @@ const FORMS = {
     /* The real last step: how to open Claude Code, in plain words, with a copy button. */
     const li = (n, ...kids) => el('li', {}, el('span', { className: 'k', textContent: String(n) }), el('div', { dir: 'auto' }, ...kids));
     out.push(el('div', { className: 'sl', textContent: tr('f_fAppH') }));
-    const brainPath = shortPath((state.cfg && state.cfg.hub) || '~/jarvis-hub');
+    const brainPath = shortPath((state.cfg && state.cfg.hub) || (state.profile && state.profile.hub_default) || '');
     out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fA1', 'Code')), li(2, tf('f_fA2', 'Open a folder', brainPath), copyCmd(brainPath)), li(3, tr('f_fA3'))));
     out.push(el('div', { className: 'sl', textContent: tr('f_fTermH') }));
     out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fS1', 'Terminal')), li(2, tf('f_fS2', 'claude'), copyCmd('claude'))));

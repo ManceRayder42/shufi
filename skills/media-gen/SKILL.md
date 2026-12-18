@@ -28,12 +28,12 @@ Read the key from the environment first; fall back to the hub's `.env` (the
 `/shufi-setup` page's Media section writes it there). The hub itself
 resolves the same way the SessionStart hook does: `JARVIS_HUB` env var first,
 else the pointer file at `~/.jarvis-hub-path` written by `/shufi-setup`,
-else `~/jarvis-hub`. Never hardcode a path to it and never echo/print/log the
+else `~/Jarvis` (or the older `~/jarvis-hub` when that is what exists). Never hardcode a path to it and never echo/print/log the
 value:
 
 ```bash
 hub="${JARVIS_HUB:-$(cat ~/.jarvis-hub-path 2>/dev/null)}"
-hub="${hub:-$HOME/jarvis-hub}"
+if [ -z "$hub" ]; then if [ -d "$HOME/Jarvis" ] || [ ! -d "$HOME/jarvis-hub" ]; then hub="$HOME/Jarvis"; else hub="$HOME/jarvis-hub"; fi; fi
 FAL_KEY="${FAL_KEY:-$(grep '^FAL_KEY=' "$hub/.env" 2>/dev/null | cut -d= -f2-)}"
 ```
 

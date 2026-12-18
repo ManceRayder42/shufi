@@ -94,7 +94,7 @@ dry=$(HOME="$H2" node "$MS" --dry-run --lang en); rc_dry=$?
 check "--dry-run exits 0 and writes nothing" "[ $rc_dry = 0 ] && [ \"\$(tree_hash $H2)\" = '$h0' ] && printf '%s' \"\$dry\" | grep -q 'would create'"
 out=$(HOME="$H2" node "$MS" --lang en); rc=$?
 check "setup exits 0 and reports created" "[ $rc = 0 ] && printf '%s' \"\$out\" | grep -q 'created'"
-check "hub, knowledge pack, wiki, raw all created" "[ -f $H2/jarvis-hub/MEMORY.md ] && [ -f $H2/jarvis-hub/knowledge/index.md ] && [ -f $H2/jarvis-hub/knowledge/README.md ] && [ -f $H2/jarvis-hub/wiki/index.md ] && [ -f $H2/jarvis-hub/raw/README.md ]"
+check "hub, knowledge pack, wiki, raw all created" "[ -f $H2/Jarvis/MEMORY.md ] && [ -f $H2/Jarvis/knowledge/index.md ] && [ -f $H2/Jarvis/knowledge/README.md ] && [ -f $H2/Jarvis/wiki/index.md ] && [ -f $H2/Jarvis/raw/README.md ]"
 # the block carries the hub path 3 times; a temp path is far longer than a real one, so test the rest
 check "user-level CLAUDE.md has the marked block; without the 3 hub paths it is under 450 bytes" "grep -q 'shufi-memory:begin v1' $H2/.claude/CLAUDE.md && [ \$(( \$(wc -c < $H2/.claude/CLAUDE.md) - 3 * \${#H2} - 3 * 11 )) -le 450 ]"
 check "setup verified both hooks and ran the checker" "printf '%s' \"\$out\" | grep -q 'memory-check .*clean' && printf '%s' \"\$out\" | grep -q 'correction-capture .*undo'"

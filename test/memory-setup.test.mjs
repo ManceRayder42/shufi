@@ -10,7 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildBlock, planBlock } from '../skills/memory-setup/scripts/memory-setup.mjs';
+import { buildBlock, planBlock, pickHub } from '../skills/memory-setup/scripts/memory-setup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(ROOT, 'skills', 'memory-setup', 'scripts', 'memory-setup.mjs');
@@ -42,7 +42,7 @@ test('fresh empty HOME: zero config creates the whole system and exits 0', () =>
   const home = tmp();
   const r = setup(home);
   assert.equal(r.code, 0, r.err);
-  const hub = path.join(home, 'jarvis-hub');
+  const hub = path.join(home, 'Jarvis');
   for (const f of ['MEMORY.md', 'working-rules.md', 'example-feedback-rule.md', 'knowledge/README.md', 'knowledge/index.md',
     'knowledge/memory-conventions.md', 'raw/README.md', 'wiki/README.md', 'wiki/index.md']) {
     assert.ok(fs.existsSync(path.join(hub, f)), f);
@@ -121,7 +121,7 @@ test('block in the middle of a user file is refreshed in place; both sides stay 
   const after = fs.readFileSync(f, 'utf8');
   assert.ok(after.startsWith(head + '<!-- shufi-memory:begin v1 -->'));
   assert.ok(after.endsWith(END_OF(tail)), 'tail untouched');
-  assert.ok(after.includes(path.join(home, 'jarvis-hub')) && !after.includes('/old/hub'));
+  assert.ok(after.includes(path.join(home, 'Jarvis')) && !after.includes('/old/hub'));
   assert.equal((after.match(/shufi-memory:begin/g) || []).length, 1);
   assert.match(r.out, /refreshed/);
 });
@@ -209,7 +209,7 @@ test('--lang he prints Hebrew; --lang en does not; English by default even with 
 test('Hebrew seed files are Hebrew, frontmatter keys stay English', () => {
   const home = tmp();
   setup(home, ['--lang', 'he']);
-  const k = fs.readFileSync(path.join(home, 'jarvis-hub', 'knowledge', 'index.md'), 'utf8');
+  const k = fs.readFileSync(path.join(home, 'Jarvis', 'knowledge', 'index.md'), 'utf8');
   assert.match(k, /^---\nname: knowledge-index\n/);
   assert.match(k, /[֐-׿]/);
   assert.equal((fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8').match(/[֐-׿]/g) || []).length, 0, 'the always-on block stays English');
@@ -240,7 +240,7 @@ test('qmd: found on PATH prints the optional index command, absent prints one in
   const home = tmp(); const bin = tmp();
   fs.writeFileSync(path.join(bin, 'qmd'), '#!/bin/sh\ntouch "$HOME/qmd-was-run"\n', { mode: 0o755 });
   const yes = setup(home, [], { PATH: '/usr/bin:/bin:' + bin });
-  assert.match(yes.out, /qmd found .*qmd collection add .*jarvis-hub --name memory && qmd embed/);
+  assert.match(yes.out, /qmd found .*qmd collection add .*Jarvis --name memory && qmd embed/);
   assert.equal(fs.existsSync(path.join(home, 'qmd-was-run')), false);
   const no = setup(tmp());
   assert.match(no.out, /qmd not found .*npm install -g @tobilu\/qmd/);
@@ -269,4 +269,13 @@ test('a setup script run never touches the real home', () => {
   const before = fs.existsSync(marker) ? fs.statSync(marker).mtimeMs : null;
   setup(home);
   assert.equal(fs.existsSync(marker) ? fs.statSync(marker).mtimeMs : null, before);
+});
+
+test('default hub: ~/Jarvis on a new computer; an older ~/jarvis-hub that is already there stays the hub', () => {
+  const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-msetup-'));
+  assert.equal(pickHub({ flag: '', env: {}, home: fresh }).hub, path.join(fresh, 'Jarvis'));
+  fs.mkdirSync(path.join(fresh, 'jarvis-hub'));
+  assert.equal(pickHub({ flag: '', env: {}, home: fresh }).hub, path.join(fresh, 'jarvis-hub'), 'legacy kept');
+  fs.mkdirSync(path.join(fresh, 'Jarvis'));
+  assert.equal(pickHub({ flag: '', env: {}, home: fresh }).hub, path.join(fresh, 'Jarvis'), 'both present: the new name');
 });

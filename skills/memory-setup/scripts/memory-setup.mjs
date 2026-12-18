@@ -340,7 +340,10 @@ export function pickHub({ flag, env, home }) {
   if (e) return { hub: expandHome(e, home), source: 'env' };
   const p = readPointer(home);
   if (p) return { hub: expandHome(p, home), source: 'pointer' };
-  return { hub: path.join(home, 'jarvis-hub'), source: 'default' };
+  // New installs: ~/Jarvis. An older ~/jarvis-hub that is already there (and no Jarvis folder) stays the hub.
+  const legacy = path.join(home, 'jarvis-hub');
+  const fresh = path.join(home, 'Jarvis');
+  return { hub: exists(legacy) && !exists(fresh) ? legacy : fresh, source: 'default' };
 }
 
 const exists = (p) => { try { fs.lstatSync(p); return true; } catch (e) { return false; } };

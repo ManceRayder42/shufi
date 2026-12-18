@@ -3,7 +3,7 @@
   "product": "Shufi",
   "title": "Set up Shufi",
   "subtitle": "Memory that follows you into every Claude Code session.",
-  "hub_default": "~/jarvis-hub",
+  "hub_default": "~/Jarvis",
   "accent": "#7dd3fc",
   "steps": ["machine", "memory", "skills", "tools", "phone", "finish"],
   "finish": {

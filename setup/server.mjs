@@ -64,7 +64,7 @@ const PROFILE_DEFAULTS = {
   product: 'Shufi',
   title: 'Set up Shufi',
   subtitle: 'Memory that follows you into every Claude Code session.',
-  hub_default: '~/jarvis-hub',
+  hub_default: '~/Jarvis',
   accent: '#7dd3fc',
   steps: ['machine', 'memory', 'skills', 'tools', 'phone', 'finish'],
   finish: {
@@ -117,7 +117,13 @@ function loadProfile() {
 
 const PROFILE = loadProfile();
 
-const DEFAULT_HUB = expandHome(PROFILE.hub_default);
+// New installs get a folder named Jarvis in the home folder. A computer that already has the older
+// ~/jarvis-hub (and no Jarvis folder yet) keeps it, so nobody's memory moves.
+const DEFAULT_HUB = (() => {
+  const d = expandHome(PROFILE.hub_default);
+  const legacy = expandHome('~/jarvis-hub');
+  return path.basename(d) === 'Jarvis' && fs.existsSync(legacy) && !fs.existsSync(d) ? legacy : d;
+})();
 const DEFAULT_CONFIG = () => ({
   hub: DEFAULT_HUB,
   obsidian_vault: null,

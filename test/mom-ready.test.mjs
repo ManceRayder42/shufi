@@ -49,7 +49,7 @@ test('Basics builds the second brain (notes, inbox, wiki) and the CLAUDE.md bloc
   const beforeJson = fs.readFileSync(path.join(fx.home, '.claude.json'), 'utf8');
   const r = run(fx, ['setup']);
   assert.match(r.stdout, /✓ Building your second brain/, r.stdout + r.stderr);
-  const hub = path.join(fx.home, 'jarvis-hub');
+  const hub = path.join(fx.home, 'Jarvis');
   for (const f of ['MEMORY.md', 'knowledge/index.md', 'raw/README.md', 'wiki/index.md', 'working-rules.md']) {
     assert.ok(fs.existsSync(path.join(hub, f)), f + ' exists');
   }
@@ -66,7 +66,7 @@ test('Basics builds the second brain (notes, inbox, wiki) and the CLAUDE.md bloc
 test('Basics twice: the second run changes nothing, and a hand edit of MEMORY.md survives', () => {
   const fx = fixture();
   run(fx, ['setup']);
-  const hub = path.join(fx.home, 'jarvis-hub');
+  const hub = path.join(fx.home, 'Jarvis');
   fs.appendFileSync(path.join(hub, 'MEMORY.md'), '\n- [Mine](mine.md) - written by hand\n');
   const snap = sums(fx.home);
   const r = run(fx, ['setup']);
