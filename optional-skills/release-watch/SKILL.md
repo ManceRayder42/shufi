@@ -41,7 +41,7 @@ which is worse than no digest. No narration between tool calls.
 ## Hub location
 
 The script resolves the hub from `JARVIS_HUB`, then `~/.jarvis-hub-path`, then
-`~/jarvis-hub`, the same way the rest of the plugin does.
+`~/Jarvis` (or an older `~/jarvis-hub` that exists), the same way the rest of the plugin does.
 
 ## Options
 

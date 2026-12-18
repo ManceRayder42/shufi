@@ -181,6 +181,8 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Search my notes for what I wrote about ..." | Matching notes come up, even when the words differ | `qmd` |
 | "Research this for me: ..." | It gathers fresh sources and answers with citations | `research-notebook` |
 | "Council this: should I hire or outsource?" | Several advisors weigh in, then you get one verdict | `council` |
+| "Set up my memory" | Your second brain folders are created; nothing you wrote changes | `memory-setup` |
+| "New project: my shop" | A folder for it is made in your Jarvis folder and listed | `start-here` |
 | "Review how my app's motion and taps feel" | You get a fix list for movement, tap size and flow | `charles-ux-animation` (optional) |
 | "Animate this image" | You get a short video made from it, saved on your computer | `media-gen` (optional) |
 | "Check my site and take screenshots" | You get screenshots and a short report of errors and broken links | `playwright-cli` (optional) |
@@ -316,6 +318,8 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 | "תחפש בפתקים שלי מה כתבתי על ..." | הפתקים הרלוונטיים עולים, גם כשהמילים שונות | `qmd` |
 | "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
 | "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
+| "תגדיר לי זיכרון" | תיקיות המוח השני נבנות, ושום דבר שכתבתם לא משתנה | `memory-setup` |
+| "פרויקט חדש: החנות שלי" | נוצרת לו תיקייה בתיקיית Jarvis והוא נכנס לרשימה | `start-here` |
 | "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
 | "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
 | "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |

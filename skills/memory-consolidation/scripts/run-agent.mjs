@@ -25,7 +25,7 @@
 // ~/.local/state/<job-name>.log elsewhere) — not /tmp, which gets cleared.
 
 import { spawn } from "node:child_process";
-import { createWriteStream, mkdirSync, readFileSync } from "node:fs";
+import { createWriteStream, mkdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
@@ -46,7 +46,7 @@ function resolveHub() {
     const p = readFileSync(path.join(HOME, ".jarvis-hub-path"), "utf8").trim();
     if (p) return p;
   } catch {}
-  return path.join(HOME, "jarvis-hub");
+  return existsSync(path.join(HOME, "jarvis-hub")) && !existsSync(path.join(HOME, "Jarvis")) ? path.join(HOME, "jarvis-hub") : path.join(HOME, "Jarvis");
 }
 const HUB = resolveHub();
 

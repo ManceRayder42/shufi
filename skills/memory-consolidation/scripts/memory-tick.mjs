@@ -29,7 +29,7 @@
 // awake.
 
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
@@ -43,7 +43,7 @@ function resolveHub() {
     const p = readFileSync(path.join(HOME, ".jarvis-hub-path"), "utf8").trim();
     if (p) return p;
   } catch {}
-  return path.join(HOME, "jarvis-hub");
+  return existsSync(path.join(HOME, "jarvis-hub")) && !existsSync(path.join(HOME, "Jarvis")) ? path.join(HOME, "jarvis-hub") : path.join(HOME, "Jarvis");
 }
 const HUB = resolveHub();
 

@@ -3,6 +3,7 @@
   "tools": [
     {
       "id": "context7",
+      "quick": true,
       "name": "Context7",
       "why": "Live, up-to-date documentation for any library, so answers are not based on stale memory.",
       "kind": "mcp",
@@ -96,6 +97,7 @@
     },
     {
       "id": "anydoc",
+      "quick": true,
       "name": "AnyDoc (Office files to text)",
       "why": "Turns Word, PowerPoint and Excel files into clean text that Claude reads with fewer tokens. Runs on your computer.",
       "kind": "cli",

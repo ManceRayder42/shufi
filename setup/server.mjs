@@ -1360,6 +1360,40 @@ async function handleSetupAll(req, res) {
     });
   }
 
+  // Extras, only when the caller asks (the double-click installer does; the page's Basics button does not).
+  // What qualifies is marked `quick: true` in the catalogs: free, no key, no account, no Homebrew and no
+  // sudo. Everything else (paid keys, sign-ins, Obsidian, brew-only tools, third-party installers) stays a
+  // card on the setup page.
+  if (body.extras === true) {
+    const done = { skills: [], tools: [], skipped: [] };
+    for (const t of TOOLS_CATALOG.filter((x) => x.quick)) {
+      try {
+        if (t.kind === 'mcp') {
+          if (!hasCommand('claude')) { done.skipped.push(t.id + ': claude CLI not found'); continue; }
+          if (isMcpPresent(t, readMcpState())) { done.tools.push(t.id); continue; }
+          const r = await connectMcp(t, null);
+          (r.ok ? done.tools : done.skipped).push(r.ok ? t.id : t.id + ': ' + (r.error || 'not connected'));
+        } else if (t.kind === 'cli') {
+          if (toolStatus(t).installed) { done.tools.push(t.id); done.skills.push(...await switchOnToolSkills(t)); continue; }
+          const npmArgs = t.install && t.install.npm;
+          const prefix = hasCommand('npm') ? runCommand('npm', ['prefix', '-g']) : { ok: false };
+          let writable = false;
+          try { fs.accessSync(prefix.output, fs.constants.W_OK); writable = prefix.ok; } catch { /* not writable */ }
+          if (!npmArgs || !writable) { done.skipped.push(t.id + ': no npm folder it may write to (never uses sudo)'); continue; }
+          const r = await runAsync('npm', npmArgs);
+          if (r.ok && toolStatus(t).installed) { done.tools.push(t.id); done.skills.push(...await switchOnToolSkills(t)); }
+          else done.skipped.push(t.id + ': ' + (r.ok ? 'installed but not on PATH yet' : 'install failed'));
+        }
+      } catch (e) { done.skipped.push(t.id + ': ' + e.message); }
+    }
+    for (const sk of SKILLS_CATALOG.filter((x) => x.quick && !x.install)) {
+      if (done.skills.includes(sk.id)) continue;
+      const m = fs.existsSync(path.join(PLUGIN_ROOT, 'skills', sk.id)) ? { ok: true } : await materializeSkill(sk.id, true);
+      (m && m.ok ? done.skills : done.skipped).push(m && m.ok ? sk.id : sk.id + ': ' + ((m && m.error) || 'not switched on'));
+    }
+    steps.push({ id: 'extras', label: 'Switching on the free extras', ok: true, detail: done });
+  }
+
   step('checkup', 'Checking your Mac', () => {
     PREFLIGHT = runPreflight();
     const blocking = PREFLIGHT.filter((c) => c.required && !c.ok);

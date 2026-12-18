@@ -133,3 +133,26 @@ test('start-here: finds her existing projects, writes the index once, lists new 
   go(); assert.match(fs.readFileSync(path.join(hub, 'projects', 'index.md'), 'utf8'), /My-shop/, 'a refresh keeps what was created');
   assert.match(fs.readFileSync(path.join(hub, 'CLAUDE.md'), 'utf8'), /\.start-here-done/, 'the Jarvis folder tells Claude to run start-here on the first chat');
 });
+
+test('Install-all extras: the free optional skills switch on from a copy of the plugin; paid, account and brew-only ones stay off', () => {
+  const fx = fixture();
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-plugin-'));
+  fs.cpSync(ROOT, copy, { recursive: true, filter: (s) => !/\/(\.git|node_modules)(\/|$)/.test(s) });
+  const r = spawnSync(process.execPath, [path.join(copy, 'setup', 'agent.mjs'), 'setup', '--extras', '--json'], {
+    encoding: 'utf8', timeout: 90000,
+    env: { PATH: fx.bin + ':/usr/bin:/bin', HOME: fx.home, JARVIS_NO_OPEN: '1', SHUFI_TTY: 'none' },
+  });
+  const out = JSON.parse(r.stdout);
+  const ex = out.steps.find((st) => st.id === 'extras');
+  assert.ok(ex && ex.ok, r.stdout + r.stderr);
+  for (const id of ['charles-ux-animation', 'playwright-cli', 'knowledge-pack', 'preflight', 'security-check', 'release-watch']) {
+    assert.ok(ex.detail.skills.includes(id), id + ' on');
+    assert.ok(fs.existsSync(path.join(copy, 'skills', id, 'SKILL.md')), id + ' is loadable');
+  }
+  for (const id of ['voice', 'connect-app', 'local-voice', 'recall', 'obsidian-cli', 'video-download']) {
+    assert.ok(!fs.existsSync(path.join(copy, 'skills', id)), id + ' stays off (key, account, app or Homebrew needed)');
+  }
+  assert.ok(ex.detail.skipped.some((x) => /^context7: claude CLI not found/.test(x)), 'a tool that needs claude says why it was skipped: ' + ex.detail.skipped);
+  // the repo itself was not touched
+  assert.ok(!fs.existsSync(path.join(ROOT, 'skills', 'voice')) && !fs.existsSync(path.join(ROOT, 'skills', 'preflight')));
+});

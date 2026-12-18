@@ -524,7 +524,7 @@ quick_basics() {
   say2 "בונים את המוח השני שלכם (התיקייה Jarvis)..." "Building your second brain (the Jarvis folder)..."
   mkdir -p "$SHUFI_HOME"
   qlog="$SHUFI_HOME/basics.log"
-  "$NODE" "$PLUGIN_ROOT/setup/agent.mjs" setup >"$qlog" 2>&1
+  "$NODE" "$PLUGIN_ROOT/setup/agent.mjs" setup --extras >"$qlog" 2>&1
   qhub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
   if [ -z "$qhub" ] || [ ! -f "$qhub/MEMORY.md" ] || [ ! -f "$qhub/knowledge/index.md" ]; then
     die2 6 "לא הצלחנו ליצור את התיקייה. הפרטים נשמרו ב-$qlog" "could not build the second brain; details in $qlog"

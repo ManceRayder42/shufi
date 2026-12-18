@@ -15,7 +15,7 @@ resolve_hub() {
     local p; p="$(tr -d '\r\n' < "$HOME/.jarvis-hub-path")"
     [[ -n "$p" ]] && { printf '%s' "${p/#\~/$HOME}"; return; }
   fi
-  printf '%s' "$HOME/jarvis-hub"
+  if [ -d "$HOME/jarvis-hub" ] && [ ! -d "$HOME/Jarvis" ]; then printf '%s' "$HOME/jarvis-hub"; else printf '%s' "$HOME/Jarvis"; fi
 }
 
 HUB="$(resolve_hub)"
