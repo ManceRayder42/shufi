@@ -3,7 +3,8 @@
 #
 # It explains in English what will happen, asks for a visible yes, then runs install.sh from
 # this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
-# Nothing is installed before the yes. No sudo.
+# Nothing is installed before the yes. No sudo. After the install it builds the Jarvis folder (the
+# second brain) with `shufi start --quick`, opens it in Finder, and prints two sentences.
 # English by default. Hebrew only when asked: the macOS window has an "עברית" button, the Terminal
 # prompt accepts h, or run it with SHUFI_LANG=he; then every line here, the setup messages and the
 # page are Hebrew. There is one installer; no separate Hebrew file.
@@ -28,12 +29,12 @@ if he; then
    2. אם חסר, נוריד רכיב עזר קטן (כ-60 מגה).
    3. אם Claude Code לא מותקן, נתקין אותו
       (ההתקנה הרשמית של Anthropic).
-   4. תתבקשו להתחבר עם חשבון Claude.
-      צריך מנוי Claude Pro או Max.
-   5. ייפתח דף בדפדפן שילווה אתכם בהמשך.
+   4. אם צריך, תתחברו עם חשבון Claude (מנוי Pro או Max).
+   5. ניצור בתיקיית הבית תיקייה בשם Jarvis: המוח השני שלכם,
+      ונחבר כלי עזר חינמיים. שום דבר שלכם לא נמחק או נדרס.
 
   זמן משוער: 3 עד 6 דקות, בעיקר הורדות.
-  לא צריך סיסמה של המחשב, ושום דבר לא נמחק.
+  לא צריך סיסמה של המחשב.
 
 TXT
 else
@@ -46,12 +47,14 @@ else
    2. If it is missing, a small helper program is downloaded (about 60 MB).
    3. If Claude Code is not installed, it is installed
       (Anthropic's own official installer).
-   4. You are asked to sign in with your Claude account.
-      This needs a Claude Pro or Max subscription.
-   5. A page opens in your browser and guides you from there.
+   4. If needed, you sign in with your Claude account
+      (a Claude Pro or Max subscription).
+   5. A folder named Jarvis is created in your home folder: your
+      second brain. Free helper tools are connected. Nothing of
+      yours is deleted or overwritten.
 
   About 3 to 6 minutes, mostly downloads.
-  No computer password needed, and nothing is deleted.
+  No computer password needed.
 
 TXT
 fi
@@ -61,10 +64,10 @@ if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osa
   # A native window; it also shows Hebrew correctly even if this Terminal cannot do right-to-left text.
   if he; then
     b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
-    q='להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. אם Claude Code לא מותקן אצלכם, נתקין אותו (ההתקנה הרשמית של Anthropic). אחר כך תתחברו עם חשבון Claude (מנוי Pro או Max).'
+    q='להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. נתקין אותו, ניצור את תיקיית Jarvis (המוח השני שלכם) ונחבר כלי עזר חינמיים. אם צריך, נתקין גם את Claude Code ותתחברו עם חשבון Claude (מנוי Pro או Max). שום דבר שלכם לא נמחק.'
   else
     b_no='Not now'; b_yes='Install'; title='Shufi'; b_he='עברית'
-    q='Install Shufi now? It takes about 3 to 6 minutes. If Claude Code is not installed, it is installed too (Anthropic'"'"'s official installer). Then you sign in with your Claude account (Pro or Max subscription).'
+    q='Install Shufi now? It takes about 3 to 6 minutes. It installs Shufi, creates the Jarvis folder (your second brain) and connects free helper tools. If needed, Claude Code is installed too (Anthropic'"'"'s official installer) and you sign in with your Claude account (Pro or Max). Nothing of yours is deleted.'
   fi
   # English default; a third button lets a Hebrew speaker switch before anything is installed.
   if he; then
@@ -122,12 +125,18 @@ else
   rc=1
 fi
 if [ "$rc" = 0 ]; then
-  "$HOME/.local/bin/shufi" start --background || rc=$?
+  "$HOME/.local/bin/shufi" start --quick || rc=$?
+fi
+hub=""
+if [ "$rc" = 0 ]; then
+  hub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
+  # Show the folder in Finder: the Claude app has no way to be told a folder, so this is the one thing left to do.
+  if [ -n "$hub" ] && [ -d "$hub" ] && [ "$(uname -s)" = Darwin ] && [ -z "${SHUFI_NO_OPEN:-}" ]; then open "$hub" 2>/dev/null; fi
 fi
 
 if [ "$rc" = 0 ]; then
-  if he; then printf '\n  סיימנו! מסך ההגדרה נפתח בדפדפן.\n  אפשר לסגור את החלון הזה.\n\n'
-  else printf '\n  Done! The setup page opened in your browser.\n  You can close this window.\n\n'; fi
+  if he; then printf '\n  סיימנו! פתחנו לכם את תיקיית Jarvis. באפליקציית Claude לחצו על Code, ואז Open a folder ובחרו בה: כאן עובדים מעכשיו.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
+  else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it: that is where you work from now on.\n  From that folder you can extend your system, and everything you need is in it. You can close this window.\n\n'; fi
 elif [ "$rc" = 3 ]; then
   if he; then printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו.\n  כשתרצו להמשיך, לחצו שוב לחיצה כפולה על הקובץ הזה.\n  אפשר לסגור את החלון.\n\n'
   else printf '\n  Signing in to Claude did not finish, so setup stopped.\n  To continue, double-click this file again.\n  You can close this window.\n\n'; fi
