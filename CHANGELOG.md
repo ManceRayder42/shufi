@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Removed
+
+- Context7: dropped from the tools catalog, goal bundles and the one-yes extras.
+
 ### Added
 
 - Telegram without a Terminal window (Mac): the phone step's "Turn on" installs a login item (`ai.shufi.phone`,

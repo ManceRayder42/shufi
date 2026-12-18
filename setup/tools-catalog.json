@@ -2,20 +2,6 @@
   "_comment": "The Tools (connections) step of /shufi-setup. One entry per external tool or MCP server the page can install or connect. This file is an ALLOWLIST: setup/server.mjs never takes a package name, URL or command from the browser, only an id that must exist here. kind: cli = a binary on PATH (its optional `skills` are switched on once it is installed), app = a desktop app (also detected by app bundle), mcp = an MCP server added with `claude mcp add -s user`, repo = a git repo cloned with `gh repo clone`, plugin = a Claude Code plugin (its `skills` are switched on with it; `solo` keeps it out of every install-all button) added with `claude plugin marketplace add <plugin.marketplace>` then `claude plugin install <plugin.name>` (detect: {plugin}; never in the one-button setup). detect: {command} / {app} / {mcp} / {dir}. install (cli/app only): any subset of brew (args after `brew`), winget (package id), npm (args after `npm install`), pip (package), url (manual download page). Installs never run apt/dnf/sudo; those become a copyable line. mcp: {transport:http,url,header_secret} or {transport:stdio,command[]}. secret: only when header_secret is true. warn: {en,he}, a caution shown on its card and detail. Every URL here is a vendor's own endpoint or download page.",
   "tools": [
     {
-      "id": "context7",
-      "quick": true,
-      "name": "Context7",
-      "why": "Live, up-to-date documentation for any library, so answers are not based on stale memory.",
-      "kind": "mcp",
-      "category": "research",
-      "bundle": "research",
-      "default": false,
-      "detect": { "mcp": "context7" },
-      "mcp": { "transport": "http", "url": "https://mcp.context7.com/mcp", "header_secret": false },
-      "secret": null,
-      "docs": "https://context7.com"
-    },
-    {
       "id": "playwright",
       "name": "Playwright browser",
       "why": "Lets Claude drive a real browser: open pages, click, fill forms, take screenshots.",

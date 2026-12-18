@@ -19,7 +19,7 @@
         "he": "חוקר נושא, קורא דפים נקיים וקבצי Word, PowerPoint ו-Excel, מחפש בפתקים שלכם ומצטט מקורות"
       },
       "eta": { "en": "2 to 4 minutes", "he": "2 עד 4 דקות" },
-      "items": ["skill:defuddle", "tool:defuddle", "skill:qmd", "tool:qmd", "tool:context7", "skill:council", "skill:knowledge-pack", "skill:research-notebook", "tool:notebooklm", "skill:research-last30days", "skill:office-docs", "tool:anydoc"]
+      "items": ["skill:defuddle", "tool:defuddle", "skill:qmd", "tool:qmd", "skill:council", "skill:knowledge-pack", "skill:research-notebook", "tool:notebooklm", "skill:research-last30days", "skill:office-docs", "tool:anydoc"]
     },
     {
       "id": "content",
@@ -49,7 +49,7 @@
         "he": "תיעוד עדכני לכל ספרייה, היסטוריית שינויים, בדיקת הגדרות ואבטחה לפני העלאה, ו-GitHub ו-Vercel כשמתחברים"
       },
       "eta": { "en": "1 to 3 minutes", "he": "1 עד 3 דקות" },
-      "items": ["tool:context7", "tool:git", "skill:preflight", "skill:security-check", "skill:grill-me", "tool:playwright", "tool:github", "tool:vercel", "tool:supabase"]
+      "items": ["tool:git", "skill:preflight", "skill:security-check", "skill:grill-me", "tool:playwright", "tool:github", "tool:vercel", "tool:supabase"]
     }
   ]
 }

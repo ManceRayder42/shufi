@@ -232,7 +232,7 @@ The commands below say `node` for brevity; on a computer without Node.js write
 ```bash
 node setup/agent.mjs setup --host codex          # create the memory folder (Claude Code is not required)
 node setup/agent.mjs install-host codex          # or: cursor
-node setup/agent.mjs install-host codex --mcp all        # also Context7, Supabase, ...
+node setup/agent.mjs install-host codex --mcp all        # also Supabase, ...
 node setup/agent.mjs install-host cursor --print-user-rule   # text for Cursor's User Rules
 node setup/agent.mjs install-host cursor --project ~/code/app   # also write .cursor/rules/jarvis-hub.mdc there
 node setup/agent.mjs host-status codex

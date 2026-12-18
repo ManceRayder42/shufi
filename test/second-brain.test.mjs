@@ -152,7 +152,6 @@ test('Install-all extras: the free optional skills switch on from a copy of the 
   for (const id of ['voice', 'connect-app', 'local-voice', 'recall', 'obsidian-cli', 'video-download']) {
     assert.ok(!fs.existsSync(path.join(copy, 'skills', id)), id + ' stays off (key, account, app or Homebrew needed)');
   }
-  assert.ok(ex.detail.skipped.some((x) => /^context7: claude CLI not found/.test(x)), 'a tool that needs claude says why it was skipped: ' + ex.detail.skipped);
   // the repo itself was not touched
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills', 'voice')) && !fs.existsSync(path.join(ROOT, 'skills', 'preflight')));
 });
