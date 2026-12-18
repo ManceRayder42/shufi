@@ -9,7 +9,8 @@
 //   2. a knowledge-pack folder with README + index (<hub>/knowledge)
 //   3. the auto-memory conventions (one fact per file + MEMORY.md index, violations: counter) and,
 //      for a hub with no MEMORY.md, the seed files from memory-template/
-//   4. raw/ (inbox) and wiki/ (curated), each with a short README, plus wiki/index.md
+//   4. raw/ (inbox) and wiki/ (curated), each with a short README, plus wiki/index.md, and a CLAUDE.md in
+//      the hub itself, so a chat opened in that folder runs the start-here skill on its first message
 //   5. reports whether `qmd` is on PATH and prints the optional index command (never installs)
 //   6. verifies the memory-check hook is wired and runs the checker once, read-only
 //   7. verifies the correction-capture hook is wired and where its kill switch is
@@ -233,6 +234,43 @@ tier-key: not applicable (the plugin's own conventions)
 - **לאן מה הולך.** קליטות לא ממוינות: \`raw/\`. הערות מסוכמות עם מקורות: \`wiki/\`. חבילות נושא: \`knowledge/\`.
 `,
   },
+  hubClaude: {
+    en: `# Your second brain
+
+This folder is the person's memory: notes, an inbox (\`raw/\`), short articles (\`wiki/\`), subject packs
+(\`knowledge/\`) and their projects (\`projects/\`). Work from here. Reply in the language they write in.
+
+## First chat in this folder
+
+If the file \`.start-here-done\` does not exist here, run the \`start-here\` skill before anything else. Tell
+them in one line what you are doing. It finds the projects they already have, checks what is connected, and
+reports in a few lines. After that, answer what they asked.
+
+## Every chat
+
+- Read \`MEMORY.md\` (already loaded for you). Save what they teach you as a note here, and tell them where.
+- "New project <name>": use the \`start-here\` skill. Each project is a folder under \`projects/\`.
+- When they say "done", close the session with the \`done\` skill.
+- "Add more tools or skills": use the \`setup-for-me\` skill (it does the setup itself and leaves only keys and sign-ins to them).
+`,
+    he: `# המוח השני שלכם
+
+התיקייה הזו היא הזיכרון של האדם: פתקים, תיבת קלט (\`raw/\`), מאמרים קצרים (\`wiki/\`), חבילות נושא
+(\`knowledge/\`) והפרויקטים שלו (\`projects/\`). עובדים מכאן. עונים בשפה שבה הוא כותב.
+
+## השיחה הראשונה בתיקייה הזו
+
+אם הקובץ \`.start-here-done\` לא קיים כאן, מריצים קודם את הסקיל \`start-here\`. אומרים לו במשפט אחד מה עושים.
+הוא מוצא את הפרויקטים שכבר יש לו, בודק מה מחובר ומדווח בכמה שורות. אחרי זה עונים על מה ששאל.
+
+## בכל שיחה
+
+- קוראים את \`MEMORY.md\` (כבר נטען). מה שהוא מלמד אותך נשמר כפתק כאן, ואומרים לו איפה.
+- "פרויקט חדש <שם>": משתמשים בסקיל \`start-here\`. כל פרויקט הוא תיקייה תחת \`projects/\`.
+- כשהוא אומר "done" או "סיימתי", סוגרים את הסשן עם הסקיל \`done\`.
+- "תוסיף כלים או יכולות": משתמשים בסקיל \`setup-for-me\` (הוא עושה את ההגדרה בעצמו ומשאיר להם רק מפתחות והתחברויות).
+`,
+  },
   rawReadme: {
     en: `# raw/: the inbox
 
@@ -340,7 +378,10 @@ export function pickHub({ flag, env, home }) {
   if (e) return { hub: expandHome(e, home), source: 'env' };
   const p = readPointer(home);
   if (p) return { hub: expandHome(p, home), source: 'pointer' };
-  return { hub: path.join(home, 'jarvis-hub'), source: 'default' };
+  // New installs: ~/Jarvis. An older ~/jarvis-hub that is already there (and no Jarvis folder) stays the hub.
+  const legacy = path.join(home, 'jarvis-hub');
+  const fresh = path.join(home, 'Jarvis');
+  return { hub: exists(legacy) && !exists(fresh) ? legacy : fresh, source: 'default' };
 }
 
 const exists = (p) => { try { fs.lstatSync(p); return true; } catch (e) { return false; } };
@@ -463,6 +504,7 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
   seedFile(path.join(hub, 'knowledge', 'README.md'), FILES.knowledgeReadme[L]);
   seedFile(path.join(hub, 'knowledge', 'index.md'), FILES.knowledgeIndex[L]);
   seedFile(path.join(hub, 'knowledge', 'memory-conventions.md'), FILES.memoryConventions[L]);
+  seedFile(path.join(hub, 'CLAUDE.md'), FILES.hubClaude[L]);
   seedFile(path.join(hub, 'raw', 'README.md'), FILES.rawReadme[L]);
   seedFile(path.join(hub, 'wiki', 'README.md'), FILES.wikiReadme[L]);
   seedFile(path.join(hub, 'wiki', 'index.md'), FILES.wikiIndex[L]);

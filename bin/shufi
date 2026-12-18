@@ -1,8 +1,10 @@
 #!/bin/sh
 # shufi: the Shufi launcher (https://github.com/ManceRayder42/shufi).
 #
-#   shufi start [--background] [--no-open] [--yes] [--he]   install what is missing, open the setup screen
-#                                            (--he: messages and the setup page in Hebrew)
+#   shufi start [--quick] [--background] [--no-open] [--yes] [--he]   install what is missing, open the setup screen
+#                                            (--he: messages and the setup page in Hebrew;
+#                                             --quick: no page; also builds the second brain, the folder
+#                                             named Jarvis, with the same steps as the page's Basics button)
 #   shufi doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
 #   shufi update                             update this launcher and the plugin
 #   shufi host <codex|cursor> [args]         wire Codex CLI or Cursor to the memory (--uninstall undoes it)
@@ -515,11 +517,33 @@ start_prepare() {
   ensure_plugin
 }
 
+# `start --quick`: no setup page. Press the page's Basics button for the person: the second brain
+# (folder named Jarvis: notes, inbox, wiki, projects), the basic skills and the free tools. Nothing here
+# needs a decision; the person already said yes to the installer. Prints "Hub: <folder>" for the caller.
+quick_basics() {
+  say2 "בונים את המוח השני שלכם (התיקייה Jarvis)..." "Building your second brain (the Jarvis folder)..."
+  mkdir -p "$SHUFI_HOME"
+  qlog="$SHUFI_HOME/basics.log"
+  "$NODE" "$PLUGIN_ROOT/setup/agent.mjs" setup --extras >"$qlog" 2>&1
+  qhub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
+  if [ -z "$qhub" ] || [ ! -f "$qhub/MEMORY.md" ] || [ ! -f "$qhub/knowledge/index.md" ]; then
+    die2 6 "לא הצלחנו ליצור את התיקייה. הפרטים נשמרו ב-$qlog" "could not build the second brain; details in $qlog"
+  fi
+  # a step that is not finished (a free tool that could not connect, say) is a note, not a failure
+  if grep -q '^✗' "$qlog" 2>/dev/null; then
+    say2 "משהו קטן לא הסתיים (לא חובה). אפשר להשלים אותו מאוחר יותר עם: $LAUNCHER_REF start" "One small optional step did not finish; you can finish it later with: $LAUNCHER_REF start"
+  fi
+  printf 'Hub: %s\n' "$qhub"
+  return 0
+}
+
 cmd_start() {
   background=0
+  quick=0
   while [ $# -gt 0 ]; do
     case $1 in
       --background) background=1 ;;
+      --quick) quick=1 ;;
       --no-open) SHUFI_NO_OPEN=1 ;;
       --yes | -y) ASSUME_YES=1 ;;
       --he) ;; # read at the top: messages and the setup page in Hebrew
@@ -528,6 +552,10 @@ cmd_start() {
     shift
   done
   start_prepare
+  if [ "$quick" = 1 ]; then
+    quick_basics
+    return $?
+  fi
   if [ "${SHUFI_NO_OPEN:-}" = 1 ]; then
     JARVIS_NO_OPEN=1
     export JARVIS_NO_OPEN
@@ -743,8 +771,9 @@ cmd_doctor() {
 usage() {
   cat >&2 <<'EOF'
 usage: shufi <command>
-  start [--background] [--no-open] [--yes] [--he]
+  start [--quick] [--background] [--no-open] [--yes] [--he]
                                      install what is missing and open the setup screen
+                                     (--quick: no screen, just build the Jarvis folder)
                                      (--yes: allow installing Claude Code without asking;
                                       --he: messages and the setup page in Hebrew)
   doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing

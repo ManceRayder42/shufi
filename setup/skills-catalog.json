@@ -181,6 +181,7 @@
     },
     {
       "id": "charles-ux-animation",
+      "quick": true,
       "name": "UX & Animation (Charles Liu)",
       "description": "Decides how an interface moves and responds, and checks tap targets and flows",
       "say": {
@@ -407,6 +408,7 @@
     },
     {
       "id": "playwright-cli",
+      "quick": true,
       "name": "Playwright CLI",
       "description": "Checks a website and takes screenshots",
       "say": {
@@ -522,6 +524,7 @@
     },
     {
       "id": "office-docs",
+      "quick": true,
       "name": "Office Docs (Word, PowerPoint, Excel)",
       "description": "Reads Word, PowerPoint and Excel files as clean text, on your computer",
       "say": {
@@ -652,6 +655,7 @@
     },
     {
       "id": "knowledge-pack",
+      "quick": true,
       "name": "Knowledge Pack",
       "description": "Builds a lasting reference on one subject",
       "say": {
@@ -670,6 +674,7 @@
     },
     {
       "id": "preflight",
+      "quick": true,
       "name": "Preflight",
       "description": "Checks env files and paths before you deploy",
       "say": {
@@ -688,6 +693,7 @@
     },
     {
       "id": "security-check",
+      "quick": true,
       "name": "Security check (before you go live)",
       "description": "Before an app goes live, checks that no stranger can see your users' data",
       "say": {
@@ -708,6 +714,7 @@
     },
     {
       "id": "release-watch",
+      "quick": true,
       "name": "Release Watch",
       "description": "Tells you only what is new and relevant in Claude Code",
       "say": {
@@ -840,6 +847,54 @@
         "claude plugin install claude-bughunter@elementalsouls"
       ],
       "details": "85 skills and 16 slash commands for bug hunting on an app's internet-facing side: recon, web and API bug classes, reporting. Its active tests send real traffic, so use it only on your own app, and say yes before anything touches the live site. The install asks for HackerOne credentials; they are optional, leave them empty."
+    },
+    {
+      "id": "memory-setup",
+      "name": "Memory Setup",
+      "description": "Builds your second brain: notes, inbox, wiki and the memory block",
+      "say": {
+        "en": [
+          "Set up my memory",
+          "Your second brain folders are created; nothing you wrote changes"
+        ],
+        "he": [
+          "תגדיר לי זיכרון",
+          "תיקיות המוח השני נבנות, ושום דבר שכתבתם לא משתנה"
+        ]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/memory-setup/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": true,
+      "category": "core",
+      "details": "Creates the knowledge/, raw/ and wiki/ folders, the CLAUDE.md in the memory folder and a marked block in your own CLAUDE.md (with a backup). Safe to run again."
+    },
+    {
+      "id": "start-here",
+      "name": "Start Here",
+      "description": "Finds the projects you already have, builds the index, creates new projects",
+      "say": {
+        "en": [
+          "New project: my shop",
+          "A folder for it is made in your Jarvis folder and listed"
+        ],
+        "he": [
+          "פרויקט חדש: החנות שלי",
+          "נוצרת לו תיקייה בתיקיית Jarvis והוא נכנס לרשימה"
+        ]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/start-here/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": true,
+      "category": "core",
+      "details": "First run in the Jarvis folder: reads the names of the folders Claude Code has worked in, writes projects/index.md, and reports what is connected. Never reads project files."
     }
   ]
 }

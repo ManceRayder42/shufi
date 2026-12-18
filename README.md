@@ -32,10 +32,14 @@ computer has none.
 1. Download the ZIP: [github.com/ManceRayder42/shufi](https://github.com/ManceRayder42/shufi) > green **Code** button > **Download ZIP**, then double-click the ZIP to unpack it.
 2. Open the unpacked folder and double-click **`Install Shufi.command`**.
 
-A Terminal window opens, explains what will happen and about how long it takes (3 to 6 minutes, mostly
-downloads), and asks for your yes before it installs anything. At the end it says you can close the
-window, and the setup page is open in your browser. Everything is in English. Hebrew is there when you
-ask for it: the language button on the setup page, `shufi start --he`, or `SHUFI_LANG=he` (see the Hebrew section at the bottom).
+That is the whole install: two clicks. A Terminal window opens, explains what will happen and about how
+long it takes (3 to 6 minutes, mostly downloads), and asks for your yes (one window, one button) before it
+installs anything. It then installs Shufi, creates a folder named **Jarvis** in your home folder (your second
+brain, no Obsidian needed), connects the free helper tools, opens the folder in Finder and tells you what to
+do next in two sentences. If Claude Code is not signed in, a sign-in page opens once. Everything is in
+English; the yes window has a Hebrew button, and the Terminal prompt accepts `h`, to do all of it in Hebrew
+(also `SHUFI_LANG=he`, see the Hebrew section at the bottom). The setup page, where you pick skills and tools
+one by one, is still there any time with `shufi start`.
 
 If macOS says the file "cannot be opened" because it is from an unidentified developer: on recent
 macOS open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to the
@@ -84,6 +88,50 @@ Node.js the hooks do nothing and tell you to run `shufi start`; they never break
 <p align="center">
   <img src="assets/setup.png" alt="The /shufi-setup page: Shufi the owl on the left, the skills tree with a branch per topic on the right" width="760">
 </p>
+
+## After the install: using it in the Claude app
+
+Shufi lives in your Claude configuration folder, and the Claude app (the **Code** tab) and Claude Code
+in Terminal read the same one, so there is nothing to install twice.
+
+1. Open the Claude app and click the **Code** tab at the top.
+2. If the installer already opened the app on your **Jarvis** folder (it tries `claude --desktop` from that
+   folder), you are there. Otherwise it opened the folder in Finder: under the message box click the project
+   folder, choose **Open a folder** and pick **Jarvis** in your home folder. Any folder works, because the
+   memory loads everywhere, but this one lets Claude save notes straight into it.
+3. Start a new chat and say hello. If the app was already open during setup, quit it completely first
+   (`⌘Q`) and open it again, so it loads Shufi. In the Jarvis folder the first chat finds the projects you
+   already have, builds an index of them, and tells you in a few lines what is connected.
+4. Say "new project <name>" any time to make a folder for a new project in there.
+5. At the end of a chat, say "done". That is how it remembers.
+
+What the second brain is: one folder of plain text files, no Obsidian needed. `MEMORY.md` is the index Claude
+reads at the start of every chat; `raw/` is an inbox for anything unsorted, `wiki/` holds short articles you
+keep, `knowledge/` holds subject reference packs, `projects/` lists your projects. The installer builds all of
+it (the setup page's Basics button does the same); running it again changes nothing. A computer that already has
+the older `~/jarvis-hub` keeps using it.
+
+**Already use Claude with your own skills, settings and CLAUDE.md?** Shufi is added next to them:
+
+- It installs as a plugin through Claude Code's own plugin commands. Your skills, `settings.json` keys,
+  permissions, hooks and MCP servers stay as they are, and Shufi's skills are separate files in the plugin.
+- Your `~/.claude/CLAUDE.md` is only ever touched between two marker lines (`shufi-memory:begin` and
+  `shufi-memory:end`); a copy of the file as it was is kept next to it as `CLAUDE.md.shufi-bak`.
+- Running the installer or setup again is safe: the second run says "Nothing to do".
+- Claude Code names a plugin's skills with the plugin name in front, so Shufi's is `/shufi:done`. If you
+  already have a skill called `done`, keep using yours by that name. Saying "done" in plain words may pick
+  either one. (This follows Claude Code's plugin naming; it has not been run here with a clashing skill.)
+- To remove it: `claude plugin uninstall shufi`, and delete the block between the two marker lines.
+
+**Windows:** the double-click installer and `install.sh` are for macOS and Linux. On Windows, Claude's
+plugins are not available in WSL sessions of the Claude app, so Shufi is not supported there yet.
+
+**Telegram (optional, on a Mac):** run `shufi start`, open the "phone" step, follow the BotFather steps, paste the
+token and press "Turn on". That installs a login item (`ai.shufi.phone`) that keeps one Claude session listening
+in the background, so no Terminal window has to stay open, and it starts again after a restart. Then send `/start`
+to your bot: the page shows the code, you check that it is the same one the bot sent you in Telegram, and press
+"Yes, that is my code". Pairing is never approved from a chat message. "Turn off" removes it. Needs `bun`, which the
+step offers to install. Telegram lets only one program listen to a bot, so turn it on on one computer only.
 
 ## Works with Claude Code, Codex and Cursor
 
@@ -135,6 +183,8 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Search my notes for what I wrote about ..." | Matching notes come up, even when the words differ | `qmd` |
 | "Research this for me: ..." | It gathers fresh sources and answers with citations | `research-notebook` |
 | "Council this: should I hire or outsource?" | Several advisors weigh in, then you get one verdict | `council` |
+| "Set up my memory" | Your second brain folders are created; nothing you wrote changes | `memory-setup` |
+| "New project: my shop" | A folder for it is made in your Jarvis folder and listed | `start-here` |
 | "Review how my app's motion and taps feel" | You get a fix list for movement, tap size and flow | `charles-ux-animation` (optional) |
 | "Animate this image" | You get a short video made from it, saved on your computer | `media-gen` (optional) |
 | "Check my site and take screenshots" | You get screenshots and a short report of errors and broken links | `playwright-cli` (optional) |
@@ -229,6 +279,20 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 
 <div dir="rtl" lang="he">
 
+**התקנה ב-Mac, בכמה צעדים:**
+
+1. מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**) ופותחים אותו בלחיצה כפולה.
+2. לוחצים לחיצה כפולה על **`Install Shufi.command`**. אם macOS חוסם: הגדרות המערכת, אבטחה ופרטיות, **Open Anyway**, ושוב לחיצה כפולה.
+3. בחלון הקטן שנפתח לוחצים על **עברית** (זה מעביר את כל ההתקנה לעברית).
+4. מחכים כמה דקות. אם נפתח דף התחברות, מתחברים עם חשבון Claude (צריך מנוי Pro או Max).
+5. בסוף נפתחת בפיינדר תיקייה בשם **Jarvis**: זה המוח השני שלכם, בלי Obsidian.
+6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה Jarvis.
+7. אם Claude היה פתוח, סוגרים אותו לגמרי (⌘Q) ופותחים שוב, ואז כותבים לו שלום.
+8. בשיחה הראשונה הוא מכיר את הפרויקטים שכבר יש לכם ובונה להם אינדקס. אפשר לכתוב "פרויקט חדש <שם>".
+9. בסוף כל שיחה כותבים "done" כדי שיזכור.
+
+פרטים נוספים:
+
 **התקנה ב-Mac:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים
 לחיצה כפולה על **`Install Shufi.command`**. נפתח חלון (באנגלית) שמסביר מה יקרה ובערך כמה זמן זה לוקח, ושואל
 אם להמשיך. במסך ההגדרה שנפתח בדפדפן יש כפתור שפה לעברית. צריך מנוי Claude Pro או Max כדי להתחבר ל-Claude Code. אם macOS חוסם את הקובץ: הגדרות המערכת,
@@ -256,6 +320,8 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 | "תחפש בפתקים שלי מה כתבתי על ..." | הפתקים הרלוונטיים עולים, גם כשהמילים שונות | `qmd` |
 | "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
 | "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
+| "תגדיר לי זיכרון" | תיקיות המוח השני נבנות, ושום דבר שכתבתם לא משתנה | `memory-setup` |
+| "פרויקט חדש: החנות שלי" | נוצרת לו תיקייה בתיקיית Jarvis והוא נכנס לרשימה | `start-here` |
 | "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
 | "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
 | "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |

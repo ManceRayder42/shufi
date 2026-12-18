@@ -24,7 +24,7 @@ do and changes nothing. If anything fails before step 3 completes, CONTEXT.md is
 left as it was.
 
 Hub resolution matches the rest of the plugin: JARVIS_HUB, then ~/.jarvis-hub-path,
-then ~/jarvis-hub.
+then ~/Jarvis (an older ~/jarvis-hub that already exists is kept).
 """
 import argparse, datetime, os, pathlib, re, shutil, sys
 
@@ -40,7 +40,9 @@ def resolve_hub():
         raw = pointer.read_text(encoding="utf-8").strip()
         if raw:
             return pathlib.Path(raw).expanduser()
-    return pathlib.Path.home() / "jarvis-hub"
+    legacy = pathlib.Path.home() / "jarvis-hub"
+    fresh = pathlib.Path.home() / "Jarvis"
+    return legacy if legacy.is_dir() and not fresh.is_dir() else fresh
 
 
 def slugify(name):

@@ -49,7 +49,9 @@ def resolve_hub():
         raw = pointer.read_text(encoding="utf-8").strip()
         if raw:
             return pathlib.Path(raw).expanduser()
-    return pathlib.Path.home() / "jarvis-hub"
+    legacy = pathlib.Path.home() / "jarvis-hub"
+    fresh = pathlib.Path.home() / "Jarvis"
+    return legacy if legacy.is_dir() and not fresh.is_dir() else fresh
 
 HUB = resolve_hub()
 CTX = HUB / "CONTEXT.md"

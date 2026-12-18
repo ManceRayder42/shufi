@@ -298,6 +298,15 @@ case "$1 $2 $3" in
 esac
 `;
 
+// What `agent.mjs setup` leaves behind, in the one place the launcher checks: the Jarvis folder and the pointer.
+const AGENT_STUB = `import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const hub = path.join(os.homedir(), 'Jarvis');
+fs.mkdirSync(path.join(hub, 'knowledge'), { recursive: true });
+fs.writeFileSync(path.join(hub, 'MEMORY.md'), '# m\\n'); fs.writeFileSync(path.join(hub, 'knowledge', 'index.md'), '# k\\n');
+fs.writeFileSync(path.join(os.homedir(), '.jarvis-hub-path'), hub + '\\n');
+console.log('✓ Building your second brain');
+`;
+
 function startFixture({ withGit = false, fakeBin = {}, noClaude = false } = {}) {
   const home = tmp();
   const state = tmp('state');
@@ -306,6 +315,7 @@ function startFixture({ withGit = false, fakeBin = {}, noClaude = false } = {}) 
   if (withGit) write(path.join(bin, 'git'), '#!/bin/sh\nexit 0\n', 0o755);
   const root = tmp('plugin-root');
   write(path.join(root, 'setup', 'server.mjs'), SERVER_STUB);
+  write(path.join(root, 'setup', 'agent.mjs'), AGENT_STUB);
   fs.mkdirSync(path.join(root, 'bin'), { recursive: true });
   fs.copyFileSync(SHIM, path.join(root, 'bin', 'shufi-node')); // doctor runs a hook through it
   write(path.join(root, 'hooks', 'session-start.mjs'), "console.log('[shufi] ok');\n");
@@ -704,7 +714,7 @@ test('Install Shufi.command: is executable, English first (Hebrew kept for SHUFI
 
 test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes installs from this checkout and finishes with the close-window line', () => {
   const f = startFixture({ withGit: true });
-  const env = f.env({ SHUFI_NO_DIALOG: '1' });
+  const env = f.env({ SHUFI_NO_DIALOG: '1', SHUFI_NO_OPEN: '1' });
   const no = run('sh', [COMMAND], { env, input: 'n\n' });
   assert.equal(no.status, 0, no.stderr);
   assert.match(no.stdout, /Nothing was installed/);
@@ -716,10 +726,13 @@ test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes 
   const yes = run('sh', [COMMAND], { env, input: '\n' });
   assert.equal(yes.status, 0, yes.stdout + yes.stderr);
   assert.ok(fs.statSync(path.join(f.home, '.local', 'bin', 'shufi')).mode & 0o100, 'launcher installed');
-  assert.match(yes.stdout, /Done! The setup page opened/);
+  assert.match(yes.stdout, /Done! I opened your Jarvis folder/);
+  assert.match(yes.stdout, /extend your system/);
   assert.match(yes.stdout, /You can close this window/);
   assert.doesNotMatch(yes.stdout, /[\u0590-\u05FF]/, 'English only by default');
-  assert.match(yes.stdout, /Setup screen: http:\/\/127\.0\.0\.1:1234\/\?t=abc/);
+  assert.match(yes.stdout, /Hub: .*\/Jarvis/, 'the second brain was built by the installer itself, with no page and no second click');
+  assert.ok(fs.existsSync(path.join(f.home, 'Jarvis', 'knowledge', 'index.md')));
+  assert.doesNotMatch(yes.stdout, /Setup screen:/, 'no browser page in the default path');
   assert.doesNotMatch(yes.stdout, /Next:/, 'no stray "Next" hint from install.sh');
   assert.ok(f.calls().includes('plugin install shufi@shufi'));
 });
@@ -745,4 +758,53 @@ test('install.sh: Hebrew when SHUFI_LANG=he, absolute path in the next step, and
   const quiet = run('sh', [INSTALL], { env: launcherEnv(tmp(), bin, { SHUFI_NO_START: '1', SHUFI_NO_NEXT_HINT: '1' }) });
   assert.doesNotMatch(quiet.stdout, /Next:/);
   assert.match(run('sh', [INSTALL], { env: launcherEnv(tmp(), bin, { SHUFI_NO_START: '1' }) }).stdout, /Next: .*\/\.local\/bin\/shufi start/);
+});
+
+test('launcher start --quick: builds the Jarvis folder with no setup page, prints Hub:, and fails with code 6 when the folder was not built', () => {
+  const f = startFixture({ withGit: true });
+  const ok = run('sh', [SHUFI, 'start', '--quick'], { env: f.env() });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /Hub: .*\/Jarvis\n/);
+  assert.doesNotMatch(ok.stdout, /Setup screen/);
+  const bad = startFixture({ withGit: true });
+  fs.rmSync(path.join(bad.root, 'setup', 'agent.mjs'));
+  const r = run('sh', [SHUFI, 'start', '--quick'], { env: bad.env() });
+  assert.equal(r.status, 6);
+  assert.match(r.stderr, /could not build the second brain/);
+});
+
+test('Install Shufi.command: `claude --desktop` in the Jarvis folder opens the Claude app; when that fails the folder opens in Finder instead', { skip: process.platform !== 'darwin' }, () => {
+  const openStub = '#!/bin/sh\necho "open $*" >> "$FAKE_STATE/calls.log"\n';
+  const f = startFixture({ withGit: true, fakeBin: { open: openStub } });
+  const ok = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_DIALOG: '1' }), input: '\n' });
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.ok(f.calls().includes('--desktop'), f.calls().join(' | '));
+  assert.match(ok.stdout, /I opened the Claude app on your Jarvis folder/);
+  assert.ok(!f.calls().some((c) => c.startsWith('open ')), 'no Finder window when the app opened');
+
+  const g = startFixture({ withGit: true, fakeBin: { open: openStub } });
+  write(path.join(g.bin, 'claude'), FAKE_CLAUDE.replace('case "$1 $2 $3" in', 'case "$1 $2 $3" in\n  "--desktop"*) exit 1 ;;'), 0o755);
+  const bad = run('sh', [COMMAND], { env: g.env({ SHUFI_NO_DIALOG: '1' }), input: '\n' });
+  assert.equal(bad.status, 0, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /I opened your Jarvis folder\. In the Claude app click Code/);
+  assert.ok(g.calls().some((c) => c.startsWith('open ') && c.endsWith('/Jarvis')), g.calls().join(' | '));
+});
+
+test('Install Shufi.command: the yes window\'s answers: Install, the Hebrew button, Not now, and giving up (checked with a stub osascript; the real window was displayed once by hand)', { skip: process.platform !== 'darwin' }, () => {
+  const osa = '#!/bin/sh\necho "$FAKE_BTN"\n';
+  const go = (btn, extra = {}) => {
+    const f = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+    const r = run('sh', [COMMAND], { env: f.env({ FAKE_BTN: btn, SHUFI_NO_OPEN: '1', ...extra }), input: 'n\n' });
+    return { r, f };
+  };
+  const install = go('button returned:Install, gave up:false');
+  assert.match(install.r.stdout, /Starting\. Progress shows here/);
+  assert.ok(!/[\u0590-\u05FF]/.test(install.r.stdout.split('Starting.')[1]), 'English install');
+  const he = go('button returned:עברית, gave up:false');
+  assert.match(he.r.stdout, /סיימנו!/, 'Hebrew button: the whole install runs in Hebrew');
+  const no = go('execution error: User canceled. (-128)');
+  assert.match(no.r.stdout, /Nothing was installed/);
+  assert.equal(fs.existsSync(path.join(no.f.home, '.local')), false);
+  const gaveUp = go('button returned:, gave up:true');
+  assert.match(gaveUp.r.stdout, /Nothing was installed/, 'giving up is not a yes (falls to the Terminal prompt, answered n)');
 });

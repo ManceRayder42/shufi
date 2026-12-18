@@ -13,7 +13,7 @@
 // off, so the person types it and the agent only sees "connected" or not.
 //
 //   node setup/agent.mjs status [--json]
-//   node setup/agent.mjs setup [--hub <path>]
+//   node setup/agent.mjs setup [--hub <path>] [--extras]   (--extras: also the free skills and tools marked `quick`)
 //   node setup/agent.mjs skills [--json]
 //   node setup/agent.mjs enable <skill-id>... | disable <skill-id>...
 //   node setup/agent.mjs tools [--json]
@@ -53,7 +53,7 @@ const SELF = 'sh "' + path.join(__dirname, '..', 'bin', 'shufi-node') + '" "' + 
 const USAGE = `usage: node setup/agent.mjs <command>
   status | plan | skills | tools          read the checklist (add --json for machine output)
   layers [--lang he|en]                   one line per part, then "N ready, M to set up, K broken"
-  setup [--hub <path>]                    create the memory, history, default skills, free tools
+  setup [--hub <path>] [--extras]         create the memory, history, default skills, free tools (--extras: and the free optional ones)
   enable <id>... | disable <id>...        switch skills
   install <id>...                         install programs from the Tools list
   connect <id> [--from-clipboard]         connect a connection (a key comes from a hidden prompt or the clipboard, never an argument)
@@ -281,6 +281,7 @@ const COMMANDS = {
     // ~ is left for the server to expand.
     const hubArg = i >= 0 ? rest[i + 1] : '';
     const body = hubArg ? { hub: hubArg.startsWith('~') ? hubArg : path.resolve(hubArg) } : {};
+    if (rest.includes('--extras')) body.extras = true;
     const r = await api('/api/setup-all', body);
     if (json) return console.log(JSON.stringify(r, null, 2));
     (r.steps || []).forEach((st) => line(st.ok, st.label, st.ok ? '' : (st.error || '')));

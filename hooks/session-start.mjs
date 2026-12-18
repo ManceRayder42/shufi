@@ -127,12 +127,27 @@ function emitMemory(hub) {
   emit(renderOverBudget({ hub, content, rulesBlock: rules, budget: BUDGET, terms: folderTerms(process.cwd(), os.homedir(), hub) }));
 }
 
+// The first chat in the memory folder itself (the Jarvis folder the installer opens) runs the start-here
+// skill: it finds the person's projects and reports what is connected. One line, only in that folder, only
+// until the skill has written its marker file. A CLAUDE.md line asks for the same; a hook line is followed.
+function firstRunNudge(hub) {
+  try {
+    const here = fs.realpathSync(process.cwd());
+    if (here !== fs.realpathSync(hub)) return;
+    if (fs.existsSync(path.join(hub, '.start-here-done'))) return;
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    if (!fs.existsSync(path.join(root, 'skills', 'start-here', 'SKILL.md'))) return;
+    emit('[shufi] First chat in the memory folder. Before you answer anything, even a greeting, run the start-here skill (Skill tool, name shufi:start-here). Then tell the user what it found in a few short lines, in their language, and then answer them.');
+  } catch (e) { /* never break a session start */ }
+}
+
 try {
   const hub = resolveHub();
   if (!hub) {
     nudge();
   } else {
     emitMemory(hub);
+    firstRunNudge(hub);
   }
 } catch (e) {
   // Never let a memory hook break session start.

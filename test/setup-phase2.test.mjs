@@ -33,7 +33,7 @@ test('composio: a recommended extra, never in the one-button setup, names from t
   for (const l of ['en', 'he']) assert.match(c.cost[l], /10,000/, 'free-tier numbers shown on the card');
   assert.match(c.license, /MIT/);
   // setup-all only connects default mcp servers; a plugin is never part of it
-  const all = server.slice(server.indexOf('async function handleSetupAll'), server.indexOf('async function handleSetupAll') + 4000);
+  const all = server.slice(server.indexOf('async function handleSetupAll'), server.indexOf('async function handleSetupAll') + 6000);
   assert.match(all, /t\.kind === 'mcp' && t\.default/);
   // the install runs both commands from the catalog only, never from the request
   const inst = server.slice(server.indexOf("if (tool.kind === 'plugin') {\n    const pl"), server.indexOf('// cli / app\n  const row = toolStatus(tool);'));

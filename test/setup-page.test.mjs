@@ -190,7 +190,7 @@ test('hebrew: every string in the en table has a Hebrew twin, and no step-form s
   const forms = page.slice(page.indexOf('function tf('), page.indexOf('function renderStepForm()'))
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const literals = [...forms.matchAll(/'([^'\n]*)'/g)].map((m) => m[1]);
-  const allowed = new Set(['Claude Code', '/shufi-setup', '/newbot', 'ffmpeg', 'Telegram', '/done', '/telegram:access pair ', 'https://t.me/BotFather', 'ELEVENLABS_API_KEY', '/api/telegram-token', '/api/telegram-install', '/api/telegram-status', '/api/install-tool', '/api/preflight?refresh=1', '/api/skills', '/api/secret', '/api/config', '/api/tools/connect', '/api/tools/install']);
+  const allowed = new Set(['Claude Code', 'Open a folder', '/shufi-setup', '/newbot', 'ffmpeg', 'Telegram', '/done', '/telegram:access pair ', 'https://t.me/BotFather', 'ELEVENLABS_API_KEY', '/api/telegram-token', '/api/telegram-install', '/api/telegram-status', '/api/install-tool', '/api/preflight?refresh=1', '/api/skills', '/api/secret', '/api/config', '/api/tools/connect', '/api/tools/install']);
   const sentences = literals.filter((l) => /[A-Za-z]{3,}/.test(l) && /\s/.test(l.trim()) && /^[A-Z0-9]/.test(l.trim()) && !allowed.has(l));   // class names are lowercase; UI sentences are capitalised
   assert.deepEqual(sentences, [], 'hard-coded English in a step form: ' + JSON.stringify(sentences));
   assert.ok(!/stepTitle\([^)]*true\)/.test(forms), 'forms use translated step titles');

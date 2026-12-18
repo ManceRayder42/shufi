@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { spawn, execFile, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,7 +64,7 @@ const PROFILE_DEFAULTS = {
   product: 'Shufi',
   title: 'Set up Shufi',
   subtitle: 'Memory that follows you into every Claude Code session.',
-  hub_default: '~/jarvis-hub',
+  hub_default: '~/Jarvis',
   accent: '#7dd3fc',
   steps: ['machine', 'memory', 'skills', 'tools', 'phone', 'finish'],
   finish: {
@@ -117,7 +117,13 @@ function loadProfile() {
 
 const PROFILE = loadProfile();
 
-const DEFAULT_HUB = expandHome(PROFILE.hub_default);
+// New installs get a folder named Jarvis in the home folder. A computer that already has the older
+// ~/jarvis-hub (and no Jarvis folder yet) keeps it, so nobody's memory moves.
+const DEFAULT_HUB = (() => {
+  const d = expandHome(PROFILE.hub_default);
+  const legacy = expandHome('~/jarvis-hub');
+  return path.basename(d) === 'Jarvis' && fs.existsSync(legacy) && !fs.existsSync(d) ? legacy : d;
+})();
 const DEFAULT_CONFIG = () => ({
   hub: DEFAULT_HUB,
   obsidian_vault: null,
@@ -675,7 +681,13 @@ const IS_WIN = process.platform === 'win32';
 
 function hasCommand(cmd) {
   const probe = IS_WIN ? runCommand('where', [cmd]) : runCommand('which', [cmd]);
-  return Boolean(probe.ok && probe.output);
+  if (!(probe.ok && probe.output)) return false;
+  // A Mac without Apple's developer tools has /usr/bin/git as a stub: running it pops up an
+  // "install developer tools" window instead of working. Count it as missing and never run it.
+  if (cmd === 'git' && process.platform === 'darwin' && probe.output.split('\n')[0].trim() === '/usr/bin/git') {
+    return runCommand('xcode-select', ['-p']).ok;
+  }
+  return true;
 }
 
 // One package, spelled the way each platform's usual manager spells it.
@@ -722,7 +734,7 @@ function runPreflight() {
   // Node is already running us -- just report what we're executing under.
   checks.push({ id: 'node', label: 'Node.js', required: true, ok: true, detail: process.version });
 
-  const git = runCommand('git', ['--version']);
+  const git = hasCommand('git') ? runCommand('git', ['--version']) : { ok: false };
   if (!git.ok) {
     // git is NOT required. The memory is a folder of plain text files and works
     // without it; git only adds a history, and only the `done` skill uses it.
@@ -1196,6 +1208,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/git-init') return await handleGitInit(req, res);
     if (req.method === 'POST' && url.pathname === '/api/telegram-install') return await handleTelegramInstall(req, res);
     if (req.method === 'GET' && url.pathname === '/api/telegram-status') return handleTelegramStatus(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/phone/status') return handlePhoneStatus(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/start') return await handlePhoneStart(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/stop') return await handlePhoneStop(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/approve') return await handlePhoneApprove(req, res);
     if (req.method === 'GET' && url.pathname === '/api/skills') return handleSkillsList(req, res);
     if (req.method === 'GET' && url.pathname === '/api/goals') return sendJSON(res, 200, { ok: true, goals: GOALS });
     if (req.method === 'POST' && url.pathname === '/api/skills') return await handleSkillsSet(req, res);
@@ -1250,6 +1266,21 @@ async function handleSetupAll(req, res) {
     const pointer = writeHubPointer(config.hub);
     const seed = seedHub(config.hub);
     return { hub: config.hub, pointer, seed };
+  });
+
+  // The second brain: knowledge/, raw/ and wiki/ folders, the short block in the user's own
+  // ~/.claude/CLAUDE.md that points Claude at them, and the check that the memory hooks are wired.
+  // The same script as the memory-setup skill. It only creates what is missing, never overwrites a
+  // file, backs up CLAUDE.md before touching it, and a second run says "Nothing to do".
+  step('brain', 'Building your second brain', () => {
+    const script = path.join(PLUGIN_ROOT, 'skills', 'memory-setup', 'scripts', 'memory-setup.mjs');
+    if (!fs.existsSync(script)) return { skipped: true, reason: 'memory-setup script not found' };
+    const r = spawnSync(process.execPath, [script, '--hub', config.hub], { encoding: 'utf8', timeout: 30000 });
+    if (r.error || r.status !== 0) throw new Error((r.error && r.error.message) || (r.stderr || '').trim() || 'memory-setup failed');
+    const out = String(r.stdout || '');
+    const errRows = out.split('\n').filter((l) => /^\s+error\s/.test(l));
+    if (errRows.length) throw new Error(errRows[0].trim());
+    return { summary: out.trim().split('\n').filter(Boolean).pop() || '' };
   });
 
   step('history', 'Turning on its history', () => {
@@ -1331,6 +1362,40 @@ async function handleSetupAll(req, res) {
       ok: failedTools.length === 0,
       detail: { connected, already, failed: failedTools, skipped },
     });
+  }
+
+  // Extras, only when the caller asks (the double-click installer does; the page's Basics button does not).
+  // What qualifies is marked `quick: true` in the catalogs: free, no key, no account, no Homebrew and no
+  // sudo. Everything else (paid keys, sign-ins, Obsidian, brew-only tools, third-party installers) stays a
+  // card on the setup page.
+  if (body.extras === true) {
+    const done = { skills: [], tools: [], skipped: [] };
+    for (const t of TOOLS_CATALOG.filter((x) => x.quick)) {
+      try {
+        if (t.kind === 'mcp') {
+          if (!hasCommand('claude')) { done.skipped.push(t.id + ': claude CLI not found'); continue; }
+          if (isMcpPresent(t, readMcpState())) { done.tools.push(t.id); continue; }
+          const r = await connectMcp(t, null);
+          (r.ok ? done.tools : done.skipped).push(r.ok ? t.id : t.id + ': ' + (r.error || 'not connected'));
+        } else if (t.kind === 'cli') {
+          if (toolStatus(t).installed) { done.tools.push(t.id); done.skills.push(...await switchOnToolSkills(t)); continue; }
+          const npmArgs = t.install && t.install.npm;
+          const prefix = hasCommand('npm') ? runCommand('npm', ['prefix', '-g']) : { ok: false };
+          let writable = false;
+          try { fs.accessSync(prefix.output, fs.constants.W_OK); writable = prefix.ok; } catch { /* not writable */ }
+          if (!npmArgs || !writable) { done.skipped.push(t.id + ': no npm folder it may write to (never uses sudo)'); continue; }
+          const r = await runAsync('npm', npmArgs);
+          if (r.ok && toolStatus(t).installed) { done.tools.push(t.id); done.skills.push(...await switchOnToolSkills(t)); }
+          else done.skipped.push(t.id + ': ' + (r.ok ? 'installed but not on PATH yet' : 'install failed'));
+        }
+      } catch (e) { done.skipped.push(t.id + ': ' + e.message); }
+    }
+    for (const sk of SKILLS_CATALOG.filter((x) => x.quick && !x.install)) {
+      if (done.skills.includes(sk.id)) continue;
+      const m = fs.existsSync(path.join(PLUGIN_ROOT, 'skills', sk.id)) ? { ok: true } : await materializeSkill(sk.id, true);
+      (m && m.ok ? done.skills : done.skipped).push(m && m.ok ? sk.id : sk.id + ': ' + ((m && m.error) || 'not switched on'));
+    }
+    steps.push({ id: 'extras', label: 'Switching on the free extras', ok: true, detail: done });
   }
 
   step('checkup', 'Checking your Mac', () => {
@@ -1792,6 +1857,112 @@ async function handleToolsConnect(req, res) {
   const out = { ok: r.ok, tool: toolStatus(tool), detail: r.detail || r.error };
   if (!r.ok) { out.error = r.error; out.detail = r.detail || ''; }
   sendJSON(res, 200, out);
+}
+
+// --- Phone (Telegram) that stays on with no Terminal open -----------------------------------------------
+// The official Telegram plugin only listens while a Claude Code session started with --channels is alive.
+// bridge/shufi-phone.sh keeps one such session running; on a Mac this installs it as a LaunchAgent
+// (ai.shufi.phone) so it starts at login and again if it stops. Pairing the first person is a button the
+// person presses on this page after checking that the code matches the one the bot sent in Telegram.
+// It is never done from a chat message (the plugin refuses that on purpose).
+const PHONE_LABEL = 'ai.shufi.phone';
+const PHONE_DIR = path.join(os.homedir(), '.shufi', 'phone');
+const PHONE_PLIST = path.join(os.homedir(), 'Library', 'LaunchAgents', PHONE_LABEL + '.plist');
+const xmlEsc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function phoneLaunchState() {
+  if (!IS_MAC) return { supported: false, loaded: false, running: false };
+  const r = runCommand('launchctl', ['print', 'gui/' + process.getuid() + '/' + PHONE_LABEL]);
+  const loaded = r.ok;
+  return { supported: true, loaded, running: loaded && /state = running/.test(r.output || ''), installed: fs.existsSync(PHONE_PLIST) };
+}
+
+function phoneTokenSaved() {
+  try { return /^TELEGRAM_BOT_TOKEN=.{10,}/m.test(fs.readFileSync(TELEGRAM_ENV_PATH, 'utf8')); } catch { return false; }
+}
+
+function handlePhoneStatus(req, res) {
+  let pending = [], allow = 0;
+  try {
+    const a = JSON.parse(fs.readFileSync(TELEGRAM_ACCESS_PATH, 'utf8'));
+    allow = Array.isArray(a.allowFrom) ? a.allowFrom.length : 0;
+    const now = Date.now();
+    pending = Object.entries(a.pending || {}).filter(([, p]) => typeof p.expiresAt !== 'number' || p.expiresAt > now).map(([code, p]) => ({ code, sender_id: p.senderId }));
+  } catch { /* no file yet: nobody has written to the bot */ }
+  sendJSON(res, 200, { ok: true, token: phoneTokenSaved(), launch: phoneLaunchState(), paired: allow, pending, paused: fs.existsSync(path.join(config.hub || '', '.phone-off')) });
+}
+
+// POST /api/phone/start -- plugin installed, script copied to ~/.shufi/phone, LaunchAgent loaded.
+async function handlePhoneStart(req, res) {
+  if (!IS_MAC) return sendJSON(res, 400, { ok: false, error: 'This button is for the Mac. On other computers, start a Claude Code session with --channels in a terminal.' });
+  if (!phoneTokenSaved()) return sendJSON(res, 400, { ok: false, error: 'Save the bot token first.' });
+  const steps = [];
+  const m = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
+  const i = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
+  if (!(m.ok || looksAlreadyDone(m.output)) || !(i.ok || looksAlreadyDone(i.output))) {
+    return sendJSON(res, 500, { ok: false, error: 'Could not add the Telegram connector: ' + String(i.output || i.error || m.output || m.error || '').slice(0, 300) });
+  }
+  steps.push('connector');
+  try {
+    fs.mkdirSync(PHONE_DIR, { recursive: true });
+    const script = path.join(PHONE_DIR, 'shufi-phone.sh');
+    fs.copyFileSync(path.join(PLUGIN_ROOT, 'bridge', 'shufi-phone.sh'), script);
+    fs.chmodSync(script, 0o755);
+    fs.mkdirSync(path.dirname(PHONE_PLIST), { recursive: true });
+    fs.rmSync(path.join(config.hub || os.homedir(), '.phone-off'), { force: true });
+    const plist = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n'
+      + '  <key>Label</key><string>' + PHONE_LABEL + '</string>\n'
+      + '  <key>ProgramArguments</key><array><string>/bin/sh</string><string>' + xmlEsc(script) + '</string></array>\n'
+      + '  <key>EnvironmentVariables</key><dict><key>HOME</key><string>' + xmlEsc(os.homedir()) + '</string></dict>\n'
+      + '  <key>RunAtLoad</key><true/>\n'
+      + '  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>\n'
+      + '  <key>ThrottleInterval</key><integer>30</integer>\n'
+      + '  <key>ProcessType</key><string>Background</string>\n'
+      + '  <key>StandardOutPath</key><string>' + xmlEsc(path.join(PHONE_DIR, 'launchd.log')) + '</string>\n'
+      + '  <key>StandardErrorPath</key><string>' + xmlEsc(path.join(PHONE_DIR, 'launchd.log')) + '</string>\n'
+      + '</dict>\n</plist>\n';
+    fs.writeFileSync(PHONE_PLIST, plist);
+    steps.push('files');
+  } catch (e) {
+    return sendJSON(res, 500, { ok: false, error: 'Could not write the startup file: ' + e.message });
+  }
+  const dom = 'gui/' + process.getuid();
+  runCommand('launchctl', ['bootout', dom + '/' + PHONE_LABEL]); // fine if it was not loaded
+  const b = runCommand('launchctl', ['bootstrap', dom, PHONE_PLIST]);
+  if (!b.ok) {
+    const l = runCommand('launchctl', ['load', '-w', PHONE_PLIST]);
+    if (!l.ok) return sendJSON(res, 500, { ok: false, error: 'macOS would not start it: ' + String(b.output || b.error || '').slice(0, 300) });
+  }
+  steps.push('started');
+  sendJSON(res, 200, { ok: true, steps, launch: phoneLaunchState() });
+}
+
+// POST /api/phone/stop -- pause or remove it for good.
+async function handlePhoneStop(req, res) {
+  if (!IS_MAC) return sendJSON(res, 400, { ok: false, error: 'Mac only' });
+  runCommand('launchctl', ['bootout', 'gui/' + process.getuid() + '/' + PHONE_LABEL]);
+  fs.rmSync(PHONE_PLIST, { force: true });
+  sendJSON(res, 200, { ok: true, launch: phoneLaunchState() });
+}
+
+// POST /api/phone/approve { code } -- the same file changes /telegram:access pair <code> makes.
+async function handlePhoneApprove(req, res) {
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJSON(res, 400, { ok: false, error: 'invalid JSON' }); }
+  const code = String(body.code || '').trim();
+  if (!/^[A-Za-z0-9]{4,12}$/.test(code)) return sendJSON(res, 400, { ok: false, error: 'that is not a pairing code' });
+  let a;
+  try { a = JSON.parse(fs.readFileSync(TELEGRAM_ACCESS_PATH, 'utf8')); } catch { return sendJSON(res, 404, { ok: false, error: 'Nobody has written to the bot yet.' }); }
+  const p = (a.pending || {})[code];
+  if (!p || (typeof p.expiresAt === 'number' && p.expiresAt < Date.now())) return sendJSON(res, 404, { ok: false, error: 'That code is not waiting any more. Send the bot another message for a new one.' });
+  a.allowFrom = Array.isArray(a.allowFrom) ? a.allowFrom : [];
+  if (!a.allowFrom.includes(p.senderId)) a.allowFrom.push(p.senderId);
+  delete a.pending[code];
+  const dir = path.dirname(TELEGRAM_ACCESS_PATH);
+  fs.writeFileSync(TELEGRAM_ACCESS_PATH, JSON.stringify(a, null, 2) + '\n', { mode: 0o600 });
+  fs.mkdirSync(path.join(dir, 'approved'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'approved', String(p.senderId)), String(p.chatId == null ? p.senderId : p.chatId));
+  sendJSON(res, 200, { ok: true, paired: a.allowFrom.length });
 }
 
 // POST /api/telegram-token { value } -- writes the bot token where the official
