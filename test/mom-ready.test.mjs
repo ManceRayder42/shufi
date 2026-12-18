@@ -102,3 +102,34 @@ test('Install Shufi.command: English by default, offers Hebrew before installing
   assert.match(r.stdout, /Nothing was installed/);
   assert.deepEqual(fs.readdirSync(home), [], 'nothing written anywhere');
 });
+
+test('start-here: finds her existing projects, writes the index once, lists new projects, never overwrites', () => {
+  const fx = fixture();
+  run(fx, ['setup']);
+  const hub = path.join(fx.home, 'Jarvis');
+  const a = path.join(fx.home, 'Documents', 'garden'); const b = path.join(fx.home, 'Documents', 'recipes');
+  fs.mkdirSync(a, { recursive: true }); fs.mkdirSync(b, { recursive: true });
+  fs.writeFileSync(path.join(b, 'CLAUDE.md'), '# recipes\n');
+  fs.writeFileSync(path.join(fx.home, '.claude.json'), JSON.stringify({ projects: { [a]: {}, '/tmp/scratch': {}, [fx.home]: {}, [path.join(fx.home, 'gone')]: {} } }));
+  const sess = path.join(fx.home, '.claude', 'projects', '-x'); fs.mkdirSync(sess, { recursive: true });
+  fs.writeFileSync(path.join(sess, 's.jsonl'), JSON.stringify({ type: 'user', cwd: b }) + '\n');
+  const script = path.join(ROOT, 'skills', 'start-here', 'scripts', 'projects.mjs');
+  const go = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { PATH: fx.bin, HOME: fx.home } });
+  const r = go();
+  assert.match(r.stdout, /Found 2 project\(s\)/, r.stdout + r.stderr);
+  const idx = fs.readFileSync(path.join(hub, 'projects', 'index.md'), 'utf8');
+  assert.match(idx, /\*\*garden\*\*/); assert.match(idx, /\*\*recipes\*\*.*has a CLAUDE\.md/);
+  assert.ok(!/scratch|gone/.test(idx), 'temp and missing folders are not listed');
+  assert.ok(fs.existsSync(path.join(hub, '.start-here-done')));
+  const mem = fs.readFileSync(path.join(hub, 'MEMORY.md'), 'utf8');
+  assert.equal((mem.match(/projects\/index\.md/g) || []).length, 1);
+  go(); assert.equal((fs.readFileSync(path.join(hub, 'MEMORY.md'), 'utf8').match(/projects\/index\.md/g) || []).length, 1, 'second run adds no second line');
+  const n = go('--new', 'My shop');
+  assert.match(n.stdout, /Created ~\/Jarvis\/projects\/My-shop/);
+  fs.writeFileSync(path.join(hub, 'projects', 'My-shop', 'CLAUDE.md'), 'EDITED');
+  assert.match(go('--new', 'My shop').stdout, /Already there, left as is/);
+  assert.equal(fs.readFileSync(path.join(hub, 'projects', 'My-shop', 'CLAUDE.md'), 'utf8'), 'EDITED');
+  assert.match(fs.readFileSync(path.join(hub, 'projects', 'index.md'), 'utf8'), /## Created here\n- \*\*My-shop\*\*/);
+  go(); assert.match(fs.readFileSync(path.join(hub, 'projects', 'index.md'), 'utf8'), /My-shop/, 'a refresh keeps what was created');
+  assert.match(fs.readFileSync(path.join(hub, 'CLAUDE.md'), 'utf8'), /\.start-here-done/, 'the Jarvis folder tells Claude to run start-here on the first chat');
+});
