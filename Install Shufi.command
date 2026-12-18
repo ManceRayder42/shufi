@@ -4,8 +4,9 @@
 # It explains in English what will happen, asks for a visible yes, then runs install.sh from
 # this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
 # Nothing is installed before the yes. No sudo.
-# English by default. Hebrew only when asked: run it with SHUFI_LANG=he; then every line here,
-# the setup messages and the page are Hebrew. There is one installer; no separate Hebrew file.
+# English by default. Hebrew only when asked: the macOS window has an "עברית" button, the Terminal
+# prompt accepts h, or run it with SHUFI_LANG=he; then every line here, the setup messages and the
+# page are Hebrew. There is one installer; no separate Hebrew file.
 #
 # Env (all optional): SHUFI_RAW_BASE (where install.sh comes from when this file is alone),
 # SHUFI_LANG=he, SHUFI_NO_DIALOG=1 (skip the macOS yes/no window).
@@ -62,14 +63,23 @@ if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osa
     b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
     q='להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. אם Claude Code לא מותקן אצלכם, נתקין אותו (ההתקנה הרשמית של Anthropic). אחר כך תתחברו עם חשבון Claude (מנוי Pro או Max).'
   else
-    b_no='Not now'; b_yes='Install'; title='Shufi'
+    b_no='Not now'; b_yes='Install'; title='Shufi'; b_he='עברית'
     q='Install Shufi now? It takes about 3 to 6 minutes. If Claude Code is not installed, it is installed too (Anthropic'"'"'s official installer). Then you sign in with your Claude account (Pro or Max subscription).'
   fi
-  r=$(osascript -e 'on run argv' \
-    -e 'display dialog (item 1 of argv) buttons {(item 2 of argv), (item 3 of argv)} default button 2 cancel button 1 with title (item 4 of argv) giving up after 600' \
-    -e 'end run' -- "$q" "$b_no" "$b_yes" "$title" 2>&1)
+  # English default; a third button lets a Hebrew speaker switch before anything is installed.
+  if he; then
+    r=$(osascript -e 'on run argv' \
+      -e 'display dialog (item 1 of argv) buttons {(item 2 of argv), (item 3 of argv)} default button 2 cancel button 1 with title (item 4 of argv) giving up after 600' \
+      -e 'end run' -- "$q" "$b_no" "$b_yes" "$title" 2>&1)
+  else
+    r=$(osascript -e 'on run argv' \
+      -e 'display dialog (item 1 of argv) buttons {(item 2 of argv), (item 5 of argv), (item 3 of argv)} default button 3 cancel button 1 with title (item 4 of argv) giving up after 600' \
+      -e 'end run' -- "$q" "$b_no" "$b_yes" "$title" "$b_he" 2>&1)
+  fi
   case $r in
-    *"button returned:$b_yes"*) case $r in *'gave up:true'*) ;; *) yes=1 ;; esac ;;
+    *'gave up:true'*) ;;
+    *"button returned:$b_yes"*) yes=1 ;;
+    *'button returned:עברית'*) yes=1; SHUFI_LANG=he; export SHUFI_LANG ;;
     *'-128'*) yes=cancel ;;
   esac
 fi
@@ -77,11 +87,14 @@ if [ "$yes" = 0 ]; then
   if he; then
     printf '  כדי להתחיל לחצו Enter. כדי לבטל סגרו את החלון הזה.\n\n  > '
   else
-    printf '  Press Enter to start. To cancel, close this window.\n\n  > '
+    printf '  Press Enter to start. For Hebrew, type h and press Enter. To cancel, close this window.\n\n  > '
   fi
   ans=""
   if IFS= read -r ans; then
-    case $ans in '' | y | Y | yes | YES | Yes | כן | כ) yes=1 ;; esac
+    case $ans in
+      '' | y | Y | yes | YES | Yes | כן | כ) yes=1 ;;
+      h | H | he | HE | He | עברית) yes=1; SHUFI_LANG=he; export SHUFI_LANG ;;
+    esac
   fi
 fi
 if [ "$yes" != 1 ]; then

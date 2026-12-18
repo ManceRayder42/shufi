@@ -90,3 +90,15 @@ test('git: on a Mac, the developer-tools stub at /usr/bin/git counts as missing 
   assert.match(s, /\/usr\/bin\/git[\s\S]{0,200}xcode-select/);
   assert.match(s, /hasCommand\('git'\) \? runCommand\('git', \['--version'\]\)/);
 });
+
+test('Install Shufi.command: English by default, offers Hebrew before installing anything, "n" installs nothing', () => {
+  const cmd = path.join(ROOT, 'Install Shufi.command');
+  const src = fs.readFileSync(cmd, 'utf8');
+  assert.match(src, /For Hebrew, type h/);
+  assert.match(src, /button returned:עברית/);
+  assert.match(src, /h \| H \| he \| HE \| He \| עברית\) yes=1; SHUFI_LANG=he/);
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-cmd-')));
+  const r = spawnSync('sh', [cmd], { input: 'n\n', encoding: 'utf8', env: { PATH: '/usr/bin:/bin', HOME: home, SHUFI_NO_DIALOG: '1', SHUFI_NO_CLEAR: '1' } });
+  assert.match(r.stdout, /Nothing was installed/);
+  assert.deepEqual(fs.readdirSync(home), [], 'nothing written anywhere');
+});
