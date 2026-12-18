@@ -7,6 +7,27 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Two-click install on a Mac: the one yes in `Install Shufi.command` now also builds the second brain. The
+  launcher has `shufi start --quick` (no setup page): it installs what is missing, runs the Basics steps, prints
+  `Hub: <folder>`; the installer opens that folder in Finder and ends with two sentences about opening it in the
+  Claude app (Code tab, Open a folder). The setup page is still there with `shufi start`.
+- The installer's yes window has an "עברית" button and its Terminal prompt accepts `h`: Hebrew by choice, English stays the default.
+- New installs use a folder named `Jarvis` in the home folder; an existing `~/jarvis-hub` keeps being used.
+- The Basics button (and `agent.mjs setup`) now builds the whole second brain (`knowledge/`, `raw/`, `wiki/`, the
+  block in `~/.claude/CLAUDE.md` with a backup) by running the memory-setup script; before, that needed a
+  separate "set up memory" in Claude. The memory folder also gets a `CLAUDE.md`, so a chat opened in it runs the new
+  `start-here` skill first.
+- `start-here` skill: finds the projects you already work on (folders Claude Code has used, names only), writes
+  `projects/index.md` and one line in `MEMORY.md`, reports what is connected, and creates new projects ("new project <name>").
+- The setup page's last step shows the Claude app steps (Code tab, project folder, restart) before the Terminal ones.
+- `test/mom-ready.test.mjs`: a user with their own skills, settings, CLAUDE.md and MCP config presses Basics twice; nothing of theirs changes.
+
+### Fixed
+
+- On a Mac without Apple's developer tools, `/usr/bin/git` is a stub that opens an install window. Setup now counts it as missing and never runs it.
+
+### Added earlier in this release
+
 - Security checks for contributors: `npm run scan:skills` scans every shipped skill with NVIDIA SkillSpector
   (static, no model) and fails only on high-signal findings, with reviewed exceptions in
   `scripts/skill-scan-allowlist.json` and a pinned CI workflow; `test/memory-poisoning.test.mjs` pins how the

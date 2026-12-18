@@ -32,10 +32,14 @@ computer has none.
 1. Download the ZIP: [github.com/ManceRayder42/shufi](https://github.com/ManceRayder42/shufi) > green **Code** button > **Download ZIP**, then double-click the ZIP to unpack it.
 2. Open the unpacked folder and double-click **`Install Shufi.command`**.
 
-A Terminal window opens, explains what will happen and about how long it takes (3 to 6 minutes, mostly
-downloads), and asks for your yes before it installs anything. At the end it says you can close the
-window, and the setup page is open in your browser. Everything is in English. Hebrew is there when you
-ask for it: the language button on the setup page, `shufi start --he`, or `SHUFI_LANG=he` (see the Hebrew section at the bottom).
+That is the whole install: two clicks. A Terminal window opens, explains what will happen and about how
+long it takes (3 to 6 minutes, mostly downloads), and asks for your yes (one window, one button) before it
+installs anything. It then installs Shufi, creates a folder named **Jarvis** in your home folder (your second
+brain, no Obsidian needed), connects the free helper tools, opens the folder in Finder and tells you what to
+do next in two sentences. If Claude Code is not signed in, a sign-in page opens once. Everything is in
+English; the yes window has a Hebrew button, and the Terminal prompt accepts `h`, to do all of it in Hebrew
+(also `SHUFI_LANG=he`, see the Hebrew section at the bottom). The setup page, where you pick skills and tools
+one by one, is still there any time with `shufi start`.
 
 If macOS says the file "cannot be opened" because it is from an unidentified developer: on recent
 macOS open **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to the
@@ -91,18 +95,21 @@ Shufi lives in your Claude configuration folder, and the Claude app (the **Code*
 in Terminal read the same one, so there is nothing to install twice.
 
 1. Open the Claude app and click the **Code** tab at the top.
-2. Under the message box, click the project folder and choose **Open a folder**. Pick your second brain
-   folder: `jarvis-hub` inside your home folder (the setup page's last step shows the exact path and a copy
-   button). Any folder works, because the memory loads everywhere, but this one lets Claude save notes
-   straight into it.
-3. Start a new chat. If the app was already open during setup, quit it completely first (`⌘Q`) and open it
-   again, so it loads Shufi.
-4. At the end of a chat, say "done". That is how it remembers.
+2. Under the message box, click the project folder and choose **Open a folder**. Pick the **Jarvis** folder
+   in your home folder: the installer already opened it in Finder for you. (The Claude app has no way to be
+   told a folder from outside, so this one click is yours.) Any folder works, because the memory loads
+   everywhere, but this one lets Claude save notes straight into it.
+3. Start a new chat and say hello. If the app was already open during setup, quit it completely first
+   (`⌘Q`) and open it again, so it loads Shufi. In the Jarvis folder the first chat finds the projects you
+   already have, builds an index of them, and tells you in a few lines what is connected.
+4. Say "new project <name>" any time to make a folder for a new project in there.
+5. At the end of a chat, say "done". That is how it remembers.
 
 What the second brain is: one folder of plain text files, no Obsidian needed. `MEMORY.md` is the index Claude
 reads at the start of every chat; `raw/` is an inbox for anything unsorted, `wiki/` holds short articles you
-keep, `knowledge/` holds subject reference packs. The one big Basics button in the setup page builds all of
-it; running it again changes nothing.
+keep, `knowledge/` holds subject reference packs, `projects/` lists your projects. The installer builds all of
+it (the setup page's Basics button does the same); running it again changes nothing. A computer that already has
+the older `~/jarvis-hub` keeps using it.
 
 **Already use Claude with your own skills, settings and CLAUDE.md?** Shufi is added next to them:
 
@@ -265,6 +272,20 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 ## עברית
 
 <div dir="rtl" lang="he">
+
+**התקנה ב-Mac, בכמה צעדים:**
+
+1. מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**) ופותחים אותו בלחיצה כפולה.
+2. לוחצים לחיצה כפולה על **`Install Shufi.command`**. אם macOS חוסם: הגדרות המערכת, אבטחה ופרטיות, **Open Anyway**, ושוב לחיצה כפולה.
+3. בחלון הקטן שנפתח לוחצים על **עברית** (זה מעביר את כל ההתקנה לעברית).
+4. מחכים כמה דקות. אם נפתח דף התחברות, מתחברים עם חשבון Claude (צריך מנוי Pro או Max).
+5. בסוף נפתחת בפיינדר תיקייה בשם **Jarvis**: זה המוח השני שלכם, בלי Obsidian.
+6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה Jarvis.
+7. אם Claude היה פתוח, סוגרים אותו לגמרי (⌘Q) ופותחים שוב, ואז כותבים לו שלום.
+8. בשיחה הראשונה הוא מכיר את הפרויקטים שכבר יש לכם ובונה להם אינדקס. אפשר לכתוב "פרויקט חדש <שם>".
+9. בסוף כל שיחה כותבים "done" כדי שיזכור.
+
+פרטים נוספים:
 
 **התקנה ב-Mac:** מורידים את ה-ZIP (כפתור **Code** הירוק, ואז **Download ZIP**), פותחים אותו, ולוחצים
 לחיצה כפולה על **`Install Shufi.command`**. נפתח חלון (באנגלית) שמסביר מה יקרה ובערך כמה זמן זה לוקח, ושואל
