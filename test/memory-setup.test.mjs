@@ -246,9 +246,13 @@ test('qmd: found on PATH prints the optional index command, absent prints one in
   assert.match(no.out, /qmd not found .*npm install -g @tobilu\/qmd/);
 });
 
-test('the always-on block stays small (at most 600 bytes with a long hub path)', () => {
+test('the always-on block stays small (at most 1000 bytes with a long hub path) and carries the can-do rule', () => {
   const b = buildBlock('/Users/someone/Documents/my-long-folder-name/jarvis-hub');
-  assert.ok(Buffer.byteLength(b) <= 600, String(Buffer.byteLength(b)));
+  assert.ok(Buffer.byteLength(b) <= 1000, String(Buffer.byteLength(b)));
+  assert.match(b, /try two workarounds/);
+  assert.match(b, /claude -p --chrome/);
+  assert.match(b, /you can, do it/);
+  assert.match(b, /never send them to BotFather/);
   assert.match(b, /MUST read .*knowledge\/index\.md/);
 });
 

@@ -7,6 +7,7 @@
 #                                             named Jarvis, with the same steps as the page's Basics button)
 #   shufi doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
 #   shufi update                             update this launcher and the plugin
+#   shufi telegram [--name <bot name>]       make the Telegram bot itself (through your signed-in Chrome), save its key, phone link on
 #   shufi host <codex|cursor> [args]         wire Codex CLI or Cursor to the memory (--uninstall undoes it)
 #   shufi node                               print the Node.js it would use (installs it if needed)
 #   shufi uninstall-runtime                  delete the private Node.js copy (~/.shufi/runtime)
@@ -588,6 +589,13 @@ cmd_start() {
   exec "$NODE" "$PLUGIN_ROOT/setup/server.mjs"
 }
 
+# `telegram`: Shufi makes the Telegram bot itself (Claude drives BotFather in the person's signed-in Chrome),
+# saves its key and turns the phone link on. It is the command line twin of the setup page's "Make my bot".
+cmd_telegram() {
+  start_prepare
+  "$NODE" "$PLUGIN_ROOT/setup/agent.mjs" telegram "$@"
+}
+
 cmd_node() {
   ensure_node
   printf '%s\n' "$NODE"
@@ -778,6 +786,7 @@ usage: shufi <command>
                                       --he: messages and the setup page in Hebrew)
   doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
   update                             update this launcher and the plugin
+  telegram [--name <bot name>]       make the Telegram bot itself (through your signed-in Chrome) and turn the phone link on
   host <codex|cursor> [options]      wire Codex CLI or Cursor to the Shufi memory
   host <codex|cursor> --uninstall    undo that
   node                               print the Node.js this launcher uses
@@ -794,6 +803,7 @@ main() {
     doctor) cmd_doctor "$@" ;;
     update) cmd_update ;;
     host) cmd_host "$@" ;;
+    telegram) cmd_telegram "$@" ;;
     node) cmd_node ;;
     uninstall-runtime) cmd_uninstall_runtime ;;
     help | -h | --help) usage ;;

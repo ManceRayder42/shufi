@@ -17,6 +17,12 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- A short "can-do" rule in what Shufi ships: before saying "I can't" or "blocked", Claude tries two workarounds (a
+  fresh `claude -p --chrome` that drives the person's own browser, another tool or route), reports a blocker only
+  with what it tried and the one thing that unblocks it, and does what the person says it can do. It is one
+  line in the always-on block of `~/.claude/CLAUDE.md` (refreshed by the Basics button; the block cap went from
+  600 to 1,000 bytes) and a short section in the memory template's `working-rules.md`; the same block says
+  to run `shufi telegram` instead of sending the person to BotFather. New launcher command `shufi telegram`.
 - Shufi makes the Telegram bot itself. The phone step has a **Make my bot** button (and `node setup/agent.mjs
   telegram` does the same from a terminal): a fresh `claude -p --chrome` process drives @BotFather in Telegram Web
   in the person's own signed-in Chrome (/newbot, a name, a random free username with retries), the server checks the

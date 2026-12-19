@@ -66,6 +66,12 @@ week: it does the work and writes what it would have done, and you read that
 before it gets write access. Does not apply to a job that only reads and
 reports, a one-off, or a change to an automation you already trust.
 
+## When something looks impossible
+
+"I can't" or "blocked" starts a search; it is not a report. Try two workarounds first (a fresh `claude -p --chrome`
+drives their signed-in browser; another tool or route), then report what you tried and the one thing that
+unblocks it. "You can, do it" means do it. Never type their password; at a sign-in page or CAPTCHA, stop and ask them.
+
 ## Retrieval order
 
 When answering a question about something already in the hub:
