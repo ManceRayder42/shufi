@@ -331,6 +331,8 @@ export function buildBlock(hub) {
     `- Hub: ${hub} (MEMORY.md loads at start). MUST read ${path.join(hub, 'knowledge', 'index.md')} before a task on a subject; check ${path.join(hub, 'wiki', 'index.md')} before web search.`,
     '- User corrects you: save one feedback rule in the hub (repeat: violations +1); "undo" deletes it.',
     '- Remembered paths, versions and "X is broken" may be stale: verify first.',
+    '- Before you say "I can\'t" or "blocked": try two workarounds (e.g. a fresh `claude -p --chrome` that drives their signed-in browser; another tool or route). Report a blocker only with what you tried and the one thing that unblocks it. When they say "you can, do it", do it.',
+    '- Telegram: never send them to BotFather for a bot key. With their one yes, run the phone step of the `setup-for-me` plan: it makes the bot in their own Chrome.',
     END,
   ].join('\n') + '\n';
 }

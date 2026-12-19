@@ -17,6 +17,7 @@
 
 import http from 'node:http';
 import { computeLayers } from './layers.mjs';
+import { createBot, saveTelegramToken, tokenSaved, cleanDisplayName, EXTENSION_URL } from './botfather.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1212,6 +1213,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/phone/start') return await handlePhoneStart(req, res);
     if (req.method === 'POST' && url.pathname === '/api/phone/stop') return await handlePhoneStop(req, res);
     if (req.method === 'POST' && url.pathname === '/api/phone/approve') return await handlePhoneApprove(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/telegram/auto-create') return await handleTelegramAutoCreate(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/telegram/auto-status') return handleTelegramAutoStatus(req, res);
     if (req.method === 'GET' && url.pathname === '/api/skills') return handleSkillsList(req, res);
     if (req.method === 'GET' && url.pathname === '/api/goals') return sendJSON(res, 200, { ok: true, goals: GOALS });
     if (req.method === 'POST' && url.pathname === '/api/skills') return await handleSkillsSet(req, res);
@@ -1877,9 +1880,7 @@ function phoneLaunchState() {
   return { supported: true, loaded, running: loaded && /state = running/.test(r.output || ''), installed: fs.existsSync(PHONE_PLIST) };
 }
 
-function phoneTokenSaved() {
-  try { return /^TELEGRAM_BOT_TOKEN=.{10,}/m.test(fs.readFileSync(TELEGRAM_ENV_PATH, 'utf8')); } catch { return false; }
-}
+function phoneTokenSaved() { return tokenSaved(TELEGRAM_ENV_PATH); }
 
 function handlePhoneStatus(req, res) {
   let pending = [], allow = 0;
@@ -1991,22 +1992,49 @@ async function handleTelegramToken(req, res) {
   }
 
   try {
-    fs.mkdirSync(path.dirname(TELEGRAM_ENV_PATH), { recursive: true });
-    let lines = [];
-    if (fs.existsSync(TELEGRAM_ENV_PATH)) {
-      // Preserve anything else already in the file; only this key is ours.
-      lines = fs.readFileSync(TELEGRAM_ENV_PATH, 'utf8').split('\n')
-        .filter((l) => !/^TELEGRAM_BOT_TOKEN=/.test(l));
-    }
-    lines = lines.filter((l) => l.trim() !== '');
-    lines.push('TELEGRAM_BOT_TOKEN=' + value);
-    fs.writeFileSync(TELEGRAM_ENV_PATH, lines.join('\n') + '\n', { mode: 0o600 });
-    fs.chmodSync(TELEGRAM_ENV_PATH, 0o600);
+    saveTelegramToken(TELEGRAM_ENV_PATH, value);
   } catch (e) {
     return sendJSON(res, 500, { ok: false, error: 'could not save it: ' + e.message });
   }
 
   sendJSON(res, 200, { ok: true, saved: true, masked: '\u2022'.repeat(8) + value.slice(-4) });
+}
+
+// --- Shufi makes the Telegram bot itself (setup/botfather.mjs) ------------------------------------------
+// POST /api/telegram/auto-create { name? } starts it (one press = the person's yes) and answers at once;
+// the work takes about a minute. GET /api/telegram/auto-status says how it is going. Neither ever returns
+// the token: it goes from the Chrome session straight into the Telegram plugin's .env (mode 0600).
+// The only input taken from the page is a display name for the bot, cleaned to plain text; the username is
+// generated here, and the prompt, the flags and the paths are fixed.
+const telegramAuto = { state: 'idle', username: '', retryAt: 0, retryAfter: 0, reason: '', extensionUrl: EXTENSION_URL };
+
+function autoView() {
+  const v = { ok: true, state: telegramAuto.state, username: telegramAuto.username || undefined, reason: telegramAuto.reason || undefined, extensionUrl: EXTENSION_URL };
+  if (telegramAuto.state === 'rate_limited') v.retryAfter = Math.max(0, Math.ceil((telegramAuto.retryAt - Date.now()) / 1000));
+  if (telegramAuto.state === 'idle' && phoneTokenSaved()) v.state = 'already';
+  return v;
+}
+
+function handleTelegramAutoStatus(req, res) { sendJSON(res, 200, autoView()); }
+
+async function handleTelegramAutoCreate(req, res) {
+  let ask;
+  try { ask = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJSON(res, 400, { ok: false, error: 'invalid JSON' }); }
+  if (telegramAuto.state === 'running') return sendJSON(res, 409, { ...autoView(), ok: false, error: 'already running' });
+  if (phoneTokenSaved()) { telegramAuto.state = 'idle'; return sendJSON(res, 200, { ...autoView(), state: 'already' }); }
+  if (telegramAuto.state === 'rate_limited' && telegramAuto.retryAt > Date.now()) return sendJSON(res, 429, { ...autoView(), ok: false, error: 'BotFather asked to wait' });
+  telegramAuto.state = 'running'; telegramAuto.username = ''; telegramAuto.reason = '';
+  const apiBase = process.env.SHUFI_TELEGRAM_API || 'https://api.telegram.org';
+  const fetchFn = (u, o) => fetch(u.replace('https://api.telegram.org', apiBase), o);
+  createBot({
+    displayName: cleanDisplayName(ask.name), envPath: TELEGRAM_ENV_PATH, fetchFn,
+    onTick: () => { lastHeartbeat = Date.now(); },   // a minute of waiting is not an idle page
+  }).then((r) => {
+    telegramAuto.state = r.status; telegramAuto.reason = r.reason || '';
+    if (r.status === 'ok') telegramAuto.username = r.username || '';
+    if (r.status === 'rate_limited') { telegramAuto.retryAfter = r.retryAfter || 0; telegramAuto.retryAt = Date.now() + (r.retryAfter || 3600) * 1000; }
+  }).catch(() => { telegramAuto.state = 'error'; telegramAuto.reason = 'crashed'; });
+  sendJSON(res, 202, autoView());
 }
 
 function shutdown(code) {

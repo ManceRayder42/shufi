@@ -15,7 +15,10 @@ Nothing leaves your machine.
 - **No network calls** from the hook or the setup server. The only code here
   that reaches the internet is a skill you explicitly enable and invoke
   (`defuddle` fetches a URL you give it; `research-notebook` talks to
-  NotebookLM; `media-gen` calls fal.ai with your own key).
+  NotebookLM; `media-gen` calls fal.ai with your own key; `browser-image` drives your own Chrome to a site you
+  name; "Make my bot" runs a Claude session that drives Telegram Web in your Chrome, so Claude, and therefore
+  Anthropic, sees the new bot's key; it is then checked with `api.telegram.org` and saved with mode 0600,
+  and the child session has only the Chrome tools and keeps no transcript).
 - **Memory stays in your hub directory.** It is read into your own Claude Code
   session context and written back by `/done`. It is not uploaded anywhere.
 
