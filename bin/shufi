@@ -260,8 +260,8 @@ install_runtime() {
   rm -rf "$WORK"
   mkdir -p "$WORK/x" || die 4 "cannot create $WORK"
 
-  say2 'מורידים רכיב עזר קטן ש-שופי צריך (כ-60 מגה, בערך 1 עד 3 דקות). הוא נשמר רק בתיקייה ~/.shufi, ושום דבר אחר במחשב לא משתנה. אפשר לחכות בנחת.' \
-       "Downloading a small helper program Shufi needs (about 60 MB, roughly 1 to 3 minutes). It is kept only in ~/.shufi; nothing else on this computer changes. Please wait."
+  say2 'מורידים כלי עזר קטן (כ-60 מגה, בערך 1 עד 3 דקות).' \
+       "Downloading a small helper (about 60 MB, roughly 1 to 3 minutes)."
   say "(technical: official Node.js $NODE_VERSION $P_OS-$P_ARCH from nodejs.org into $RUNTIME_DIR; none found at version $NODE_MIN_MAJOR or newer)"
   fetch "$dist/$NODE_VERSION/$file" "$WORK/$file" progress || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/$file)" "download failed: $dist/$NODE_VERSION/$file"
   fetch "$dist/$NODE_VERSION/SHASUMS256.txt" "$WORK/SHASUMS256.txt" || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/SHASUMS256.txt)" "download failed: $dist/$NODE_VERSION/SHASUMS256.txt"
@@ -276,11 +276,8 @@ install_runtime() {
   if [ -n "$pin" ] && [ "$got" != "$pin" ]; then
     die 4 "CHECKSUM MISMATCH for $file: the download is $got, the hash pinned in this launcher is $pin. Nothing was installed."
   fi
-  if [ -n "$pin" ]; then
-    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית ולערך שקבוע בשופי)" "Checked that the download is genuine and unchanged (sha256 $got matches the official list and the value built into Shufi)."
-  else
-    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית)" "Checked that the download is genuine (sha256 $got matches the official list; no value built into Shufi for $NODE_VERSION)."
-  fi
+  say2 "ההורדה נבדקה." "Download checked."
+  say "(technical: sha256 $got matches the official list${pin:+ and the value built into Shufi})"
 
   tar -xzf "$WORK/$file" -C "$WORK/x" || die 4 "could not unpack $file"
   [ -x "$WORK/x/$base/bin/node" ] || die 4 "$file does not contain $base/bin/node"
@@ -291,7 +288,8 @@ install_runtime() {
   mv "$WORK/x/$base" "$RUNTIME_DIR/node-$NODE_VERSION" || die 4 "cannot move Node.js into $RUNTIME_DIR"
   rm -rf "$WORK"
   WORK=""
-  say2 "רכיב העזר מוכן." "The helper program is ready ($RUNTIME_DIR/node-$NODE_VERSION)."
+  say2 "כלי העזר מוכן." "The helper is ready."
+  say "(technical: Node.js $NODE_VERSION in $RUNTIME_DIR/node-$NODE_VERSION)"
 }
 
 ensure_node() {
