@@ -5,6 +5,30 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added (Install-all with Telegram)
+
+- bun is installed by Shufi itself: `shufi bun` (and the setup page's Install button for it) downloads the pinned
+  official release `bun-v1.5.0` for darwin-aarch64 or darwin-x64 from github.com/oven-sh/bun/releases, checks its
+  SHA-256 against the release's `SHASUMS256.txt` and the value pinned in `bin/shufi`, and unpacks it into
+  `~/.shufi/bun/bin` (the phone LaunchAgent already looks there). No sudo, no Homebrew, no `curl | sh`. `NOTICE.md`
+  records bun's licence (MIT, with LGPL-2 JavaScriptCore) from the upstream raw `LICENSE.md`.
+- Telegram in Install-all. When Chrome and the Claude in Chrome extension are already installed, the yes window of
+  `Install Shufi.command` says it will also create a Telegram bot, and the same yes runs
+  `shufi start --quick --telegram`: bun, the BotFather driver, then the setup page opens on the phone step. If Telegram
+  Web is not signed in, Shufi opens it once and retries every 30 seconds for up to 10 minutes (no button), then turns
+  the phone LaunchAgent on, and brings the page forward when the pairing code is waiting; the person presses
+  "Yes, that is my code". Nothing about Telegram can block the install: any failure ends in one line and the page's
+  "Make my bot" button. New: `POST /api/telegram/auto-create { install_all: true }` (states `waiting_login`, `no_bun`,
+  `phone_failed`), `?step=phone` on the page, `shufi telegram --all`, `docs/human-steps.md`, two "where to click"
+  drawings in `setup/assets/guide/`.
+- `CLAUDE.md` and a CONTRIBUTING section: the install standard (agents do everything possible; one yes plus at most
+  3 human steps; minimal text; a short visual and automatic detection for each human step).
+
+### Changed (install text)
+
+- The installer's terminal text, yes window and finish message are much shorter, as are the Node.js download lines and
+  three Telegram page strings; technical detail moved to log lines.
+
 ### Changed
 
 - `media-gen` (needs a paid fal.ai key) is now really off by default: its folder moved from `skills/` (always

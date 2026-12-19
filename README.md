@@ -32,11 +32,12 @@ computer has none.
 1. Download the ZIP: [github.com/ManceRayder42/shufi](https://github.com/ManceRayder42/shufi) > green **Code** button > **Download ZIP**, then double-click the ZIP to unpack it.
 2. Open the unpacked folder and double-click **`Install Shufi.command`**.
 
-That is the whole install: two clicks. A Terminal window opens, explains what will happen and about how
-long it takes (3 to 6 minutes, mostly downloads), and asks for your yes (one window, one button) before it
-installs anything. It then installs Shufi, creates a folder named **Jarvis** in your home folder (your second
-brain, no Obsidian needed), connects the free helper tools, opens the folder in Finder and tells you what to
-do next in two sentences. If Claude Code is not signed in, a sign-in page opens once. Everything is in
+That is the whole install: two clicks. A Terminal window opens, says in a few lines what will happen, and
+asks for your yes (one window, one button) before it installs anything. It then installs Shufi, creates a folder
+named **Jarvis** in your home folder (your second brain, no Obsidian needed), connects the free helper tools,
+opens the folder and tells you what to do next in one sentence. If Claude Code is not signed in, a sign-in page
+opens once. If Chrome with the Claude in Chrome extension is already there, the same yes window also says it
+will create a Telegram bot for you (see Telegram below). Everything is in
 English; the yes window has a Hebrew button, and the Terminal prompt accepts `h`, to do all of it in Hebrew
 (also `SHUFI_LANG=he`, see the Hebrew section at the bottom). The setup page, where you pick skills and tools
 one by one, is still there any time with `shufi start`.
@@ -126,7 +127,20 @@ the older `~/jarvis-hub` keeps using it.
 **Windows:** the double-click installer and `install.sh` are for macOS and Linux. On Windows, Claude's
 plugins are not available in WSL sessions of the Claude app, so Shufi is not supported there yet.
 
-**Telegram (optional, on a Mac):** run `shufi start`, open the "phone" step and press "Make my bot" (or run
+**Telegram in the double-click install (Mac):** when Chrome and the Claude in Chrome extension are already installed,
+the yes window adds "It also creates a Telegram bot for you, using your Chrome", and the same yes does it: Shufi
+downloads its own copy of `bun` (below), makes the bot, and opens the setup page on the phone step. If Telegram Web
+in your Chrome is not signed in, Shufi opens it once and waits up to 10 minutes while you sign in (QR code), then
+carries on by itself. The last step is yours: send `/start` to the bot and press "Yes, that is my code" on the page.
+Without Chrome or the extension nothing about Telegram is shown, and if anything goes wrong the install still
+finishes and the setup page keeps the "Make my bot" button for later.
+
+**`bun`:** the Telegram plugin runs on it. `shufi bun` (and the install above) downloads the pinned official release
+(`bun-v1.5.0`, from github.com/oven-sh/bun/releases), checks its SHA-256 against the release's `SHASUMS256.txt` and
+against the value built into the launcher, and unpacks it into `~/.shufi/bun`. No sudo, no Homebrew, nothing piped
+into a shell. Licence notes: `NOTICE.md`.
+
+**Telegram by hand (optional, on a Mac):** run `shufi start`, open the "phone" step and press "Make my bot" (or run
 `shufi telegram`): Claude drives @BotFather in your own signed-in Chrome, makes the bot, checks the key with Telegram and
 saves it (mode 0600, never shown), and turns the phone link on. It needs Chrome with the Claude in Chrome extension and
 you signed in to Telegram Web once; BotFather allows about 3 new bots a day. Claude sees the new key while it does this.
@@ -135,7 +149,7 @@ If any of that is missing you get the plain by-hand steps (open BotFather, send 
 in the background, so no Terminal window has to stay open, and it starts again after a restart. Then send `/start`
 to your bot: the page shows the code, you check that it is the same one the bot sent you in Telegram, and press
 "Yes, that is my code". Pairing is never approved from a chat message. "Turn off" removes it. Needs `bun`, which the
-step offers to install. Telegram lets only one program listen to a bot, so turn it on on one computer only.
+step installs (see above). Telegram lets only one program listen to a bot, so turn it on on one computer only.
 
 ## Works with Claude Code, Codex and Cursor
 
