@@ -203,6 +203,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Check security before I deploy" | What goes live is checked for leaks and open data, each problem with a fix | `security-check` (optional) |
 | "What's new in Claude Code?" | Only what matters to you; if nothing does, it stays quiet | `release-watch` (optional) |
 | "What did we decide about ...?" | The answer comes from your earlier sessions | `recall` (optional) |
+| "Make me an image of ... with my Gemini" | A picture saved in an images folder, made with your own Gemini or ChatGPT | `browser-image` (optional) |
 <!-- say-table:end -->
 
 ## It keeps your memory honest
@@ -340,6 +341,7 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 | "תבדוק אבטחה לפני שאני מעלה" | מה שעומד לעלות נבדק: סודות, הרשאות ומידע של משתמשים. כל בעיה עם תיקון | `security-check` (לא חובה) |
 | "מה חדש ב-Claude Code?" | תקבלו רק מה שרלוונטי לכם, ואם אין כלום, שקט | `release-watch` (לא חובה) |
 | "מה החלטנו בפעם הקודמת לגבי ...?" | התשובה מגיעה מהסשנים הקודמים שלכם | `recall` (לא חובה) |
+| "תיצור לי תמונה של ... עם ה-Gemini שלי" | תמונה שנשמרת בתיקיית images, ונוצרת ב-Gemini או ChatGPT שלכם | `browser-image` (לא חובה) |
 <!-- say-table-he:end -->
 
 ## More

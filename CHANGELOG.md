@@ -17,6 +17,13 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Two image options on the setup page, both off by default and in no bundle or install-all: **Images through your
+  own browser** (`browser-image`, original to this project): Claude Code's Chrome integration (`claude --chrome`)
+  types your prompt into the Gemini or ChatGPT website in your own signed-in Chrome and saves the picture, free
+  with the subscription or free tier you already have. It states its limits up front (needs Chrome and the
+  Claude in Chrome extension, you signed in, the site's own limits and terms, one image at a time) and always
+  ends in a fallback. **Higgsfield**: an external install card (copy two `claude plugin` commands; MIT, read from
+  the upstream LICENSE files; needs a Higgsfield account and its credits). `test/optional-media.test.mjs`.
 - Telegram without a Terminal window (Mac): the phone step's "Turn on" installs a login item (`ai.shufi.phone`,
   `bridge/shufi-phone.sh`) that keeps a Claude session with the Telegram channel running in the background and
   restarts it if it stops; the first pairing is a button on the page after the person checks the code matches

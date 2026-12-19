@@ -775,6 +775,53 @@
       "details": "Text-to-image, photo edits and style transfer through Gemini. Free tier available."
     },
     {
+      "id": "browser-image",
+      "name": "Images through your own browser (Gemini or ChatGPT)",
+      "description": "Makes an image on the Gemini or ChatGPT website, using your own signed-in Chrome",
+      "say": {
+        "en": ["Make me an image of ... with my Gemini","A picture saved in an images folder, made with your own Gemini or ChatGPT"],
+        "he": ["תיצור לי תמונה של ... עם ה-Gemini שלי","תמונה שנשמרת בתיקיית images, ונוצרת ב-Gemini או ChatGPT שלכם"]
+      },
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/browser-image/SKILL.md",
+      "license": "MIT",
+      "author": "Shufi project",
+      "note": "Original to this project; nothing borrowed. Uses Claude Code's own Chrome integration (claude --chrome), which needs Google Chrome and the Claude in Chrome extension, and you signed in to gemini.google.com or chatgpt.com. No API key. The site's own free-tier limits and terms apply; slower than an API. Not run end to end by the project on a real account yet.",
+      "requires": [],
+      "requires_tool": "Google Chrome + the Claude in Chrome extension, signed in to Gemini or ChatGPT",
+      "detect": null,
+      "default": false,
+      "category": "media",
+      "warn": {
+        "en": "Drives your own browser, one image at a time. Sites may limit this or forbid automation in their terms: use it for your own occasional images, never in bulk.",
+        "he": "עובד בתוך הדפדפן שלכם, תמונה אחת בכל פעם. אתרים עשויים להגביל את זה או לאסור אוטומציה בתנאי השימוש: לשימוש אישי מדי פעם, לא בכמויות."
+      },
+      "details": "Free with your existing Gemini or ChatGPT subscription or free tier: Claude types your prompt into the website in your signed-in Chrome and saves the picture. Needs the Claude in Chrome extension. If anything is missing it tells you the one fix and offers the other image options."
+    },
+    {
+      "id": "higgsfield",
+      "name": "Higgsfield (images, video, ads)",
+      "description": "Images, video, audio and ads through your own Higgsfield account",
+      "say": {
+        "en": ["Make a short video of ... with Higgsfield","An image or video made with your Higgsfield account and credits"],
+        "he": ["תיצור סרטון קצר של ... עם Higgsfield","תמונה או סרטון מהחשבון והקרדיטים שלכם ב-Higgsfield"]
+      },
+      "url": "https://github.com/higgsfield-ai/skills",
+      "license": "MIT",
+      "author": "Higgsfield AI",
+      "note": "Recommended external install, not bundled and never run by this page. Both the skills (higgsfield-ai/skills) and the CLI (higgsfield-ai/cli) are MIT ('Copyright (c) 2026 Higgsfield AI'), read from each repo's raw LICENSE file on 2026-12-19; skills at commit 27000402070db19d958789d05b3b52b6f4718d7c, marketplace 'higgsfield', plugin 'higgsfield'. The commands were not run here. Upstream's own install line pipes a script into sh with a /usr/local prefix; this card uses the plugin route instead, so nothing here needs sudo. The first time the skill runs it fetches the Higgsfield CLI itself and asks you to sign in (`higgsfield auth login`). The install commands carry no ref, so they follow upstream's default branch.",
+      "requires": [],
+      "requires_tool": null,
+      "detect": null,
+      "default": false,
+      "category": "media",
+      "warn": {
+        "en": "Needs a Higgsfield account; generating uses that account's credits, which are Higgsfield's pricing, not ours. Your prompts and images go to Higgsfield.",
+        "he": "צריך חשבון Higgsfield, והיצירה משתמשת בקרדיטים של החשבון לפי התמחור של Higgsfield, לא שלנו. ההנחיות והתמונות שלכם נשלחות ל-Higgsfield."
+      },
+      "install": ["claude plugin marketplace add higgsfield-ai/skills","claude plugin install higgsfield@higgsfield"],
+      "details": "Nine skills from Higgsfield AI for image, video, 3D and audio generation, ads, brand kits and thumbnails, run through the Higgsfield CLI with your own account. External install: copy the two commands. Uses Higgsfield's credits and sends your prompts to Higgsfield."
+    },
+    {
       "id": "research-last30days",
       "name": "last30days (what people say now)",
       "description": "Summarizes the last 30 days of posts on any topic",
