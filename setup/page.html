@@ -540,6 +540,7 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
 .cmd code{min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
 .msg{font-size:.8rem;line-height:1.35;min-height:0}
 .msg:empty{display:none}
+.guide{display:block;max-width:100%;width:520px;border-radius:12px;margin:8px 0}
 .msg.bad{color:#ff9b9b}.msg.ok{color:var(--ok)}
 :root[data-theme="light"] .msg.bad{color:#a32020}
 .spin{display:inline-block}
@@ -889,11 +890,12 @@ const I18N = {
     f_wLead: 'Connect to the shared team knowledge and code.', f_wFirst: 'Your first message to Claude', f_wFirstNote: 'Open Claude Code and paste this. It reads the team briefing and tells you where things stand.',
     f_pChoose: 'Optional. Pick where you want to talk to Claude when you are away from your desk.', f_pTgName: 'Telegram', f_pWaName: 'WhatsApp', f_pTgM: 'Works today. Takes a few minutes.', f_pSoon: 'Coming soon', f_pBack: 'Choose another app', f_pWaHead: 'WhatsApp is not available yet', f_pWaBody: 'Shufi can’t talk to you on WhatsApp yet, and nothing on this page connects to it. Telegram works today.', f_pWaBtn: 'Back to the choice',
     f_pg1: 'Open the Telegram app on your phone or computer. Tap the search box and type BotFather. Pick the one with the blue check mark.', f_pg2: 'Tap Start. Then send the message /newbot.', f_pg3: 'It asks for a name. Type any name, for example My Assistant, and send.', f_pg4: 'It asks for a username. It must end with bot, for example my_assistant_123_bot. If it says taken, try another.', f_pg5: 'It replies with a long line of numbers and letters under “Use this token”. Press and hold it, copy it, and paste it in the box below.', f_pgH: 'Step by step, in Telegram',
-    f_auto1: '1 · Let Shufi make the bot', f_auto1m: 'One press. Claude opens Telegram Web in your Chrome, talks to BotFather for you, makes a bot with a random name and saves its key. Needs Chrome with the Claude in Chrome extension, and you signed in to Telegram Web. About a minute. Claude sees the new bot key while it does this. If Chrome asks to allow Claude on web.telegram.org, press Allow.', f_autoB: 'Make my bot', f_autoRun: 'Working in your Chrome…', f_autoSaved: 'A bot key is saved.',
+    f_auto1: '1 · Let Shufi make the bot', f_auto1m: 'One press. Claude uses your Chrome to make the bot and saves its key (Claude sees the key while it does this). Needs Chrome with the Claude in Chrome extension, and Telegram Web signed in.', f_autoB: 'Make my bot', f_autoRun: 'Working in your Chrome…', f_autoSaved: 'A bot key is saved.',
     f_autoOk: 'Your bot is ready: @{0}. Its key is saved, and the phone link is next.', f_autoLogin: 'Telegram Web in your Chrome is not signed in. Open it, sign in once (the QR code on the page), then press the button again.', f_autoLoginB: 'Open Telegram Web',
     f_autoRate: 'Telegram only lets you make a few bots a day. Try again in about {0} minutes, or use the steps below.', f_autoNames: 'Every name we tried was taken. Press the button again for new ones.',
     f_autoNoChrome: 'This needs Google Chrome with the Claude in Chrome extension. Add the extension, then press the button again, or use the steps below.', f_autoNoChromeB: 'Get the extension', f_autoNoClaude: 'Could not find Claude Code to run this. Use the steps below.',
     f_autoBad: 'Telegram did not accept the key it got, so nothing was saved. Use the steps below.', f_autoErr: 'It did not work this time. The steps below always work.', f_autoBy: 'Or by hand:',
+    f_igRun: 'Making your Telegram bot…', f_igLogin: 'Sign in to Telegram in the tab that just opened. This continues by itself.', f_igPair: 'In Telegram, open @{0} and send /start.', f_igPair0: 'In Telegram, open your new bot and send /start.', f_igFail: 'Telegram did not finish. Press “Make my bot” below to try again.', f_igNoBun: 'The Telegram helper could not be installed. Press Install on the helper line below.', f_igGuide: 'Where to click',
     f_ph3: '3 · Turn on the phone link', f_ph3m: 'This keeps Claude listening in the background, with no window open. It starts again by itself after a restart.', f_ph3b: 'Turn on', f_ph3on: 'On. You can close Terminal windows, it keeps running.', f_ph3off: 'Turn off', f_ph3fail: 'It did not start: ',
     f_ph4: '4 · Say hello to your bot', f_ph4m: 'In Telegram, open your bot and send /start. The code appears here by itself.', f_ph4wait: 'Waiting for your message…', f_ph4code: 'Your bot sent you this code in Telegram. Is it the same one?', f_ph4yes: 'Yes, that is my code', f_ph4done: 'Connected. Write to your bot from your phone, it answers.', f_ph4none: 'Nothing yet. Send /start to your bot, then press this again.', f_ph4again: 'Look again',
     f_pLead: 'Optional. Message Claude from Telegram when you’re away from your desk, and talk to it instead of typing.', f_p1: '1 · Make a bot', f_p1m: 'In Telegram, message BotFather and send {0}.', f_p1b: 'Open BotFather', f_p2: '2 · Paste the token it gives you', f_p3: '3 · Connect it', f_p3m: 'Runs on this computer.', f_p4: '4 · Say hello to your bot', f_p4m: 'Send it any message, then press Check.', f_pAria: 'Telegram bot token', f_pLast: 'Last step: paste this into Claude Code:', f_pNone: 'Nothing yet. Send your bot a message first.', f_pKnow: 'One thing worth knowing', f_pKnowBody: 'Telegram lets only one program listen to a bot. Run this on one computer only: a second one silently swallows messages.', f_pVoice: 'Voice', f_pVoiceN: 'Talk to it, hear it answer', f_pVoiceM: 'Speech recognition runs on your own computer. Needs {0}.', f_pEleven: 'Nicer voices (ElevenLabs key), optional',
@@ -989,11 +991,12 @@ const I18N = {
     f_wLead: 'התחברות לידע ולקוד המשותפים של הצוות.', f_wFirst: 'ההודעה הראשונה שלכם ל-Claude', f_wFirstNote: 'פתחו את Claude Code והדביקו את זה. הוא קורא את תדריך הצוות ומספר איפה הדברים עומדים.',
     f_pChoose: 'אופציונלי. בחרו איפה לדבר עם Claude כשאתם לא ליד המחשב.', f_pTgName: 'טלגרם', f_pWaName: 'וואטסאפ', f_pTgM: 'עובד כבר היום. לוקח כמה דקות.', f_pSoon: 'בקרוב', f_pBack: 'לבחור אפליקציה אחרת', f_pWaHead: 'וואטסאפ עוד לא זמין', f_pWaBody: 'Shufi עוד לא יכול לדבר איתכם בוואטסאפ, ושום דבר בעמוד הזה לא מתחבר אליו. טלגרם עובד כבר היום.', f_pWaBtn: 'חזרה לבחירה',
     f_pg1: 'פתחו את אפליקציית טלגרם בטלפון או במחשב. לחצו על תיבת החיפוש וכתבו BotFather. בחרו את זה עם סימן הווי הכחול.', f_pg2: 'לחצו על Start. אחר כך שלחו את ההודעה /newbot.', f_pg3: 'הוא ישאל איך לקרוא לבוט. כתבו כל שם, למשל העוזר שלי, ושלחו.', f_pg4: 'הוא ישאל על שם משתמש. הוא חייב להיגמר ב-bot, למשל my_assistant_123_bot. אם כתוב שתפוס, נסו אחר.', f_pg5: 'הוא יענה עם שורה ארוכה של מספרים ואותיות מתחת ל-Use this token. לחצו עליה לחיצה ארוכה, העתיקו, והדביקו בתיבה למטה.', f_pgH: 'צעד אחרי צעד, בתוך טלגרם',
-    f_auto1: '1 · שופי יוצר את הבוט', f_auto1m: 'לחיצה אחת. Claude פותח את Telegram Web ב-Chrome שלכם, מדבר עם BotFather במקומכם, יוצר בוט עם שם אקראי ושומר את המפתח שלו. צריך Chrome עם התוסף Claude in Chrome, ושתהיו מחוברים ל-Telegram Web. בערך דקה. Claude רואה את מפתח הבוט החדש תוך כדי. אם Chrome שואל אם לאפשר ל-Claude את web.telegram.org, לחצו אפשר.', f_autoB: 'ליצור לי בוט', f_autoRun: 'עובד ב-Chrome שלכם…', f_autoSaved: 'מפתח של בוט כבר שמור.',
+    f_auto1: '1 · שופי יוצר את הבוט', f_auto1m: 'לחיצה אחת. Claude משתמש ב-Chrome שלכם כדי ליצור את הבוט ושומר את המפתח שלו (Claude רואה את המפתח תוך כדי). צריך Chrome עם התוסף Claude in Chrome, ו-Telegram Web מחובר.', f_autoB: 'ליצור לי בוט', f_autoRun: 'עובד ב-Chrome שלכם…', f_autoSaved: 'מפתח של בוט כבר שמור.',
     f_autoOk: 'הבוט שלכם מוכן: @{0}. המפתח שלו נשמר, ועכשיו הקישור לטלפון.', f_autoLogin: 'Telegram Web ב-Chrome שלכם לא מחובר. פתחו אותו, התחברו פעם אחת (קוד ה-QR שבדף), ולחצו שוב על הכפתור.', f_autoLoginB: 'לפתוח את Telegram Web',
     f_autoRate: 'טלגרם מאפשר ליצור רק כמה בוטים ביום. נסו שוב בעוד כ-{0} דקות, או השתמשו בשלבים שלמטה.', f_autoNames: 'כל השמות שניסינו תפוסים. לחצו שוב על הכפתור לשמות חדשים.',
     f_autoNoChrome: 'זה דורש Google Chrome עם התוסף Claude in Chrome. הוסיפו את התוסף ולחצו שוב על הכפתור, או השתמשו בשלבים שלמטה.', f_autoNoChromeB: 'להוריד את התוסף', f_autoNoClaude: 'לא מצאנו את Claude Code כדי להריץ את זה. השתמשו בשלבים שלמטה.',
     f_autoBad: 'טלגרם לא קיבל את המפתח שהתקבל, אז כלום לא נשמר. השתמשו בשלבים שלמטה.', f_autoErr: 'הפעם זה לא הצליח. השלבים שלמטה תמיד עובדים.', f_autoBy: 'או ידנית:',
+    f_igRun: 'יוצרים את הבוט בטלגרם…', f_igLogin: 'התחברו לטלגרם בלשונית שנפתחה. ההמשך קורה לבד.', f_igPair: 'בטלגרם, פתחו את @{0} ושלחו /start.', f_igPair0: 'בטלגרם, פתחו את הבוט החדש ושלחו /start.', f_igFail: 'טלגרם לא הסתיים. לחצו על ״ליצור לי בוט״ למטה כדי לנסות שוב.', f_igNoBun: 'לא הצלחנו להתקין את כלי העזר של טלגרם. לחצו על ההתקנה בשורת כלי העזר למטה.', f_igGuide: 'איפה ללחוץ',
     f_ph3: '3 · להדליק את הקישור לטלפון', f_ph3m: 'זה משאיר את Claude מקשיב ברקע, בלי חלון פתוח. הוא עולה מחדש לבד אחרי הפעלה מחדש.', f_ph3b: 'להדליק', f_ph3on: 'דלוק. אפשר לסגור את חלונות הטרמינל, זה ממשיך לרוץ.', f_ph3off: 'לכבות', f_ph3fail: 'זה לא עלה: ',
     f_ph4: '4 · להגיד שלום לבוט', f_ph4m: 'בטלגרם, פתחו את הבוט ושלחו /start. הקוד יופיע כאן לבד.', f_ph4wait: 'מחכה להודעה שלכם…', f_ph4code: 'הבוט שלח לכם בטלגרם קוד. זה אותו קוד?', f_ph4yes: 'כן, זה הקוד שלי', f_ph4done: 'מחובר. כתבו לבוט מהטלפון והוא עונה.', f_ph4none: 'עוד שום דבר. שלחו /start לבוט ואז לחצו שוב.', f_ph4again: 'לבדוק שוב',
     f_pLead: 'אופציונלי. אפשר לכתוב ל-Claude מטלגרם כשאתם לא ליד המחשב, ולדבר איתו במקום להקליד.', f_p1: '1 · ליצור בוט', f_p1m: 'בטלגרם, כתבו ל-BotFather ושלחו {0}.', f_p1b: 'לפתוח את BotFather', f_p2: '2 · להדביק את הטוקן שהוא נותן', f_p3: '3 · לחבר אותו', f_p3m: 'רץ על המחשב הזה.', f_p4: '4 · להגיד שלום לבוט', f_p4m: 'שלחו לו הודעה כלשהי, ואז לחצו על לבדוק.', f_pAria: 'טוקן בוט טלגרם', f_pLast: 'צעד אחרון: הדביקו את זה ב-Claude Code:', f_pNone: 'עוד שום דבר. שלחו קודם הודעה לבוט.', f_pKnow: 'דבר אחד שכדאי לדעת', f_pKnowBody: 'טלגרם מאפשרת רק לתוכנה אחת להאזין לבוט. הריצו את זה על מחשב אחד בלבד: מחשב שני בולע הודעות בשקט.', f_pVoice: 'קול', f_pVoiceN: 'לדבר איתו ולשמוע אותו עונה', f_pVoiceM: 'זיהוי הדיבור רץ על המחשב שלכם. צריך {0}.', f_pEleven: 'קולות יפים יותר (מפתח ElevenLabs), אופציונלי',
@@ -1128,7 +1131,7 @@ async function refresh(parts = ['cfg', 'preflight', 'skills', 'goals', 'tools', 
     skills: async () => { state.skills = (await api('/api/skills')).skills || []; },
     goals: async () => { state.goals = (await api('/api/goals')).goals || []; },
     tools: async () => { state.tools = (await api('/api/tools')).tools || []; },
-    telegram: async () => { state.telegram = await api('/api/telegram-status'); try { state.phone = await api('/api/phone/status'); } catch { state.phone = null; } },
+    telegram: async () => { state.telegram = await api('/api/telegram-status'); try { state.phone = await api('/api/phone/status'); } catch { state.phone = null; } try { state.auto = await api('/api/telegram/auto-status'); } catch { state.auto = null; } },
     /* the same part-by-part summary `shufi doctor` prints (setup/layers.mjs) */
     layers: async () => { state.layers = await api('/api/layers?lang=' + LANG); },
   };
@@ -2191,6 +2194,31 @@ function handCard(it) {
   if (ERR[it.key]) card.append(el('div', { className: 'msg bad', role: 'alert', textContent: ERR[it.key] }));
   return card;
 }
+/* The all-in-one Telegram flow (the installer's one yes) shows its progress here and says the one thing left for the
+   person, with a picture of where to click. It polls the server by itself; nothing to press. */
+const guideUrl = (name) => '/assets/guide/' + name + '.svg?t=' + encodeURIComponent(TOKEN);
+let igTimer = null;
+function installAllBlock() {
+  const a = state.auto;
+  clearInterval(igTimer); igTimer = null;
+  if (!a || !a.installAll) return null;
+  const ph = state.phone || {};
+  const note = (key, cls, ...v) => el('div', { className: 'msg ' + cls, role: 'status' }, tf(key, ...v));
+  const pic = (name) => el('img', { className: 'guide', src: guideUrl(name), alt: tr('f_igGuide'), width: 520 });
+  const out = el('div', { className: 'field' });
+  if (a.state === 'running' || a.state === 'waiting_login') {
+    out.append(a.state === 'waiting_login' ? note('f_igLogin', 'bad') : note('f_igRun', 'ok'));
+    if (a.state === 'waiting_login') out.append(pic('tg-signin'));
+    igTimer = setInterval(async () => {
+      try { const n = await api('/api/telegram/auto-status'); if (n.state !== a.state || n.phase !== a.phase) { state.auto = n; await refresh(['telegram']); renderStepForm(); paintTop(); paintGround(); } } catch { /* the next tick */ }
+    }, 2500);
+    return out;
+  }
+  if (a.state === 'ok' && !ph.paired) { out.append(note(a.username ? 'f_igPair' : 'f_igPair0', 'ok', a.username || '')); out.append(pic('tg-pair')); return out; }
+  if (a.state === 'no_bun') return note('f_igNoBun', 'bad');
+  if (a.state !== 'ok' && a.state !== 'idle' && a.state !== 'already') return note('f_igFail', 'bad');
+  return null;
+}
 /* Shufi makes the Telegram bot itself (POST /api/telegram/auto-create): the one press is the person's yes; the
    by-hand steps below it stay as the fallback for every case it cannot finish. The key never reaches this page. */
 const CHROME_EXT_URL = 'https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn';
@@ -2216,7 +2244,7 @@ function autoBotBlock() {
     out.replaceChildren();
     try {
       let st = await post('/api/telegram/auto-create', {});
-      for (let i = 0; st.state === 'running' && i < 200; i++) { await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status'); }
+      for (let i = 0; (st.state === 'running' || st.state === 'waiting_login') && i < 600; i++) { await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status'); }
       if (st.state === 'ok' || st.state === 'already') {
         if (state.phone && state.phone.launch && state.phone.launch.supported) { try { await post('/api/phone/start'); } catch { /* the phone step has its own button */ } }
         try { state.phone = await api('/api/phone/status'); state.telegram = await api('/api/telegram-status'); } catch { /* the next poll fixes it */ }
@@ -2401,6 +2429,7 @@ const FORMS = {
     /* a small helper program the Telegram link runs on: offered only when it is missing, and only on a press */
     const helper = state.preflight.find((c) => c.id === 'bun');
     if (helper && !helper.ok) out.push(frow('warn', friendly(helper), '', installLegacy('bun')));
+    try { const ig = installAllBlock(); if (ig) out.push(ig); } catch { /* progress is a nicety */ }
     try { out.push(autoBotBlock()); } catch { /* the by-hand steps below always work */ }
     out.push(frow('', tr('f_p1'), tf('f_p1m', '/newbot'), el('a', { className: 'sbtn', href: 'https://t.me/BotFather', target: '_blank', rel: 'noopener', textContent: tr('f_p1b') })));
     out.push(el('details', {}, el('summary', { textContent: tr('f_pgH') }), el('ol', { className: 'note' }, ...['f_pg1', 'f_pg2', 'f_pg3', 'f_pg4', 'f_pg5'].map((k) => el('li', { textContent: tr(k) })))));
@@ -2439,6 +2468,7 @@ const FORMS = {
       const look = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_ph4again') });
       const pair = el('div', { className: 'field' });
       let tries = 0, timer = null;
+      const autoLook = Boolean(state.auto && state.auto.installAll);   // the installer's flow: watch for the code without a press, for 20 minutes
       const paint = (st) => {
         pair.replaceChildren();
         if (st.pending && st.pending.length) {
@@ -2453,11 +2483,11 @@ const FORMS = {
       };
       const poll = async (once) => {
         try { const st = await api('/api/phone/status'); state.phone = st; paint(st); if (st.paired || (st.pending && st.pending.length)) { clearInterval(timer); timer = null; paintTop(); paintGround(); return; } } catch (e) { pair.replaceChildren(el('div', { className: 'msg bad', textContent: e.message })); }
-        tries += 1; if (tries > 40 && timer) { clearInterval(timer); timer = null; }
+        tries += 1; if (tries > (autoLook ? 400 : 40) && timer) { clearInterval(timer); timer = null; }
       };
       look.addEventListener('click', () => { if (!timer) { tries = 0; timer = setInterval(poll, 3000); } poll(); });
       out.push(frow(ph.paired ? 'ok' : '', tr('f_ph4'), tr('f_ph4m'), look), pair);
-      if (ph.paired || (ph.pending && ph.pending.length)) paint(ph); else paint({});
+      if (ph.paired || (ph.pending && ph.pending.length)) paint(ph); else { paint({}); if (autoLook && ph.launch.loaded) { tries = 0; timer = setInterval(poll, 3000); poll(); } }
     } else {
       const conn = el('button', { className: 'sbtn', type: 'button', textContent: tr('connectBtn') });
       conn.addEventListener('click', async () => {
@@ -2900,7 +2930,8 @@ function paintStatic() {
   const fresh = !hubReady();
   const first = fresh ? ids[0] : (ids.find((id) => id !== 'finish' && !STEP_DEFS[id].optional && stepStatus(id).s !== 'ok') || 'finish');
   state.scanned = !fresh || ids[0] !== 'machine' || state.preflight.length === 0;   // a first visit starts un-looked-at
-  go(first);
+  let want = ''; try { want = new URLSearchParams(location.search).get('step') || ''; } catch { /* no deep link */ }
+  if (want === 'phone' && ids.includes('phone')) { state.phoneChoice = 'telegram'; go('phone'); } else go(first);
   requestAnimationFrame(() => requestAnimationFrame(() => { window.__shufiReady = true; }));
 })();
 

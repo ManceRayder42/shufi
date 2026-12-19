@@ -20,7 +20,7 @@
 //   node setup/agent.mjs install <tool-id>...
 //   node setup/agent.mjs connect <tool-id>          (asks for a key on the TTY when one is needed)
 //   node setup/agent.mjs obsidian <vault-path>
-//   node setup/agent.mjs telegram [--name "My Assistant"]   (makes the Telegram bot itself through the person's own Chrome)
+//   node setup/agent.mjs telegram [--all] [--name "My Assistant"]   (makes the Telegram bot itself through the person's own Chrome; --all also installs bun, waits for a Telegram Web sign-in and turns the phone link on)
 //   node setup/agent.mjs plan [--json]              (what is left, in order, and who has to do it)
 //   node setup/agent.mjs layers [--json] [--lang he|en] [--brain ready|missing|old|signed-out|hook]
 //                                                   (one line per part, then "N ready, M to set up, K broken")
@@ -61,7 +61,7 @@ const USAGE = `usage: node setup/agent.mjs <command>
   install <id>...                         install programs from the Tools list
   connect <id> [--from-clipboard]         connect a connection (a key comes from a hidden prompt or the clipboard, never an argument)
   obsidian <vault-path>                   link the memory into an Obsidian vault
-  telegram [--name <bot name>]            make the Telegram bot itself (Claude drives @BotFather in the person's signed-in Chrome), save its key, turn the phone link on (Mac)
+  telegram [--all] [--name <bot name>]    make the Telegram bot itself (Claude drives @BotFather in the person's signed-in Chrome), save its key, turn the phone link on (Mac)
   install-host <codex|cursor> [--mcp default|none|all|id,id] [--no-skills] [--no-hook] [--no-instructions]
                               [--skills link|copy] [--project <dir>] [--print-user-rule] [--dry-run]
                                           use Shufi from Codex CLI or Cursor (backs up what it edits; undo with uninstall-host)
@@ -345,10 +345,16 @@ const COMMANDS = {
   async telegram() {
     const i = rest.indexOf('--name');
     const body = i >= 0 && rest[i + 1] ? { name: rest[i + 1] } : {};
+    const all = rest.includes('--all');   // the installer's flow: bun, the bot, a wait for the Telegram Web sign-in, the phone link
+    if (all) body.install_all = true;
     let st;
     try { st = await api('/api/telegram/auto-create', body); }
     catch (e) { line(false, 'Telegram', e.message); return false; }
-    for (let n = 0; st.state === 'running' && n < 200; n++) { await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status'); }
+    let said = false;
+    for (let n = 0; (st.state === 'running' || st.state === 'waiting_login') && n < 600; n++) {
+      if (st.state === 'waiting_login' && !said) { said = true; console.log('· Sign in to Telegram in the tab that just opened; this continues by itself (waits up to 10 minutes).'); }
+      await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status');
+    }
     const say = {
       ok: [true, 'bot @' + (st.username || '') + ' made, its key is saved (not shown)'],
       already: [true, 'a bot key is already saved; nothing was changed'],
@@ -358,16 +364,19 @@ const COMMANDS = {
       no_chrome: [false, 'needs Google Chrome with the Claude in Chrome extension (' + (st.extensionUrl || '') + '); until then use the by-hand steps on the setup page (Phone step)'],
       no_claude: [false, 'the claude program was not found; use the by-hand steps on the setup page'],
       unverified_token: [false, 'Telegram did not accept the key it got; nothing was saved. Use the by-hand steps on the setup page'],
+      no_bun: [false, 'the small helper the phone link runs on (bun) could not be installed; run: shufi bun'],
+      phone_failed: [false, 'the bot is made but the phone link did not start (' + (st.reason || '') + '); press Turn on in the setup page (Phone step)'],
     }[st.state] || [false, 'it did not work this time' + (st.reason ? ' (' + st.reason + ')' : '') + '; use the by-hand steps on the setup page'];
     line(say[0], 'Telegram', say[1]);
-    if (say[0] && process.platform === 'darwin') {
+    if (say[0] && process.platform === 'darwin' && !all) {
       try { await api('/api/phone/start', {}); line(true, 'Phone link', 'turned on; now send /start to your bot in Telegram, then press "Yes, that is my code" on the setup page'); }
       catch (e) { line(false, 'Phone link', e.message); }
       // The Telegram plugin runs on bun. Nothing here installs it (it needs Homebrew or bun.sh), so say so instead of leaving a silent dead link.
       let bun = false;
       try { execFileSync('bun', ['--version'], { stdio: 'ignore' }); bun = true; } catch { bun = [path.join('.shufi', 'bun', 'bin', 'bun'), path.join('.bun', 'bin', 'bun')].some((r) => fs.existsSync(path.join(os.homedir(), r))); }
-      if (!bun) line(false, 'bun (a small helper the phone link runs on)', 'not found: install it (brew install oven-sh/bun/bun, or https://bun.sh), or the bot will not answer');
+      if (!bun) line(false, 'bun (a small helper the phone link runs on)', 'not found: run `shufi bun`, or the bot will not answer');
     }
+    if (say[0] && all && process.platform === 'darwin') line(true, 'Phone link', 'turned on; now send /start to your bot in Telegram, then press "Yes, that is my code" on the setup page');
     return say[0];
   },
 
