@@ -17,6 +17,18 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Shufi makes the Telegram bot itself. The phone step has a **Make my bot** button (and `node setup/agent.mjs
+  telegram` does the same from a terminal): a fresh `claude -p --chrome` process drives @BotFather in Telegram Web
+  in the person's own signed-in Chrome (/newbot, a name, a random free username with retries), the server checks the
+  token with Telegram's getMe, saves it to the Telegram plugin's `.env` with mode 0600, never shows it, then turns the
+  phone link on (Mac) and continues with the existing pairing step. The child process gets only the Chrome tools
+  (`--allowedTools mcp__claude-in-chrome`), keeps no session transcript, and its only answer that counts is one
+  `SHUFI_RESULT` line. Named outcomes, each with a plain message and the old by-hand steps as the way on:
+  Telegram Web not signed in (sign in once, press again), BotFather's limit (about 3 bots a day), Chrome or the
+  Claude in Chrome extension missing (checked before any model call), names taken, token refused, no `claude`.
+  A bot key that is already saved is never replaced. New: `setup/botfather.mjs`, `/api/telegram/auto-create`,
+  `/api/telegram/auto-status`, `test/botfather.test.mjs` (stand-in `claude`; nothing touches Telegram or Chrome).
+  The manual paste route now shares the same writer.
 - Two image options on the setup page, both off by default and in no bundle or install-all: **Images through your
   own browser** (`browser-image`, original to this project): Claude Code's Chrome integration (`claude --chrome`)
   types your prompt into the Gemini or ChatGPT website in your own signed-in Chrome and saves the picture, free

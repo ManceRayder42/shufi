@@ -20,6 +20,7 @@
 //   node setup/agent.mjs install <tool-id>...
 //   node setup/agent.mjs connect <tool-id>          (asks for a key on the TTY when one is needed)
 //   node setup/agent.mjs obsidian <vault-path>
+//   node setup/agent.mjs telegram [--name "My Assistant"]   (makes the Telegram bot itself through the person's own Chrome)
 //   node setup/agent.mjs plan [--json]              (what is left, in order, and who has to do it)
 //   node setup/agent.mjs layers [--json] [--lang he|en] [--brain ready|missing|old|signed-out|hook]
 //                                                   (one line per part, then "N ready, M to set up, K broken")
@@ -58,6 +59,7 @@ const USAGE = `usage: node setup/agent.mjs <command>
   install <id>...                         install programs from the Tools list
   connect <id> [--from-clipboard]         connect a connection (a key comes from a hidden prompt or the clipboard, never an argument)
   obsidian <vault-path>                   link the memory into an Obsidian vault
+  telegram [--name <bot name>]            make the Telegram bot itself (Claude drives @BotFather in the person's signed-in Chrome), save its key, turn the phone link on (Mac)
   install-host <codex|cursor> [--mcp default|none|all|id,id] [--no-skills] [--no-hook] [--no-instructions]
                               [--skills link|copy] [--project <dir>] [--print-user-rule] [--dry-run]
                                           use Shufi from Codex CLI or Cursor (backs up what it edits; undo with uninstall-host)
@@ -331,6 +333,33 @@ const COMMANDS = {
     const r = await api('/api/tools/connect', { id, secret });
     line(r.ok, id, r.ok ? (r.detail || 'connected') : (r.error || 'failed'));
     return r.ok;
+  },
+
+  // Shufi makes the Telegram bot itself. The person's one yes is running this command (or pressing the page's
+  // button). It prints a status and, when something is left for the person, the single thing to do. Never the key.
+  async telegram() {
+    const i = rest.indexOf('--name');
+    const body = i >= 0 && rest[i + 1] ? { name: rest[i + 1] } : {};
+    let st;
+    try { st = await api('/api/telegram/auto-create', body); }
+    catch (e) { line(false, 'Telegram', e.message); return false; }
+    for (let n = 0; st.state === 'running' && n < 200; n++) { await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status'); }
+    const say = {
+      ok: [true, 'bot @' + (st.username || '') + ' made, its key is saved (not shown)'],
+      already: [true, 'a bot key is already saved; nothing was changed'],
+      not_logged_in: [false, 'Telegram Web in Chrome is not signed in. Ask the person to open https://web.telegram.org/k/ and sign in once (QR code), then run this again'],
+      rate_limited: [false, 'BotFather limits new bots (about 3 a day). Try again in about ' + Math.ceil((st.retryAfter || 3600) / 60) + ' minutes, or use the by-hand steps on the setup page'],
+      names_exhausted: [false, 'every generated username was taken; run it again'],
+      no_chrome: [false, 'needs Google Chrome with the Claude in Chrome extension (' + (st.extensionUrl || '') + '); until then use the by-hand steps on the setup page (Phone step)'],
+      no_claude: [false, 'the claude program was not found; use the by-hand steps on the setup page'],
+      unverified_token: [false, 'Telegram did not accept the key it got; nothing was saved. Use the by-hand steps on the setup page'],
+    }[st.state] || [false, 'it did not work this time' + (st.reason ? ' (' + st.reason + ')' : '') + '; use the by-hand steps on the setup page'];
+    line(say[0], 'Telegram', say[1]);
+    if (say[0] && process.platform === 'darwin') {
+      try { await api('/api/phone/start', {}); line(true, 'Phone link', 'turned on; now send /start to your bot in Telegram, then press "Yes, that is my code" on the setup page'); }
+      catch (e) { line(false, 'Phone link', e.message); }
+    }
+    return say[0];
   },
 
   async obsidian() {
