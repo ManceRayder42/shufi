@@ -32,6 +32,8 @@
 // 2 on bad usage.
 
 import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layersText } from './layers.mjs';
@@ -358,6 +360,10 @@ const COMMANDS = {
     if (say[0] && process.platform === 'darwin') {
       try { await api('/api/phone/start', {}); line(true, 'Phone link', 'turned on; now send /start to your bot in Telegram, then press "Yes, that is my code" on the setup page'); }
       catch (e) { line(false, 'Phone link', e.message); }
+      // The Telegram plugin runs on bun. Nothing here installs it (it needs Homebrew or bun.sh), so say so instead of leaving a silent dead link.
+      let bun = false;
+      try { execFileSync('bun', ['--version'], { stdio: 'ignore' }); bun = true; } catch { bun = [path.join('.shufi', 'bun', 'bin', 'bun'), path.join('.bun', 'bin', 'bun')].some((r) => fs.existsSync(path.join(os.homedir(), r))); }
+      if (!bun) line(false, 'bun (a small helper the phone link runs on)', 'not found: install it (brew install oven-sh/bun/bun, or https://bun.sh), or the bot will not answer');
     }
     return say[0];
   },

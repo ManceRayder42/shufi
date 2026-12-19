@@ -126,8 +126,12 @@ the older `~/jarvis-hub` keeps using it.
 **Windows:** the double-click installer and `install.sh` are for macOS and Linux. On Windows, Claude's
 plugins are not available in WSL sessions of the Claude app, so Shufi is not supported there yet.
 
-**Telegram (optional, on a Mac):** run `shufi start`, open the "phone" step, follow the BotFather steps, paste the
-token and press "Turn on". That installs a login item (`ai.shufi.phone`) that keeps one Claude session listening
+**Telegram (optional, on a Mac):** run `shufi start`, open the "phone" step and press "Make my bot" (or run
+`shufi telegram`): Claude drives @BotFather in your own signed-in Chrome, makes the bot, checks the key with Telegram and
+saves it (mode 0600, never shown), and turns the phone link on. It needs Chrome with the Claude in Chrome extension and
+you signed in to Telegram Web once; BotFather allows about 3 new bots a day. Claude sees the new key while it does this.
+If any of that is missing you get the plain by-hand steps (open BotFather, send `/newbot`, paste the token) and then
+"Turn on". That installs a login item (`ai.shufi.phone`) that keeps one Claude session listening
 in the background, so no Terminal window has to stay open, and it starts again after a restart. Then send `/start`
 to your bot: the page shows the code, you check that it is the same one the bot sent you in Telegram, and press
 "Yes, that is my code". Pairing is never approved from a chat message. "Turn off" removes it. Needs `bun`, which the
