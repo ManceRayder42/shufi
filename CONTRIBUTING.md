@@ -20,6 +20,23 @@ vague one.
 Do **not** paste API keys, tokens, or the contents of `<hub>/.env` into an
 issue.
 
+## The install standard
+
+Anything on the install path (the double-click installer, the launcher, the setup page and what it prints) must
+follow three rules:
+
+1. Agents do everything that is physically possible. The person gives one general approval and, in the whole
+   install, at most 2 or 3 actions an agent cannot or should not do (an OS permission dialog, signing in to an
+   account, a CAPTCHA, a Chrome Web Store click).
+2. Text is minimal: one short sentence per human step, no explanations of things that do not need the person.
+   Long text makes people skip the one line that matters. Cut before you add.
+3. Each unavoidable human step has a short visual of where to click, and Shufi then continues by itself (it polls or
+   detects completion; no "press continue when done" where detection is possible).
+
+`docs/human-steps.md` lists the steps that remain and the visual for each. A change that adds a human step, or a
+paragraph to the install path, needs a reason there. Tests for this path use stand-ins only: never the real Chrome,
+Telegram or `launchctl`.
+
 ## Proposing a skill
 
 Skills are the easiest thing to contribute and the easiest to get wrong. Two

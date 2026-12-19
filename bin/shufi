@@ -1,15 +1,18 @@
 #!/bin/sh
 # shufi: the Shufi launcher (https://github.com/ManceRayder42/shufi).
 #
-#   shufi start [--quick] [--background] [--no-open] [--yes] [--he]   install what is missing, open the setup screen
+#   shufi start [--quick [--telegram]] [--background] [--no-open] [--yes] [--he]   install what is missing, open the setup screen
 #                                            (--he: messages and the setup page in Hebrew;
 #                                             --quick: no page; also builds the second brain, the folder
-#                                             named Jarvis, with the same steps as the page's Basics button)
+#                                             named Jarvis, with the same steps as the page's Basics button;
+#                                             --telegram: also make the Telegram bot, see quick_telegram)
 #   shufi doctor [--fix] [--yes] [--he]      check Node.js, Claude Code, the plugin and a hook; --fix repairs what is missing
 #   shufi update                             update this launcher and the plugin
 #   shufi telegram [--name <bot name>]       make the Telegram bot itself (through your signed-in Chrome), save its key, phone link on
 #   shufi host <codex|cursor> [args]         wire Codex CLI or Cursor to the memory (--uninstall undoes it)
 #   shufi node                               print the Node.js it would use (installs it if needed)
+#   shufi bun                                make sure bun is there (the Telegram phone link runs on it); installs the pinned one
+#                                            into ~/.shufi/bun, no sudo, no Homebrew, SHA-256 checked
 #   shufi uninstall-runtime                  delete the private Node.js copy (~/.shufi/runtime)
 #
 # What `start` does, in order, skipping what is already done:
@@ -45,6 +48,8 @@
 #   SHUFI_NODE_VERSION       default is the pinned one; another version is checked only
 #                            against its SHASUMS256.txt because there is no pinned hash for it
 #   SHUFI_NODE_DIST_URL      default https://nodejs.org/dist
+#   SHUFI_BUN_VERSION        default is the pinned one (bun-v1.4.5); another one is checked only against its SHASUMS256.txt
+#   SHUFI_BUN_DIST_URL       default https://github.com/oven-sh/bun/releases/download
 #   SHUFI_MARKETPLACE        marketplace source for `claude plugin marketplace add`
 #   SHUFI_SOURCE_URL         tarball used when git is missing (default: master on GitHub)
 #   SHUFI_FORCE_TARBALL=1    use the tarball even when git exists
@@ -56,10 +61,13 @@
 
 PINNED_NODE_VERSION="v26.13.1"
 NODE_VERSION="${SHUFI_NODE_VERSION:-$PINNED_NODE_VERSION}"
+PINNED_BUN_VERSION="bun-v1.4.5"
+BUN_VERSION="${SHUFI_BUN_VERSION:-$PINNED_BUN_VERSION}"
 NODE_MIN_MAJOR=18   # setup/*.mjs use global fetch and AbortSignal.timeout (Node 18); nothing newer
 
 SHUFI_HOME="${SHUFI_HOME:-$HOME/.shufi}"
 RUNTIME_DIR="$SHUFI_HOME/runtime"
+BUN_DIR="$SHUFI_HOME/bun"
 APP_DIR="$SHUFI_HOME/app"
 RAW_BASE="${SHUFI_RAW_BASE:-https://raw.githubusercontent.com/ManceRayder42/shufi/master}"
 SOURCE_URL="${SHUFI_SOURCE_URL:-https://codeload.github.com/ManceRayder42/shufi/tar.gz/refs/heads/master}"
@@ -154,6 +162,16 @@ pinned_sha() {
   esac
 }
 
+# SHA-256 of the official bun release zips (macOS), copied from
+# https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/SHASUMS256.txt when this version was pinned.
+pinned_bun_sha() {
+  case $1 in
+    bun-v1.4.5/bun-darwin-aarch64.zip) echo b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10 ;;
+    bun-v1.4.5/bun-darwin-x64.zip)     echo a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd ;;
+    *) echo "" ;;
+  esac
+}
+
 fetch() { # fetch URL DEST [progress]
   if command -v curl >/dev/null 2>&1; then
     if [ "${3:-}" = progress ] && [ -t 2 ]; then
@@ -242,8 +260,8 @@ install_runtime() {
   rm -rf "$WORK"
   mkdir -p "$WORK/x" || die 4 "cannot create $WORK"
 
-  say2 'מורידים רכיב עזר קטן ש-שופי צריך (כ-60 מגה, בערך 1 עד 3 דקות). הוא נשמר רק בתיקייה ~/.shufi, ושום דבר אחר במחשב לא משתנה. אפשר לחכות בנחת.' \
-       "Downloading a small helper program Shufi needs (about 60 MB, roughly 1 to 3 minutes). It is kept only in ~/.shufi; nothing else on this computer changes. Please wait."
+  say2 'מורידים כלי עזר קטן (כ-60 מגה, בערך 1 עד 3 דקות).' \
+       "Downloading a small helper (about 60 MB, roughly 1 to 3 minutes)."
   say "(technical: official Node.js $NODE_VERSION $P_OS-$P_ARCH from nodejs.org into $RUNTIME_DIR; none found at version $NODE_MIN_MAJOR or newer)"
   fetch "$dist/$NODE_VERSION/$file" "$WORK/$file" progress || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/$file)" "download failed: $dist/$NODE_VERSION/$file"
   fetch "$dist/$NODE_VERSION/SHASUMS256.txt" "$WORK/SHASUMS256.txt" || die2 4 "ההורדה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. ($dist/$NODE_VERSION/SHASUMS256.txt)" "download failed: $dist/$NODE_VERSION/SHASUMS256.txt"
@@ -258,11 +276,8 @@ install_runtime() {
   if [ -n "$pin" ] && [ "$got" != "$pin" ]; then
     die 4 "CHECKSUM MISMATCH for $file: the download is $got, the hash pinned in this launcher is $pin. Nothing was installed."
   fi
-  if [ -n "$pin" ]; then
-    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית ולערך שקבוע בשופי)" "Checked that the download is genuine and unchanged (sha256 $got matches the official list and the value built into Shufi)."
-  else
-    say2 "בדקנו שההורדה אמיתית ולא שונתה. (sha256 $got, תואם לרשימה הרשמית)" "Checked that the download is genuine (sha256 $got matches the official list; no value built into Shufi for $NODE_VERSION)."
-  fi
+  say2 "ההורדה נבדקה." "Download checked."
+  say "(technical: sha256 $got matches the official list${pin:+ and the value built into Shufi})"
 
   tar -xzf "$WORK/$file" -C "$WORK/x" || die 4 "could not unpack $file"
   [ -x "$WORK/x/$base/bin/node" ] || die 4 "$file does not contain $base/bin/node"
@@ -273,7 +288,8 @@ install_runtime() {
   mv "$WORK/x/$base" "$RUNTIME_DIR/node-$NODE_VERSION" || die 4 "cannot move Node.js into $RUNTIME_DIR"
   rm -rf "$WORK"
   WORK=""
-  say2 "רכיב העזר מוכן." "The helper program is ready ($RUNTIME_DIR/node-$NODE_VERSION)."
+  say2 "כלי העזר מוכן." "The helper is ready."
+  say "(technical: Node.js $NODE_VERSION in $RUNTIME_DIR/node-$NODE_VERSION)"
 }
 
 ensure_node() {
@@ -282,6 +298,63 @@ ensure_node() {
   fi
   install_runtime
   resolve_node || die 4 "Node.js was installed but is not usable."
+}
+
+
+# ---------------------------------------------------------------- bun
+# The Telegram plugin runs on bun. It goes in ~/.shufi/bun/bin/bun (bridge/shufi-phone.sh puts that on its PATH):
+# the pinned release zip from github.com/oven-sh/bun, SHA-256 checked against both the release's SHASUMS256.txt and
+# the value pinned above, unpacked there. Never `curl | sh`, no sudo, no Homebrew. macOS only; elsewhere it says so.
+
+# Where the phone LaunchAgent will look (bridge/shufi-phone.sh has the same list); an interactive PATH does not count.
+find_bun() {
+  BUN=""
+  for p in "$BUN_DIR/bin/bun" "$HOME/.local/bin/bun" "$HOME/.bun/bin/bun" ${SHUFI_BUN_NO_SYSTEM:+/nonexistent} ${SHUFI_BUN_NO_SYSTEM:-/opt/homebrew/bin/bun /usr/local/bin/bun /usr/bin/bun}; do
+    if [ -x "$p" ] && "$p" --version >/dev/null 2>&1; then BUN=$p; return 0; fi
+  done
+  return 1
+}
+
+# Returns 0 when bun is usable afterwards, 1 otherwise (never exits: Telegram must not stop an install).
+ensure_bun() {
+  find_bun && return 0
+  [ "$(uname -s)" = Darwin ] || { say "bun is not installed and Shufi installs it on macOS only: https://bun.sh"; return 1; }
+  detect_platform
+  case $P_ARCH in arm64) b_arch=aarch64 ;; *) b_arch=x64 ;; esac
+  key="$BUN_VERSION/bun-darwin-$b_arch.zip"
+  dist="${SHUFI_BUN_DIST_URL:-https://github.com/oven-sh/bun/releases/download}"
+  dist="${dist%/}"
+  mkdir -p "$SHUFI_HOME" || { say "cannot create $SHUFI_HOME"; return 1; }
+  WORK="$SHUFI_HOME/tmp.$$"
+  rm -rf "$WORK"
+  mkdir -p "$WORK/x" || { say "cannot create $WORK"; return 1; }
+  say2 "מורידים עוד כלי עזר קטן לטלגרם (כ-70 מגה)." "Downloading one more small helper for Telegram (about 70 MB)."
+  say "(technical: bun $BUN_VERSION darwin-$b_arch from github.com/oven-sh/bun into $BUN_DIR)"
+  if ! fetch "$dist/$key" "$WORK/bun.zip" progress || ! fetch "$dist/$BUN_VERSION/SHASUMS256.txt" "$WORK/SHASUMS256.txt"; then
+    say2 "ההורדה נכשלה. בדקו את החיבור לאינטרנט." "The download failed. Check the internet connection."
+    rm -rf "$WORK"; WORK=""; return 1
+  fi
+  want=$(awk -v f="bun-darwin-$b_arch.zip" '$2 == f { print $1 }' "$WORK/SHASUMS256.txt")
+  got=$(sha256_of "$WORK/bun.zip")
+  pin=$(pinned_bun_sha "$key")
+  if [ -z "$want" ] || [ -z "$got" ] || [ "$got" != "$want" ] || { [ -n "$pin" ] && [ "$got" != "$pin" ]; }; then
+    say "bun download REFUSED: sha256 is '$got', the release list says '$want', the pinned value is '${pin:-none}'. Nothing was installed."
+    rm -rf "$WORK"; WORK=""; return 1
+  fi
+  if command -v unzip >/dev/null 2>&1; then unzip -q "$WORK/bun.zip" -d "$WORK/x" 2>/dev/null
+  elif command -v ditto >/dev/null 2>&1; then ditto -x -k "$WORK/bun.zip" "$WORK/x" 2>/dev/null
+  else say "need unzip or ditto to unpack bun"; rm -rf "$WORK"; WORK=""; return 1; fi
+  ub="$WORK/x/bun-darwin-$b_arch/bun"
+  if [ ! -f "$ub" ]; then say "the bun zip does not contain bun-darwin-$b_arch/bun"; rm -rf "$WORK"; WORK=""; return 1; fi
+  chmod 755 "$ub"
+  if [ "$("$ub" --version 2>/dev/null)" != "${BUN_VERSION#bun-v}" ]; then
+    say "the unpacked bun does not report version ${BUN_VERSION#bun-v}"; rm -rf "$WORK"; WORK=""; return 1
+  fi
+  mkdir -p "$BUN_DIR/bin" && cp "$ub" "$BUN_DIR/bin/bun.new" && chmod 755 "$BUN_DIR/bin/bun.new" && mv -f "$BUN_DIR/bin/bun.new" "$BUN_DIR/bin/bun" \
+    || { say "cannot write $BUN_DIR/bin/bun"; rm -rf "$WORK"; WORK=""; return 1; }
+  rm -rf "$WORK"; WORK=""
+  say2 "כלי העזר מוכן." "The helper is ready."
+  find_bun
 }
 
 # ---------------------------------------------------------------- Claude Code
@@ -538,13 +611,61 @@ quick_basics() {
   return 0
 }
 
+# Start setup/server.mjs in the background. Sets SERVER_URL (empty when it did not start) and SERVER_PID.
+start_server_bg() {
+  mkdir -p "$SHUFI_HOME"
+  log="$SHUFI_HOME/setup.log"
+  : >"$log"
+  nohup "$NODE" "$PLUGIN_ROOT/setup/server.mjs" >"$log" 2>&1 </dev/null &
+  SERVER_PID=$!
+  i=0
+  SERVER_URL=""
+  while [ "$i" -lt 20 ]; do
+    # the page may append "&lang=he" to the token; keep the whole URL
+    SERVER_URL=$(grep -o 'http://127.0.0.1:[0-9]*/?t=[A-Za-z0-9_&=-]*' "$log" 2>/dev/null | head -n 1)
+    [ -n "$SERVER_URL" ] && break
+    kill -0 "$SERVER_PID" 2>/dev/null || break
+    sleep 1
+    i=$((i + 1))
+  done
+}
+
+# `start --quick --telegram`: the Telegram part of Install-all. It never fails the install: whatever goes wrong
+# ends in one line and the setup page's "Make my bot" button for later. bun is ensured here; the rest (the bot,
+# the wait for a Telegram Web sign-in, the phone link, the pairing code) runs in the setup server, which stays up
+# in the background with its page open on the phone step, so this returns at once.
+quick_telegram() {
+  rm -f "$SHUFI_HOME/.telegram-started"
+  later() { say2 "טלגרם לא הוגדר עכשיו. אפשר להשלים אחר כך בדף ההגדרה ($LAUNCHER_REF start)." "Telegram was not set up now. You can finish it later on the setup page ($LAUNCHER_REF start)."; return 0; }
+  say2 "מכינים את הבוט שלכם בטלגרם..." "Setting up your Telegram bot..."
+  ensure_bun || { later; return 0; }
+  if [ "${SHUFI_NO_OPEN:-}" = 1 ]; then JARVIS_NO_OPEN=1; export JARVIS_NO_OPEN; fi
+  SHUFI_OPEN_STEP=phone
+  export SHUFI_OPEN_STEP
+  start_server_bg
+  [ -n "$SERVER_URL" ] || { later; return 0; }
+  qtok=$(printf '%s' "$SERVER_URL" | sed -n 's/.*[?]t=\([A-Za-z0-9]*\).*/\1/p')
+  qbase=${SERVER_URL%%/\?*}
+  if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 20 -X POST -H "x-jarvis-token: $qtok" -H 'content-type: application/json' \
+      -d '{"install_all":true}' "$qbase/api/telegram/auto-create" >/dev/null 2>&1; then
+    printf 'Telegram: %s\n' "$SERVER_URL"
+    : >"$SHUFI_HOME/.telegram-started"   # the installer's last line says "finish Telegram on the page" only when this exists
+  else
+    kill "$SERVER_PID" 2>/dev/null
+    later
+  fi
+  return 0
+}
+
 cmd_start() {
   background=0
   quick=0
+  telegram=0
   while [ $# -gt 0 ]; do
     case $1 in
       --background) background=1 ;;
       --quick) quick=1 ;;
+      --telegram) telegram=1 ;;
       --no-open) SHUFI_NO_OPEN=1 ;;
       --yes | -y) ASSUME_YES=1 ;;
       --he) ;; # read at the top: messages and the setup page in Hebrew
@@ -554,8 +675,9 @@ cmd_start() {
   done
   start_prepare
   if [ "$quick" = 1 ]; then
-    quick_basics
-    return $?
+    quick_basics || return $?
+    if [ "$telegram" = 1 ]; then quick_telegram; fi
+    return 0
   fi
   if [ "${SHUFI_NO_OPEN:-}" = 1 ]; then
     JARVIS_NO_OPEN=1
@@ -563,24 +685,10 @@ cmd_start() {
   fi
   if [ "$background" = 1 ]; then
     say "Starting the setup screen (Node.js $("$NODE" -v), $NODE_SRC)."
-    mkdir -p "$SHUFI_HOME"
-    log="$SHUFI_HOME/setup.log"
-    : >"$log"
-    nohup "$NODE" "$PLUGIN_ROOT/setup/server.mjs" >"$log" 2>&1 </dev/null &
-    pid=$!
-    i=0
-    url=""
-    while [ "$i" -lt 20 ]; do
-      # the page may append "&lang=he" to the token; keep the whole URL
-      url=$(grep -o 'http://127.0.0.1:[0-9]*/?t=[A-Za-z0-9_&=-]*' "$log" 2>/dev/null | head -n 1)
-      [ -n "$url" ] && break
-      kill -0 "$pid" 2>/dev/null || break
-      sleep 1
-      i=$((i + 1))
-    done
-    [ -n "$url" ] || die 6 "the setup server did not start; see $log"
-    printf 'Setup screen: %s\n' "$url"
-    printf 'Server pid: %s (it closes itself when the tab is closed; log: %s)\n' "$pid" "$log"
+    start_server_bg
+    [ -n "$SERVER_URL" ] || die 6 "the setup server did not start; see $SHUFI_HOME/setup.log"
+    printf 'Setup screen: %s\n' "$SERVER_URL"
+    printf 'Server pid: %s (it closes itself when the tab is closed; log: %s)\n' "$SERVER_PID" "$SHUFI_HOME/setup.log"
     printf 'Plugin root: %s\n' "$PLUGIN_ROOT"
     return 0
   fi
@@ -599,6 +707,11 @@ cmd_telegram() {
 cmd_node() {
   ensure_node
   printf '%s\n' "$NODE"
+}
+
+cmd_bun() {
+  ensure_bun || exit 1
+  printf '%s\n' "$BUN"
 }
 
 cmd_host() {
@@ -779,7 +892,7 @@ cmd_doctor() {
 usage() {
   cat >&2 <<'EOF'
 usage: shufi <command>
-  start [--quick] [--background] [--no-open] [--yes] [--he]
+  start [--quick [--telegram]] [--background] [--no-open] [--yes] [--he]
                                      install what is missing and open the setup screen
                                      (--quick: no screen, just build the Jarvis folder)
                                      (--yes: allow installing Claude Code without asking;
@@ -790,6 +903,7 @@ usage: shufi <command>
   host <codex|cursor> [options]      wire Codex CLI or Cursor to the Shufi memory
   host <codex|cursor> --uninstall    undo that
   node                               print the Node.js this launcher uses
+  bun                                make sure bun is installed (the Telegram phone link runs on it)
   uninstall-runtime                  delete the private Node.js copy in ~/.shufi/runtime
 EOF
 }
@@ -805,6 +919,7 @@ main() {
     host) cmd_host "$@" ;;
     telegram) cmd_telegram "$@" ;;
     node) cmd_node ;;
+    bun) cmd_bun ;;
     uninstall-runtime) cmd_uninstall_runtime ;;
     help | -h | --help) usage ;;
     version | --version | -v) echo "shufi launcher (node $PINNED_NODE_VERSION pinned, minimum $NODE_MIN_MAJOR)" ;;

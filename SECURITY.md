@@ -12,7 +12,9 @@ a private channel.
 Nothing leaves your machine.
 
 - **No telemetry, analytics, or phone-home.** Not off by default — absent.
-- **No network calls** from the hook or the setup server. The only code here
+- **No network calls** from the hook or the setup server, except one download when you ask for it: the Telegram
+  helper `bun` (`shufi bun`: pinned official release from github.com/oven-sh/bun, SHA-256 checked twice, unpacked
+  into `~/.shufi/bun`). The only other code here
   that reaches the internet is a skill you explicitly enable and invoke
   (`defuddle` fetches a URL you give it; `research-notebook` talks to
   NotebookLM; `media-gen` calls fal.ai with your own key; `browser-image` drives your own Chrome to a site you

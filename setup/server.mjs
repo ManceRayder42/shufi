@@ -17,7 +17,7 @@
 
 import http from 'node:http';
 import { computeLayers } from './layers.mjs';
-import { createBot, saveTelegramToken, tokenSaved, cleanDisplayName, EXTENSION_URL } from './botfather.mjs';
+import { createBot, saveTelegramToken, tokenSaved, cleanDisplayName, chromeState, EXTENSION_URL } from './botfather.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -381,6 +381,19 @@ function serveAsset(res, name) {
   });
 }
 
+// Short "where to click" pictures for the few steps only the person can do (SVG drawings next to the page).
+// A fixed name table, like the fonts: only these files can ever be named.
+const GUIDE_DIR = path.join(__dirname, 'assets', 'guide');
+const GUIDE_FILES = new Set(['tg-signin', 'tg-pair']);
+function serveGuide(res, name) {
+  if (!GUIDE_FILES.has(name)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
+  fs.readFile(path.join(GUIDE_DIR, name + '.svg'), (err, data) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    res.end(data);
+  });
+}
+
 // Fonts (Fraunces + Figtree, SIL OFL 1.1; licence texts sit beside them) are served the
 // same way: a fixed name -> file table, so only these woff2 files can ever be named.
 const FONT_DIR = path.join(__dirname, 'assets', 'fonts');
@@ -656,6 +669,14 @@ function applyAutoEli5(hub, enabled) {
   return { enabled, ok, rule_path: rulePath, rule_file: fileResult, memory_index: memoryIndex };
 }
 
+// bun: on PATH, or the copy Shufi's launcher put in ~/.shufi/bun (`shufi bun`; the phone LaunchAgent looks there too).
+const OWN_BUN = path.join(os.homedir(), '.shufi', 'bun', 'bin', 'bun');
+function bunVersion() {
+  const onPath = runCommand('bun', ['--version']);
+  if (onPath.ok) return onPath;
+  return fs.existsSync(OWN_BUN) ? runCommand(OWN_BUN, ['--version']) : onPath;
+}
+
 // Best-effort environment checks, run once at startup and served to the
 // page over /api/preflight (reusing the request handler's existing
 // Origin/Host + token gate rather than standing up a second auth path).
@@ -787,10 +808,10 @@ function runPreflight() {
   }
 
   // Optional: reported so the user knows what they're missing, never blocking.
-  const bun = runCommand('bun', ['--version']);
+  const bun = bunVersion();
   checks.push({
     id: 'bun', label: 'bun', required: false, ok: bun.ok,
-    detail: bun.ok ? bun.output : 'not found -- the official Telegram plugin\'s MCP runs on it',
+    detail: bun.ok ? bun.output : 'not found -- the Telegram link runs on it; the Install button downloads it into ~/.shufi/bun',
     fix: bun.ok ? undefined : manualInstall('bun'),
   });
 
@@ -1189,6 +1210,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/') return serveIndex(res);
     const asset = req.method === 'GET' && /^\/assets\/shufi\/([a-z0-9-]+)\.webp$/.exec(url.pathname);
     if (asset) return serveAsset(res, asset[1]);
+    const guide = req.method === 'GET' && /^\/assets\/guide\/([a-z0-9-]+)\.svg$/.exec(url.pathname);
+    if (guide) return serveGuide(res, guide[1]);
     const font = req.method === 'GET' && /^\/assets\/fonts\/([A-Za-z0-9._%-]+)\.woff2$/.exec(url.pathname);
     if (font) return serveFont(res, font[1]);
     if (req.method === 'GET' && url.pathname === '/api/state') return serveState(res);
@@ -1428,6 +1451,14 @@ async function handleInstallTool(req, res) {
     return sendJSON(res, 400, { ok: false, error: 'unknown tool: ' + tool });
   }
   const pkg = PACKAGES[tool];
+
+  // bun on a Mac: Shufi's own pinned, checksum-verified copy in ~/.shufi/bun. No Homebrew, no sudo.
+  if (tool === 'bun' && IS_MAC) {
+    const r = await runAsync('/bin/sh', [path.join(PLUGIN_ROOT, 'bin', 'shufi'), 'bun'], { timeout: 600_000 });
+    PREFLIGHT = runPreflight();
+    if (r.ok) return sendJSON(res, 200, { ok: true, tool, via: 'shufi', detail: tail(r.output, 300) });
+    return sendJSON(res, 200, { ok: false, error: 'no-installer', manual: manualInstall(tool), url: pkg.url, detail: tail(r.output, 300) });
+  }
 
   // Pick the manager this machine actually has. Anything that needs a password
   // (apt, dnf) is never run from here -- a web page silently invoking sudo is
@@ -1894,14 +1925,16 @@ function handlePhoneStatus(req, res) {
 }
 
 // POST /api/phone/start -- plugin installed, script copied to ~/.shufi/phone, LaunchAgent loaded.
-async function handlePhoneStart(req, res) {
-  if (!IS_MAC) return sendJSON(res, 400, { ok: false, error: 'This button is for the Mac. On other computers, start a Claude Code session with --channels in a terminal.' });
-  if (!phoneTokenSaved()) return sendJSON(res, 400, { ok: false, error: 'Save the bot token first.' });
+// startPhoneLink() does the work and answers { ok, status, error?, steps?, launch? }; the endpoint and the
+// all-in-one Telegram flow below both use it.
+function startPhoneLink() {
+  if (!IS_MAC) return { ok: false, status: 400, error: 'This button is for the Mac. On other computers, start a Claude Code session with --channels in a terminal.' };
+  if (!phoneTokenSaved()) return { ok: false, status: 400, error: 'Save the bot token first.' };
   const steps = [];
   const m = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
   const i = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
   if (!(m.ok || looksAlreadyDone(m.output)) || !(i.ok || looksAlreadyDone(i.output))) {
-    return sendJSON(res, 500, { ok: false, error: 'Could not add the Telegram connector: ' + String(i.output || i.error || m.output || m.error || '').slice(0, 300) });
+    return { ok: false, status: 500, error: 'Could not add the Telegram connector: ' + String(i.output || i.error || m.output || m.error || '').slice(0, 300) };
   }
   steps.push('connector');
   try {
@@ -1925,17 +1958,23 @@ async function handlePhoneStart(req, res) {
     fs.writeFileSync(PHONE_PLIST, plist);
     steps.push('files');
   } catch (e) {
-    return sendJSON(res, 500, { ok: false, error: 'Could not write the startup file: ' + e.message });
+    return { ok: false, status: 500, error: 'Could not write the startup file: ' + e.message };
   }
   const dom = 'gui/' + process.getuid();
   runCommand('launchctl', ['bootout', dom + '/' + PHONE_LABEL]); // fine if it was not loaded
   const b = runCommand('launchctl', ['bootstrap', dom, PHONE_PLIST]);
   if (!b.ok) {
     const l = runCommand('launchctl', ['load', '-w', PHONE_PLIST]);
-    if (!l.ok) return sendJSON(res, 500, { ok: false, error: 'macOS would not start it: ' + String(b.output || b.error || '').slice(0, 300) });
+    if (!l.ok) return { ok: false, status: 500, error: 'macOS would not start it: ' + String(b.output || b.error || '').slice(0, 300) };
   }
   steps.push('started');
-  sendJSON(res, 200, { ok: true, steps, launch: phoneLaunchState() });
+  return { ok: true, status: 200, steps, launch: phoneLaunchState() };
+}
+
+async function handlePhoneStart(req, res) {
+  const r = startPhoneLink();
+  if (!r.ok) return sendJSON(res, r.status, { ok: false, error: r.error });
+  sendJSON(res, 200, { ok: true, steps: r.steps, launch: r.launch });
 }
 
 // POST /api/phone/stop -- pause or remove it for good.
@@ -2006,28 +2045,111 @@ async function handleTelegramToken(req, res) {
 // the token: it goes from the Chrome session straight into the Telegram plugin's .env (mode 0600).
 // The only input taken from the page is a display name for the bot, cleaned to plain text; the username is
 // generated here, and the prompt, the flags and the paths are fixed.
-const telegramAuto = { state: 'idle', username: '', retryAt: 0, retryAfter: 0, reason: '', extensionUrl: EXTENSION_URL };
+const telegramAuto = { state: 'idle', all: false, phase: '', username: '', retryAt: 0, retryAfter: 0, reason: '', waitUntil: 0, extensionUrl: EXTENSION_URL };
+
+// "Install-all" = the whole Telegram flow behind the one yes at the start of the install (body { install_all: true }):
+// bun -> make the bot -> if Telegram Web is not signed in, open it and wait for the sign-in (at most 4 tries) -> phone link on -> the
+// page shows the pairing code. Each wait is bounded; nothing here ever blocks the rest of the install (the launcher
+// only starts it and moves on). Timings can be shortened for tests.
+// Each retry is a full `claude -p --chrome` model call, so the wait for a Telegram Web sign-in is capped at 4 calls:
+// the first, then one after each pause of the back-off list (default 60, 120, 180 s: about 6.5 minutes in all).
+const LOGIN_BACKOFF_MS = String(process.env.SHUFI_TG_LOGIN_BACKOFF_SECONDS || '60,120,180').split(',').map((x) => Math.max(0, Number(x) || 0) * 1000).slice(0, 3);
+const TG_WEB = 'https://web.telegram.org/k/';
+const noOpen = () => Boolean(process.env.SHUFI_NO_OPEN || process.env.SHUFI_TG_NO_OPEN);
+let selfUrl = '';
+
+// Open a page in the person's Chrome (the same Chrome Claude drives); silent, best effort, never in tests.
+function openInChrome(url) {
+  if (noOpen() || !IS_MAC) return;
+  const plain = () => { try { const c = spawn('open', [url], { stdio: 'ignore', detached: true }); c.on('error', () => {}); c.unref(); } catch { /* the page says where to go */ } };
+  try {
+    const c = spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore', detached: true });
+    c.on('error', plain); c.on('exit', (code) => { if (code) plain(); }); c.unref();
+  } catch { plain(); }
+}
 
 function autoView() {
-  const v = { ok: true, state: telegramAuto.state, username: telegramAuto.username || undefined, reason: telegramAuto.reason || undefined, extensionUrl: EXTENSION_URL };
+  const v = { ok: true, installAll: telegramAuto.all || undefined, state: telegramAuto.state, phase: telegramAuto.phase || undefined, username: telegramAuto.username || undefined, reason: telegramAuto.reason || undefined, extensionUrl: EXTENSION_URL };
   if (telegramAuto.state === 'rate_limited') v.retryAfter = Math.max(0, Math.ceil((telegramAuto.retryAt - Date.now()) / 1000));
+  if (telegramAuto.state === 'waiting_login') v.waitSeconds = Math.max(0, Math.ceil((telegramAuto.waitUntil - Date.now()) / 1000));
   if (telegramAuto.state === 'idle' && phoneTokenSaved()) v.state = 'already';
   return v;
 }
 
 function handleTelegramAutoStatus(req, res) { sendJSON(res, 200, autoView()); }
 
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Always asks the launcher (`shufi bun`): it looks where the phone LaunchAgent will look, which is not this
+// process's PATH, and downloads the pinned copy only when that is empty.
+async function ensureBunForTelegram() {
+  if (!IS_MAC) return false;
+  telegramAuto.phase = 'bun';
+  const r = await runAsync('/bin/sh', [path.join(PLUGIN_ROOT, 'bin', 'shufi'), 'bun'], { timeout: 600_000 });
+  return r.ok;
+}
+
+// Once the phone link is on, bring the setup page forward the first time someone writes to the bot (that is when
+// the pairing code is waiting for the one press). Gives up after 20 minutes.
+function watchForPairing() {
+  let n = 0;
+  const t = setInterval(() => {
+    n += 1;
+    let pending = 0;
+    try { const a = JSON.parse(fs.readFileSync(TELEGRAM_ACCESS_PATH, 'utf8')); pending = Object.keys(a.pending || {}).length; } catch { /* nobody wrote yet */ }
+    if (pending && selfUrl) { clearInterval(t); openInChrome(selfUrl); }
+    else if (n > 400) clearInterval(t);
+  }, 3000);
+  t.unref();
+}
+
+async function runTelegramInstallAll(displayName) {
+  const finish = (state, reason = '') => { telegramAuto.state = state; telegramAuto.reason = reason; telegramAuto.phase = ''; };
+  const cs = chromeState();
+  if (!(cs.chrome === 'yes' && cs.extension === 'yes')) return finish('no_chrome', cs.chrome === 'yes' ? 'extension' : 'chrome');
+  if (!(await ensureBunForTelegram())) return finish('no_bun');
+  let opened = false;
+  for (let attempt = 0; ; attempt++) {
+    telegramAuto.phase = 'bot';
+    if (telegramAuto.state === 'waiting_login') telegramAuto.state = 'running';
+    const r = await createBot({ displayName, envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch, onTick: () => { lastHeartbeat = Date.now(); } });
+    if (r.status === 'not_logged_in') {
+      if (!opened) { opened = true; openInChrome(TG_WEB); }
+      if (attempt >= LOGIN_BACKOFF_MS.length) return finish('not_logged_in');
+      telegramAuto.state = 'waiting_login'; telegramAuto.phase = 'login';
+      telegramAuto.waitUntil = Date.now() + LOGIN_BACKOFF_MS.slice(attempt).reduce((a, b) => a + b, 0);
+      await sleepMs(LOGIN_BACKOFF_MS[attempt]);
+      continue;
+    }
+    if (r.status === 'ok') telegramAuto.username = r.username || '';
+    if (r.status === 'rate_limited') { telegramAuto.retryAfter = r.retryAfter || 0; telegramAuto.retryAt = Date.now() + (r.retryAfter || 3600) * 1000; }
+    if (r.status !== 'ok' && r.status !== 'already') return finish(r.status, r.reason || '');
+    break;
+  }
+  telegramAuto.phase = 'phone';
+  const ph = startPhoneLink();
+  if (!ph.ok) return finish(IS_MAC ? 'phone_failed' : 'ok', IS_MAC ? ph.error : '');
+  watchForPairing();
+  finish('ok');
+}
+
+const telegramFetch = (u, o) => fetch(u.replace('https://api.telegram.org', process.env.SHUFI_TELEGRAM_API || 'https://api.telegram.org'), o);
+
 async function handleTelegramAutoCreate(req, res) {
   let ask;
   try { ask = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJSON(res, 400, { ok: false, error: 'invalid JSON' }); }
-  if (telegramAuto.state === 'running') return sendJSON(res, 409, { ...autoView(), ok: false, error: 'already running' });
-  if (phoneTokenSaved()) { telegramAuto.state = 'idle'; return sendJSON(res, 200, { ...autoView(), state: 'already' }); }
+  if (telegramAuto.state === 'running' || telegramAuto.state === 'waiting_login') return sendJSON(res, 409, { ...autoView(), ok: false, error: 'already running' });
+  const installAll = ask.install_all === true;
+  telegramAuto.all = installAll;
+  if (!installAll && phoneTokenSaved()) { telegramAuto.state = 'idle'; return sendJSON(res, 200, { ...autoView(), state: 'already' }); }
   if (telegramAuto.state === 'rate_limited' && telegramAuto.retryAt > Date.now()) return sendJSON(res, 429, { ...autoView(), ok: false, error: 'BotFather asked to wait' });
-  telegramAuto.state = 'running'; telegramAuto.username = ''; telegramAuto.reason = '';
-  const apiBase = process.env.SHUFI_TELEGRAM_API || 'https://api.telegram.org';
-  const fetchFn = (u, o) => fetch(u.replace('https://api.telegram.org', apiBase), o);
+  telegramAuto.state = 'running'; telegramAuto.username = ''; telegramAuto.reason = ''; telegramAuto.phase = '';
+  if (installAll) {
+    runTelegramInstallAll(cleanDisplayName(ask.name)).catch(() => { telegramAuto.state = 'error'; telegramAuto.reason = 'crashed'; telegramAuto.phase = ''; });
+    return sendJSON(res, 202, autoView());
+  }
   createBot({
-    displayName: cleanDisplayName(ask.name), envPath: TELEGRAM_ENV_PATH, fetchFn,
+    displayName: cleanDisplayName(ask.name), envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch,
     onTick: () => { lastHeartbeat = Date.now(); },   // a minute of waiting is not an idle page
   }).then((r) => {
     telegramAuto.state = r.status; telegramAuto.reason = r.reason || '';
@@ -2076,7 +2198,9 @@ server.listen(0, '127.0.0.1', () => {
   lastHeartbeat = Date.now();
   // The token stays first so every reader of this line (agent.mjs, bin/shufi) still matches
   // `?t=<token>`; the language rides after it.
-  const url = `http://127.0.0.1:${port}/?t=${TOKEN}${PAGE_LANG ? '&lang=' + PAGE_LANG : ''}`;
+  const OPEN_STEP = /^[a-z]{3,12}$/.test(process.env.SHUFI_OPEN_STEP || '') ? process.env.SHUFI_OPEN_STEP : '';
+  const url = `http://127.0.0.1:${port}/?t=${TOKEN}${PAGE_LANG ? '&lang=' + PAGE_LANG : ''}${OPEN_STEP ? '&step=' + OPEN_STEP : ''}`;
+  selfUrl = url;
   console.log(say('Shufi setup is running:', 'ההתקנה של Shufi רצה:'));
   console.log('');
   console.log(`  ${url}`);

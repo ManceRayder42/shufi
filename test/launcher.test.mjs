@@ -32,7 +32,7 @@ function write(file, text, mode) { fs.mkdirSync(path.dirname(file), { recursive:
 // A PATH of symlinks to the system tools the scripts need, and deliberately not node, git or claude.
 const TOOLS = ['sh', 'bash', 'env', 'uname', 'curl', 'wget', 'tar', 'gzip', 'mkdir', 'mv', 'rm', 'cat', 'grep', 'sed', 'awk', 'find',
   'date', 'ln', 'chmod', 'dirname', 'basename', 'mktemp', 'tr', 'cut', 'head', 'tail', 'sort', 'touch', 'ls', 'cp', 'id', 'wc',
-  'readlink', 'shasum', 'sha256sum', 'openssl', 'sysctl', 'ldd', 'sleep', 'kill', 'nohup', 'printf', 'test', 'perl'];
+  'readlink', 'shasum', 'sha256sum', 'openssl', 'sysctl', 'ldd', 'sleep', 'kill', 'nohup', 'printf', 'test', 'perl', 'unzip'];
 function farm(extra = {}) {
   const dir = tmp('farm');
   for (const t of TOOLS) {
@@ -183,7 +183,7 @@ test('launcher: `shufi node` downloads the runtime, verifies the checksum, insta
   const env = launcherEnv(home, bin, { SHUFI_NODE_VERSION: 'v99.0.0', SHUFI_NODE_DIST_URL: m.url });
   const a = run('sh', [SHUFI, 'node'], { env });
   assert.equal(a.status, 0, a.stderr);
-  assert.match(a.stderr, /Checked that the download is genuine/);
+  assert.match(a.stderr, /Download checked/);
   assert.match(a.stderr, /about 60 MB, roughly 1 to 3 minutes/);
   assert.doesNotMatch(a.stderr.split('\n').filter((l) => /Downloading/.test(l)).join('\n'), /runtime|SHA-256/i, 'the main download line has no jargon');
   assert.ok(a.stderr.includes(m.hash), 'prints the sha256 it verified');
@@ -524,7 +524,7 @@ test('launcher: the Node.js download message is in Hebrew too, in plain words wi
   const r = run('sh', [SHUFI, 'node'], { env: launcherEnv(home, farm(), { SHUFI_LANG: 'he', SHUFI_NODE_VERSION: 'v99.0.0', SHUFI_NODE_DIST_URL: m.url }) });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /כ-60 מגה, בערך 1 עד 3 דקות/);
-  assert.match(r.stderr, /בדקנו שההורדה אמיתית/);
+  assert.match(r.stderr, /ההורדה נבדקה/);
 });
 
 // A claude that is signed out until `auth login` (or, in the old-CLI variant, a bare `claude`) runs.
@@ -727,7 +727,6 @@ test('Install Shufi.command: a "no" (or an empty input) installs nothing; a yes 
   assert.equal(yes.status, 0, yes.stdout + yes.stderr);
   assert.ok(fs.statSync(path.join(f.home, '.local', 'bin', 'shufi')).mode & 0o100, 'launcher installed');
   assert.match(yes.stdout, /Done! I opened your Jarvis folder/);
-  assert.match(yes.stdout, /extend your system/);
   assert.match(yes.stdout, /You can close this window/);
   assert.doesNotMatch(yes.stdout, /[\u0590-\u05FF]/, 'English only by default');
   assert.match(yes.stdout, /Hub: .*\/Jarvis/, 'the second brain was built by the installer itself, with no page and no second click');
@@ -807,4 +806,166 @@ test('Install Shufi.command: the yes window\'s answers: Install, the Hebrew butt
   assert.equal(fs.existsSync(path.join(no.f.home, '.local')), false);
   const gaveUp = go('button returned:, gave up:true');
   assert.match(gaveUp.r.stdout, /Nothing was installed/, 'giving up is not a yes (falls to the Terminal prompt, answered n)');
+});
+
+
+// ---------------------------------------------------------------- bun (the Telegram plugin runs on it)
+// A file:// stand-in for github.com/oven-sh/bun/releases/download: <dist>/<tag>/bun-darwin-<arch>.zip + SHASUMS256.txt.
+// The zip holds a stand-in `bun`. A version other than the pinned one is checked only against SHASUMS256.txt.
+const BUN_ARCH = process.arch === 'arm64' ? 'aarch64' : 'x64';
+const mac = process.platform === 'darwin';
+function bunMirror(tag, { tamper = false, version = tag.replace(/^bun-v/, '') } = {}) {
+  const dist = tmp('bundist');
+  const stage = tmp('bunstage');
+  const dir = `bun-darwin-${BUN_ARCH}`;
+  write(path.join(stage, dir, 'bun'), `#!/bin/sh\ncase "$1" in --version) echo ${version};; *) echo "fake-bun $*";; esac\n`, 0o755);
+  const vdir = path.join(dist, tag);
+  fs.mkdirSync(vdir, { recursive: true });
+  const zip = path.join(vdir, dir + '.zip');
+  assert.equal(spawnSync('zip', ['-q', '-r', zip, dir], { cwd: stage }).status, 0, 'zip built the fake release');
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
+  write(path.join(vdir, 'SHASUMS256.txt'), `${hash}  ${dir}.zip\n`);
+  if (tamper) fs.appendFileSync(zip, 'tampered after the checksum was published');
+  return { url: 'file://' + dist, hash };
+}
+const bunEnv = (home, bin, m, extra = {}) => launcherEnv(home, bin, { SHUFI_BUN_DIST_URL: m.url, SHUFI_BUN_NO_SYSTEM: '1', ...extra });
+
+test('bun: `shufi bun` downloads the release, checks the SHA-256, unpacks it into ~/.shufi/bun/bin and does not download twice', { skip: !mac }, () => {
+  const home = tmp(); const bin = farm();
+  const m = bunMirror('bun-v0.0.7');
+  const env = bunEnv(home, bin, m, { SHUFI_BUN_VERSION: 'bun-v0.0.7' });
+  const a = run('sh', [SHUFI, 'bun'], { env });
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(a.stdout.trim(), path.join(home, '.shufi', 'bun', 'bin', 'bun'));
+  assert.equal(run(a.stdout.trim(), ['--version']).stdout.trim(), '0.0.7');
+  assert.match(a.stderr, /Downloading one more small helper for Telegram/);
+  assert.deepEqual(fs.readdirSync(path.join(home, '.shufi')).filter((n) => n.startsWith('tmp.')), [], 'no scratch left');
+  const b = run('sh', [SHUFI, 'bun'], { env: { ...env, SHUFI_BUN_DIST_URL: 'file:///does/not/exist' } });
+  assert.equal(b.status, 0, 'second run: already there, no download needed');
+  assert.doesNotMatch(b.stderr, /Downloading/);
+});
+
+test('bun: a tampered zip, a pinned-hash mismatch and a failed download all fail closed (nothing installed, nothing thrown at the caller)', { skip: !mac }, () => {
+  const bin = farm();
+  const t = bunMirror('bun-v0.0.7', { tamper: true });
+  const home1 = tmp();
+  const r1 = run('sh', [SHUFI, 'bun'], { env: bunEnv(home1, bin, t, { SHUFI_BUN_VERSION: 'bun-v0.0.7' }) });
+  assert.equal(r1.status, 1); assert.match(r1.stderr, /REFUSED/);
+  assert.ok(!fs.existsSync(path.join(home1, '.shufi', 'bun', 'bin', 'bun')));
+  // the PINNED version: even a mirror whose SHASUMS256.txt agrees with a swapped zip is refused by the value built into the launcher
+  const pinned = bunMirror('bun-v1.4.5', { version: '1.4.5' });
+  const home2 = tmp();
+  const r2 = run('sh', [SHUFI, 'bun'], { env: bunEnv(home2, bin, pinned) });
+  assert.equal(r2.status, 1); assert.match(r2.stderr, /REFUSED.*pinned value is 'b5d6bc2e|REFUSED.*pinned value is 'a4972e77/);
+  assert.ok(!fs.existsSync(path.join(home2, '.shufi', 'bun', 'bin', 'bun')));
+  const home3 = tmp();
+  const r3 = run('sh', [SHUFI, 'bun'], { env: launcherEnv(home3, bin, { SHUFI_BUN_DIST_URL: 'file:///does/not/exist', SHUFI_BUN_NO_SYSTEM: '1' }) });
+  assert.equal(r3.status, 1); assert.match(r3.stderr, /download failed/i);
+});
+
+test('bun: the pinned release is bun-v1.4.5 with the SHA-256 values read from its SHASUMS256.txt, and the Hebrew lines have no jargon', () => {
+  const text = fs.readFileSync(SHUFI, 'utf8');
+  assert.match(text, /PINNED_BUN_VERSION="bun-v1\.4\.5"/);
+  assert.match(text, /bun-v1\.4\.5\/bun-darwin-aarch64\.zip\) echo b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10/);
+  assert.match(text, /bun-v1\.4\.5\/bun-darwin-x64\.zip\) +echo a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd/);
+  const bunPart = text.slice(text.indexOf('find_bun() {'), text.indexOf('# ---------------------------------------------------------------- Claude Code'));
+  assert.ok(bunPart.length > 500);
+  assert.doesNotMatch(bunPart.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'), /\|\s*(ba)?sh\b|\bsudo\b|\bbrew\b/, 'bun: never piped into a shell, no sudo, no Homebrew');
+  const he = text.split('\n').filter((l) => /say2 .*[֐-׿]/.test(l) && /helper|bun/i.test(l)).join('\n');
+  assert.doesNotMatch(he.split('"').filter((x) => /[֐-׿]/.test(x)).join(' '), /Bun|bun|SHA|Node/);
+});
+
+// ---------------------------------------------------------------- Telegram inside Install-all
+// A stand-in setup server that records what the launcher sends it (the real one is tested in test/telegram-install-all.test.mjs).
+const RECORDING_SERVER = `import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const rec = path.join(process.env.HOME, 'server-requests.log');
+const srv = http.createServer((req, res) => { let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => {
+  fs.appendFileSync(rec, JSON.stringify({ method: req.method, url: req.url, token: req.headers['x-jarvis-token'], body: b, step: process.env.SHUFI_OPEN_STEP || '' }) + '\\n');
+  res.setHeader('content-type', 'application/json'); res.end('{"ok":true}'); }); });
+srv.listen(0, '127.0.0.1', () => { console.log('Shufi setup is running:\\n  http://127.0.0.1:' + srv.address().port + '/?t=tok123'); setTimeout(() => process.exit(0), 6000); });
+`;
+const withExtension = (home) => fs.mkdirSync(path.join(home, 'Library', 'Application Support', 'Google', 'Chrome', 'Default', 'Extensions', 'fcoeoabgfenejglbffodgkkbkcdhcgfn'), { recursive: true });
+const requests = (home) => { try { return fs.readFileSync(path.join(home, 'server-requests.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
+
+test('start --quick --telegram: bun first, then the setup server on the phone step gets one install_all request; Hub: and exit 0 do not depend on it', { skip: !mac }, () => {
+  const f = startFixture({ withGit: true });
+  write(path.join(f.root, 'setup', 'server.mjs'), RECORDING_SERVER);
+  const m = bunMirror('bun-v0.0.7');
+  const r = run('sh', [SHUFI, 'start', '--quick', '--telegram'], { env: f.env({ SHUFI_BUN_DIST_URL: m.url, SHUFI_BUN_VERSION: 'bun-v0.0.7', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_NO_OPEN: '1' }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Hub: .*\/Jarvis\n/);
+  assert.match(r.stdout, /Telegram: http:\/\/127\.0\.0\.1:\d+\/\?t=tok123/);
+  assert.ok(fs.existsSync(path.join(f.home, '.shufi', 'bun', 'bin', 'bun')), 'bun is in Shufi\'s own folder');
+  const q = requests(f.home);
+  assert.equal(q.length, 1, JSON.stringify(q));
+  assert.equal(q[0].method, 'POST'); assert.equal(q[0].url, '/api/telegram/auto-create'); assert.equal(q[0].token, 'tok123');
+  assert.deepEqual(JSON.parse(q[0].body), { install_all: true });
+  assert.equal(q[0].step, 'phone', 'the page opens on the phone step');
+});
+
+test('start --quick --telegram: bun that cannot be installed, or a server that does not answer, ends in one line and exit 0 (Telegram never blocks the install)', { skip: !mac }, () => {
+  const f = startFixture({ withGit: true });
+  const r = run('sh', [SHUFI, 'start', '--quick', '--telegram'], { env: f.env({ SHUFI_BUN_DIST_URL: 'file:///does/not/exist', SHUFI_BUN_NO_SYSTEM: '1' }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Hub: /);
+  assert.match(r.stderr, /Telegram was not set up now\. You can finish it later on the setup page/);
+  const g = startFixture({ withGit: true });   // bun is there, the server stub never listens on its printed port
+  const m = bunMirror('bun-v0.0.7');
+  const r2 = run('sh', [SHUFI, 'start', '--quick', '--telegram'], { env: g.env({ SHUFI_BUN_DIST_URL: m.url, SHUFI_BUN_VERSION: 'bun-v0.0.7', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_NO_OPEN: '1' }) });
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.match(r2.stderr, /Telegram was not set up now/);
+});
+
+test('start --quick without --telegram never touches bun or a server', { skip: !mac }, () => {
+  const f = startFixture({ withGit: true });
+  const r = run('sh', [SHUFI, 'start', '--quick'], { env: f.env({ SHUFI_BUN_DIST_URL: 'file:///does/not/exist', SHUFI_BUN_NO_SYSTEM: '1' }) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stderr + r.stdout, /Telegram|bun/i);
+  assert.ok(!fs.existsSync(path.join(f.home, '.shufi', 'bun')));
+});
+
+test('Install Shufi.command: the yes window and the list mention the Telegram bot only when Chrome has the Claude extension; the same yes starts it', { skip: !mac }, () => {
+  const osa = '#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = -- ]; then printf "%s\\n" "$2" > "$HOME/dialog.txt"; fi; shift; done\necho "button returned:Install, gave up:false"\n';
+  const go = (ext) => {
+    const f = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+    write(path.join(f.root, 'setup', 'server.mjs'), RECORDING_SERVER);
+    if (ext) withExtension(f.home);
+    const m = bunMirror('bun-v0.0.7');
+    const r = run('sh', [COMMAND], { env: f.env({ SHUFI_BUN_DIST_URL: m.url, SHUFI_BUN_VERSION: 'bun-v0.0.7', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_NO_OPEN: '1' }), input: 'n\n' });
+    return { f, r, dialog: fs.existsSync(path.join(f.home, 'dialog.txt')) ? fs.readFileSync(path.join(f.home, 'dialog.txt'), 'utf8') : '' };
+  };
+  const yes = go(true);
+  assert.equal(yes.r.status, 0, yes.r.stdout + yes.r.stderr);
+  assert.match(yes.dialog, /creates a Telegram bot for you, using your Telegram in Chrome/);
+  assert.match(yes.r.stdout, /3\. A Telegram bot is created for you/);
+  assert.equal(requests(yes.f.home).length, 1, 'one install_all request after the one yes');
+  assert.match(yes.r.stdout, /Finish Telegram on the page that opened in your browser/);
+  const no = go(false);
+  assert.equal(no.r.status, 0, no.r.stdout + no.r.stderr);
+  assert.doesNotMatch(no.dialog, /Telegram/i);
+  assert.doesNotMatch(no.r.stdout.split('Starting.')[0], /Telegram/i, 'the list before the yes says nothing about Telegram');
+  assert.match(no.r.stdout.split('Starting.')[1], /A Telegram bot can be added later on the setup page \(needs Chrome with the Claude in Chrome extension\)/, 'one line at the end, for later');
+  assert.doesNotMatch(no.r.stdout, /Finish Telegram/);
+  assert.equal(requests(no.f.home).length, 0);
+  assert.ok(!fs.existsSync(path.join(no.f.home, '.shufi', 'bun')), 'no Chrome extension: no Telegram, no bun download');
+  assert.ok(yes.dialog.split(/\s+/).length <= 60, 'the yes window stays short');
+});
+
+test('Install Shufi.command: a bot key that is already saved is not offered again; a Telegram step that could not start does not say "finish Telegram on the page"', { skip: !mac }, () => {
+  const osa = '#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = -- ]; then printf "%s\\n" "$2" > "$HOME/dialog.txt"; fi; shift; done\necho "button returned:Install, gave up:false"\n';
+  const f = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+  withExtension(f.home);
+  write(path.join(f.home, '.claude', 'channels', 'telegram', '.env'), 'TELEGRAM_BOT_TOKEN=123456789:AAFAKEFAKEFAKEFAKEFAKEFAKEFAKE\n');
+  const r = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_OPEN: '1', SHUFI_BUN_NO_SYSTEM: '1' }), input: 'n\n' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(fs.readFileSync(path.join(f.home, 'dialog.txt'), 'utf8'), /Telegram/);
+  assert.doesNotMatch(r.stdout, /Finish Telegram/);
+  // offered, but bun cannot be had: the launcher says so on its own line, the installer still finishes and does not claim a page is waiting
+  const g = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+  withExtension(g.home);
+  const r2 = run('sh', [COMMAND], { env: g.env({ SHUFI_NO_OPEN: '1', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_BUN_DIST_URL: 'file:///does/not/exist' }), input: 'n\n' });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  assert.match(r2.stdout, /Done!/);
+  assert.match(r2.stderr + r2.stdout, /Telegram was not set up now/);
+  assert.doesNotMatch(r2.stdout, /Finish Telegram/);
 });

@@ -4,7 +4,9 @@
 # It explains in English what will happen, asks for a visible yes, then runs install.sh from
 # this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
 # Nothing is installed before the yes. No sudo. After the install it builds the Jarvis folder (the
-# second brain) with `shufi start --quick`, opens it in Finder, and prints two sentences.
+# second brain) with `shufi start --quick`, opens it in Finder, and prints one sentence.
+# When Chrome with the Claude in Chrome extension is already there, the same yes also covers making a Telegram
+# bot (`shufi start --quick --telegram`); the yes window says so. Without them, nothing about Telegram is shown.
 # English by default. Hebrew only when asked: the macOS window has an "עברית" button, the Terminal
 # prompt accepts h, or run it with SHUFI_LANG=he; then every line here, the setup messages and the
 # page are Hebrew. There is one installer; no separate Hebrew file.
@@ -19,44 +21,28 @@ he() { [ "${SHUFI_LANG:-}" = he ]; }
 
 if [ -t 1 ] && [ -z "${SHUFI_NO_CLEAR:-}" ]; then clear 2>/dev/null; fi
 
+# The same yes also makes the Telegram bot, but only when Chrome and the Claude in Chrome extension are already
+# there (checked here, before anything is installed, with the same paths setup/botfather.mjs uses).
+tg=0; mac=0
+if [ "$(uname -s)" = Darwin ] && [ -z "${SHUFI_NO_TELEGRAM:-}" ]; then
+  mac=1
+  for d in "$HOME/Library/Application Support/Google/Chrome/Default" "$HOME/Library/Application Support/Google/Chrome"/Profile\ [0-9]*; do
+    [ -d "$d/Extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn" ] && tg=1
+  done
+  # a bot key that is already saved is never replaced, so there is nothing to offer
+  if grep -q '^TELEGRAM_BOT_TOKEN=.\{10,\}' "$HOME/.claude/channels/telegram/.env" 2>/dev/null; then tg=0; mac=0; fi
+fi
+
 if he; then
-  cat <<'TXT'
-
-  שופי: התקנה בלחיצה אחת
-
-  מה יקרה עכשיו:
-   1. נתקין את שופי, זיכרון שנשאר איתכם בין שיחות.
-   2. אם חסר, נוריד רכיב עזר קטן (כ-60 מגה).
-   3. אם Claude Code לא מותקן, נתקין אותו
-      (ההתקנה הרשמית של Anthropic).
-   4. אם צריך, תתחברו עם חשבון Claude (מנוי Pro או Max).
-   5. ניצור בתיקיית הבית תיקייה בשם Jarvis: המוח השני שלכם,
-      ונחבר כלי עזר חינמיים. שום דבר שלכם לא נמחק או נדרס.
-
-  זמן משוער: 3 עד 6 דקות, בעיקר הורדות.
-  לא צריך סיסמה של המחשב.
-
-TXT
+  printf '\n  שופי: התקנה בלחיצה אחת\n\n  מה יקרה עכשיו:\n'
+  printf '   1. נתקין את שופי, ואם חסר גם את Claude Code.\n   2. ניצור תיקייה בשם Jarvis: המוח השני שלכם.\n'
+  if [ "$tg" = 1 ]; then printf '   3. ניצור לכם בוט בטלגרם.\n'; fi
+  printf '  אם יבקשו, תתחברו לחשבון Claude (Pro או Max).\n  בערך 5 דקות. בלי סיסמה של המחשב.\n\n'
 else
-  cat <<'TXT'
-
-  Shufi: one-click install
-
-  What happens now:
-   1. Shufi is installed: a memory that stays with you between chats.
-   2. If it is missing, a small helper program is downloaded (about 60 MB).
-   3. If Claude Code is not installed, it is installed
-      (Anthropic's own official installer).
-   4. If needed, you sign in with your Claude account
-      (a Claude Pro or Max subscription).
-   5. A folder named Jarvis is created in your home folder: your
-      second brain. Free helper tools are connected. Nothing of
-      yours is deleted or overwritten.
-
-  About 3 to 6 minutes, mostly downloads.
-  No computer password needed.
-
-TXT
+  printf '\n  Shufi: one-click install\n\n  What happens now:\n'
+  printf '   1. Shufi is installed, and Claude Code if it is missing.\n   2. A folder named Jarvis is created: your second brain.\n'
+  if [ "$tg" = 1 ]; then printf '   3. A Telegram bot is created for you.\n'; fi
+  printf '  If asked, sign in to your Claude account (Pro or Max).\n  About 5 minutes. No computer password.\n\n'
 fi
 
 yes=0
@@ -64,10 +50,14 @@ if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osa
   # A native window; it also shows Hebrew correctly even if this Terminal cannot do right-to-left text.
   if he; then
     b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
-    q='להתקין את שופי עכשיו? זה ייקח בערך 3 עד 6 דקות. נתקין אותו, ניצור את תיקיית Jarvis (המוח השני שלכם) ונחבר כלי עזר חינמיים. אם צריך, נתקין גם את Claude Code ותתחברו עם חשבון Claude (מנוי Pro או Max). שום דבר שלכם לא נמחק.'
+    q='להתקין את שופי עכשיו? ייקח בערך 5 דקות. נתקין את שופי (ואת Claude Code אם חסר) וניצור את תיקיית Jarvis, המוח השני שלכם.'
+    [ "$tg" = 1 ] && q="$q"' בנוסף ניצור לכם בוט בטלגרם, דרך הטלגרם שלכם ב-Chrome.'
+    q="$q"' שום דבר שלכם לא נמחק.'
   else
     b_no='Not now'; b_yes='Install'; title='Shufi'; b_he='עברית'
-    q='Install Shufi now? It takes about 3 to 6 minutes. It installs Shufi, creates the Jarvis folder (your second brain) and connects free helper tools. If needed, Claude Code is installed too (Anthropic'"'"'s official installer) and you sign in with your Claude account (Pro or Max). Nothing of yours is deleted.'
+    q='Install Shufi now? About 5 minutes. It installs Shufi (and Claude Code if missing) and creates your Jarvis folder, your second brain.'
+    [ "$tg" = 1 ] && q="$q"' It also creates a Telegram bot for you, using your Telegram in Chrome.'
+    q="$q"' Nothing of yours is deleted.'
   fi
   # English default; a third button lets a Hebrew speaker switch before anything is installed.
   if he; then
@@ -125,7 +115,8 @@ else
   rc=1
 fi
 if [ "$rc" = 0 ]; then
-  "$HOME/.local/bin/shufi" start --quick || rc=$?
+  if [ "$tg" = 1 ]; then "$HOME/.local/bin/shufi" start --quick --telegram || rc=$?
+  else "$HOME/.local/bin/shufi" start --quick || rc=$?; fi
 fi
 hub=""
 if [ "$rc" = 0 ]; then
@@ -144,15 +135,23 @@ fi
 
 if [ "$rc" = 0 ]; then
   if [ "${desktop:-0}" = 1 ]; then
-    if he; then printf '\n  סיימנו! פתחנו לכם את אפליקציית Claude על תיקיית Jarvis: כתבו לה שלום, ומשם עובדים.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
-    else printf '\n  Done! I opened the Claude app on your Jarvis folder: say hello there, and work from it.\n  From that folder you can extend your system, and everything you need is in it. You can close this window.\n\n'; fi
-  elif he; then printf '\n  סיימנו! פתחנו לכם את תיקיית Jarvis. באפליקציית Claude לחצו על Code, ואז Open a folder ובחרו בה: כאן עובדים מעכשיו.\n  מהתיקייה הזו אפשר להרחיב את המערכת, וכל מה שצריך נמצא בה. אפשר לסגור את החלון הזה.\n\n'
-  else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it: that is where you work from now on.\n  From that folder you can extend your system, and everything you need is in it. You can close this window.\n\n'; fi
+    if he; then printf '\n  סיימנו! פתחנו את אפליקציית Claude על תיקיית Jarvis: כתבו לה שלום.\n'
+    else printf '\n  Done! I opened the Claude app on your Jarvis folder: say hello there.\n'; fi
+  elif he; then printf '\n  סיימנו! פתחנו את תיקיית Jarvis. באפליקציית Claude לחצו Code, ואז Open a folder ובחרו בה.\n'
+  else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it.\n'; fi
+  if [ "$tg" = 1 ] && [ -f "${SHUFI_HOME:-$HOME/.shufi}/.telegram-started" ]; then
+    if he; then printf '  את טלגרם מסיימים בדף שנפתח בדפדפן.\n'
+    else printf '  Finish Telegram on the page that opened in your browser.\n'; fi
+  elif [ "$mac" = 1 ] && [ "$tg" = 0 ]; then
+    if he; then printf '  בוט טלגרם אפשר להוסיף אחר כך מדף ההגדרה (צריך Chrome עם התוסף Claude in Chrome).\n'
+    else printf '  A Telegram bot can be added later on the setup page (needs Chrome with the Claude in Chrome extension).\n'; fi
+  fi
+  if he; then printf '  אפשר לסגור את החלון הזה.\n\n'; else printf '  You can close this window.\n\n'; fi
 elif [ "$rc" = 3 ]; then
-  if he; then printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו.\n  כשתרצו להמשיך, לחצו שוב לחיצה כפולה על הקובץ הזה.\n  אפשר לסגור את החלון.\n\n'
-  else printf '\n  Signing in to Claude did not finish, so setup stopped.\n  To continue, double-click this file again.\n  You can close this window.\n\n'; fi
+  if he; then printf '\n  ההתחברות ל-Claude לא הושלמה, אז עצרנו. כדי להמשיך, לחצו שוב לחיצה כפולה על הקובץ.\n\n'
+  else printf '\n  Signing in to Claude did not finish, so setup stopped. To continue, double-click this file again.\n\n'; fi
 else
-  if he; then printf '\n  משהו השתבש (קוד %s). ההודעה שלמעלה מסבירה מה.\n  אפשר לנסות שוב בלחיצה כפולה על הקובץ הזה.\n  אם זה חוזר, צלמו את החלון ושלחו למי שעוזר לכם.\n\n' "$rc"
-  else printf '\n  Something went wrong (code %s). The message above says what.\n  Double-click this file to try again.\n  If it keeps happening, take a screenshot of this window and send it to whoever helps you.\n\n' "$rc"; fi
+  if he; then printf '\n  משהו השתבש (קוד %s). ההודעה שלמעלה מסבירה מה. אפשר לנסות שוב בלחיצה כפולה על הקובץ.\n\n' "$rc"
+  else printf '\n  Something went wrong (code %s). The message above says what. Double-click this file to try again.\n\n' "$rc"; fi
 fi
 exit "$rc"

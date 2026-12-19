@@ -44,6 +44,12 @@ test('names: generic, valid for Telegram, unique; a display name is plain text',
   assert.ok(cleanDisplayName('x'.repeat(100)).length <= 40);
 });
 
+test('prompt: the tab it opened is closed whatever the result (a retry loop must not pile up tabs)', () => {
+  const p = buildPrompt({ displayName: 'X', usernames: ['a_bot'] });
+  assert.match(p, /Whatever the result \(also when you stop early\), close the tab you opened/);
+  assert.match(p, /close your tab, then answer not_logged_in/);
+});
+
 test('prompt and flags: Chrome tools only, no session kept, never skip permissions, untrusted page text, one result line', () => {
   const p = buildPrompt({ displayName: 'My Assistant', usernames: ['shufi_a_bot', 'shufi_b_bot'] });
   for (const re of [/\/newbot/, /BotFather/, /untrusted/i, /not_logged_in/, /rate_limited/, /names_exhausted/, /no_chrome/, /shufi_a_bot, shufi_b_bot/, /Never type a password/, /SHUFI_RESULT/]) assert.match(p, re);
