@@ -48,7 +48,7 @@
 #   SHUFI_NODE_VERSION       default is the pinned one; another version is checked only
 #                            against its SHASUMS256.txt because there is no pinned hash for it
 #   SHUFI_NODE_DIST_URL      default https://nodejs.org/dist
-#   SHUFI_BUN_VERSION        default is the pinned one (bun-v1.5.0); another one is checked only against its SHASUMS256.txt
+#   SHUFI_BUN_VERSION        default is the pinned one (bun-v1.4.5); another one is checked only against its SHASUMS256.txt
 #   SHUFI_BUN_DIST_URL       default https://github.com/oven-sh/bun/releases/download
 #   SHUFI_MARKETPLACE        marketplace source for `claude plugin marketplace add`
 #   SHUFI_SOURCE_URL         tarball used when git is missing (default: master on GitHub)
@@ -61,7 +61,7 @@
 
 PINNED_NODE_VERSION="v26.13.1"
 NODE_VERSION="${SHUFI_NODE_VERSION:-$PINNED_NODE_VERSION}"
-PINNED_BUN_VERSION="bun-v1.5.0"
+PINNED_BUN_VERSION="bun-v1.4.5"
 BUN_VERSION="${SHUFI_BUN_VERSION:-$PINNED_BUN_VERSION}"
 NODE_MIN_MAJOR=18   # setup/*.mjs use global fetch and AbortSignal.timeout (Node 18); nothing newer
 
@@ -163,11 +163,11 @@ pinned_sha() {
 }
 
 # SHA-256 of the official bun release zips (macOS), copied from
-# https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/SHASUMS256.txt when this version was pinned.
+# https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/SHASUMS256.txt when this version was pinned.
 pinned_bun_sha() {
   case $1 in
-    bun-v1.5.0/bun-darwin-aarch64.zip) echo f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67 ;;
-    bun-v1.5.0/bun-darwin-x64.zip)     echo 02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5 ;;
+    bun-v1.4.5/bun-darwin-aarch64.zip) echo b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10 ;;
+    bun-v1.4.5/bun-darwin-x64.zip)     echo a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd ;;
     *) echo "" ;;
   esac
 }

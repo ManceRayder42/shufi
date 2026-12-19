@@ -8,7 +8,7 @@ when it sees the step is done.
 |---|---|---|---|---|
 | 0 | **The yes** (one window, one button) | always, first | the button | none needed |
 | 1 | Sign in to your Claude account | only if Claude Code is not signed in | the launcher re-checks `claude auth status` | **spec only**: `claude auth login` opens the browser in Terminal before Shufi has a page to show it on (spec A) |
-| 2 | Sign in to Telegram Web (QR code from the phone) | only if Telegram Web in Chrome is not signed in | the server retries the bot step every 30 s for up to 10 min, no button | `setup/assets/guide/tg-signin.svg` (drawing, shown on the setup page while waiting); real screenshot: spec B |
+| 2 | Sign in to Telegram Web (QR code from the phone) | only if Telegram Web in Chrome is not signed in | the server retries the bot step after 60, 120 and 180 s (4 model calls at most, about 6.5 min), no button | `setup/assets/guide/tg-signin.svg` (drawing, shown on the setup page while waiting); real screenshot: spec B |
 | 3 | Send `/start` to the new bot and press "Yes, that is my code" | always, last | the page watches `access.json` for the code by itself and is brought forward when it appears | `setup/assets/guide/tg-pair.svg` (drawing, shown on the setup page); real screenshot: spec C |
 
 Conditional human steps that are not in the table because Shufi cannot see or remove them (worst case, a first-time

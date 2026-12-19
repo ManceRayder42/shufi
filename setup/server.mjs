@@ -2048,11 +2048,12 @@ async function handleTelegramToken(req, res) {
 const telegramAuto = { state: 'idle', all: false, phase: '', username: '', retryAt: 0, retryAfter: 0, reason: '', waitUntil: 0, extensionUrl: EXTENSION_URL };
 
 // "Install-all" = the whole Telegram flow behind the one yes at the start of the install (body { install_all: true }):
-// bun -> make the bot -> if Telegram Web is not signed in, open it and wait for the sign-in -> phone link on -> the
+// bun -> make the bot -> if Telegram Web is not signed in, open it and wait for the sign-in (at most 4 tries) -> phone link on -> the
 // page shows the pairing code. Each wait is bounded; nothing here ever blocks the rest of the install (the launcher
 // only starts it and moves on). Timings can be shortened for tests.
-const LOGIN_WAIT_MS = (Number(process.env.SHUFI_TG_LOGIN_WAIT_SECONDS) || 600) * 1000;
-const LOGIN_RETRY_MS = (Number(process.env.SHUFI_TG_LOGIN_RETRY_SECONDS) || 30) * 1000;
+// Each retry is a full `claude -p --chrome` model call, so the wait for a Telegram Web sign-in is capped at 4 calls:
+// the first, then one after each pause of the back-off list (default 60, 120, 180 s: about 6.5 minutes in all).
+const LOGIN_BACKOFF_MS = String(process.env.SHUFI_TG_LOGIN_BACKOFF_SECONDS || '60,120,180').split(',').map((x) => Math.max(0, Number(x) || 0) * 1000).slice(0, 3);
 const TG_WEB = 'https://web.telegram.org/k/';
 const noOpen = () => Boolean(process.env.SHUFI_NO_OPEN || process.env.SHUFI_TG_NO_OPEN);
 let selfUrl = '';
@@ -2107,17 +2108,17 @@ async function runTelegramInstallAll(displayName) {
   const cs = chromeState();
   if (!(cs.chrome === 'yes' && cs.extension === 'yes')) return finish('no_chrome', cs.chrome === 'yes' ? 'extension' : 'chrome');
   if (!(await ensureBunForTelegram())) return finish('no_bun');
-  const deadline = Date.now() + LOGIN_WAIT_MS;
   let opened = false;
-  for (;;) {
+  for (let attempt = 0; ; attempt++) {
     telegramAuto.phase = 'bot';
     if (telegramAuto.state === 'waiting_login') telegramAuto.state = 'running';
     const r = await createBot({ displayName, envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch, onTick: () => { lastHeartbeat = Date.now(); } });
     if (r.status === 'not_logged_in') {
       if (!opened) { opened = true; openInChrome(TG_WEB); }
-      if (Date.now() + LOGIN_RETRY_MS >= deadline) return finish('not_logged_in');
-      telegramAuto.state = 'waiting_login'; telegramAuto.phase = 'login'; telegramAuto.waitUntil = deadline;
-      await sleepMs(LOGIN_RETRY_MS);
+      if (attempt >= LOGIN_BACKOFF_MS.length) return finish('not_logged_in');
+      telegramAuto.state = 'waiting_login'; telegramAuto.phase = 'login';
+      telegramAuto.waitUntil = Date.now() + LOGIN_BACKOFF_MS.slice(attempt).reduce((a, b) => a + b, 0);
+      await sleepMs(LOGIN_BACKOFF_MS[attempt]);
       continue;
     }
     if (r.status === 'ok') telegramAuto.username = r.username || '';

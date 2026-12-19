@@ -130,13 +130,13 @@ plugins are not available in WSL sessions of the Claude app, so Shufi is not sup
 **Telegram in the double-click install (Mac):** when Chrome and the Claude in Chrome extension are already installed,
 the yes window adds "It also creates a Telegram bot for you, using your Chrome", and the same yes does it: Shufi
 downloads its own copy of `bun` (below), makes the bot, and opens the setup page on the phone step. If Telegram Web
-in your Chrome is not signed in, Shufi opens it once and waits up to 10 minutes while you sign in (QR code), then
+in your Chrome is not signed in, Shufi opens it once and waits about 6 minutes (4 tries, each a short Claude run) while you sign in (QR code), then
 carries on by itself. The last step is yours: send `/start` to the bot and press "Yes, that is my code" on the page.
 Without Chrome or the extension nothing about Telegram is shown, and if anything goes wrong the install still
 finishes and the setup page keeps the "Make my bot" button for later.
 
 **`bun`:** the Telegram plugin runs on it. `shufi bun` (and the install above) downloads the pinned official release
-(`bun-v1.5.0`, from github.com/oven-sh/bun/releases), checks its SHA-256 against the release's `SHASUMS256.txt` and
+(`bun-v1.4.5`, from github.com/oven-sh/bun/releases), checks its SHA-256 against the release's `SHASUMS256.txt` and
 against the value built into the launcher, and unpacks it into `~/.shufi/bun`. No sudo, no Homebrew, nothing piped
 into a shell. Licence notes: `NOTICE.md`.
 

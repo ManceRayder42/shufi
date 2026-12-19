@@ -45,7 +45,7 @@ async function serve(f, env = {}) {
     const out = { text: '', getMe };
     const child = spawn(process.execPath, [path.join(ROOT, 'setup', 'server.mjs')], {
       env: { PATH: f.bin + ':/usr/bin:/bin:/usr/sbin:/sbin:' + path.dirname(process.execPath), HOME: f.home, JARVIS_NO_OPEN: '1', SHUFI_TELEGRAM_API: 'http://127.0.0.1:' + getMe.address().port,
-        SHUFI_TG_LOGIN_RETRY_SECONDS: '1', SHUFI_TG_LOGIN_WAIT_SECONDS: '30', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_BUN_DIST_URL: 'file:///does/not/exist', ...env }, stdio: ['ignore', 'pipe', 'pipe'],
+        SHUFI_TG_LOGIN_BACKOFF_SECONDS: '1,1,1', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_BUN_DIST_URL: 'file:///does/not/exist', ...env }, stdio: ['ignore', 'pipe', 'pipe'],
     });
     const timer = setTimeout(() => { child.kill(); reject(new Error('server did not start')); }, 15000);
     const grab = (d) => { out.text += d; const m = out.text.match(/http:\/\/127\.0\.0\.1:(\d+)\/\?t=([0-9a-f]+)/); if (m && !out.base) { clearTimeout(timer); out.base = `http://127.0.0.1:${m[1]}`; out.token = m[2]; out.child = child; resolve(out); } };
@@ -64,7 +64,7 @@ test('install-all: waits for a Telegram Web sign-in by itself, then makes the bo
     const start = await srv.call('POST', '/api/telegram/auto-create', { install_all: true }); seen.push(start.text);
     assert.equal(start.status, 202);
     const wait = await srv.until((j) => j.state === 'waiting_login'); seen.push(...wait.seen);
-    assert.equal(wait.j.installAll, true); assert.equal(wait.j.phase, 'login'); assert.ok(wait.j.waitSeconds > 0 && wait.j.waitSeconds <= 30);
+    assert.equal(wait.j.installAll, true); assert.equal(wait.j.phase, 'login'); assert.ok(wait.j.waitSeconds > 0 && wait.j.waitSeconds <= 3);
     const done = await srv.until((j) => j.state === 'ok'); seen.push(...done.seen);
     assert.equal(done.j.username, 'shufi_x_bot');
     assert.equal(f.log('claude-calls.log').split('\n').filter((l) => l === 'driver').length, 3, 'two refused tries while signing in, then the real one');
@@ -107,12 +107,13 @@ test('install-all: never tries without a definite Chrome + extension (no model c
 
 test('install-all: a Telegram Web sign-in that never happens ends after the wait with not_logged_in; the by-hand button still works afterwards', { skip: !mac }, async () => {
   const f = fixture({ loginAfter: 999 });
-  const srv = await serve(f, { SHUFI_TG_LOGIN_WAIT_SECONDS: '3' });
+  const srv = await serve(f);
   try {
     await srv.call('POST', '/api/telegram/auto-create', { install_all: true });
     const r = await srv.until((j) => j.state === 'not_logged_in', 30000);
     assert.equal(r.j.installAll, true);
-    assert.ok(f.log('claude-calls.log').split('\n').filter((l) => l === 'driver').length >= 2);
+    assert.equal(f.log('claude-calls.log').split('\n').filter((l) => l === 'driver').length, 4, 'never more than 4 model calls while waiting for the sign-in');
+    assert.equal(f.log('open.log').split('\n').filter((l) => /web\.telegram\.org/.test(l)).length, 1);
     assert.equal((await srv.call('POST', '/api/telegram/auto-create', {})).status, 202, 'the page button runs it again');
   } finally { srv.stop(); }
 });

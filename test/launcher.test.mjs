@@ -853,21 +853,21 @@ test('bun: a tampered zip, a pinned-hash mismatch and a failed download all fail
   assert.equal(r1.status, 1); assert.match(r1.stderr, /REFUSED/);
   assert.ok(!fs.existsSync(path.join(home1, '.shufi', 'bun', 'bin', 'bun')));
   // the PINNED version: even a mirror whose SHASUMS256.txt agrees with a swapped zip is refused by the value built into the launcher
-  const pinned = bunMirror('bun-v1.5.0', { version: '1.5.0' });
+  const pinned = bunMirror('bun-v1.4.5', { version: '1.4.5' });
   const home2 = tmp();
   const r2 = run('sh', [SHUFI, 'bun'], { env: bunEnv(home2, bin, pinned) });
-  assert.equal(r2.status, 1); assert.match(r2.stderr, /REFUSED.*pinned value is 'f194c2c9|REFUSED.*pinned value is '02fc11bf/);
+  assert.equal(r2.status, 1); assert.match(r2.stderr, /REFUSED.*pinned value is 'b5d6bc2e|REFUSED.*pinned value is 'a4972e77/);
   assert.ok(!fs.existsSync(path.join(home2, '.shufi', 'bun', 'bin', 'bun')));
   const home3 = tmp();
   const r3 = run('sh', [SHUFI, 'bun'], { env: launcherEnv(home3, bin, { SHUFI_BUN_DIST_URL: 'file:///does/not/exist', SHUFI_BUN_NO_SYSTEM: '1' }) });
   assert.equal(r3.status, 1); assert.match(r3.stderr, /download failed/i);
 });
 
-test('bun: the pinned release is bun-v1.5.0 with the SHA-256 values read from its SHASUMS256.txt, and the Hebrew lines have no jargon', () => {
+test('bun: the pinned release is bun-v1.4.5 with the SHA-256 values read from its SHASUMS256.txt, and the Hebrew lines have no jargon', () => {
   const text = fs.readFileSync(SHUFI, 'utf8');
-  assert.match(text, /PINNED_BUN_VERSION="bun-v1\.5\.0"/);
-  assert.match(text, /bun-v1\.5\.0\/bun-darwin-aarch64\.zip\) echo f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67/);
-  assert.match(text, /bun-v1\.5\.0\/bun-darwin-x64\.zip\) +echo 02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5/);
+  assert.match(text, /PINNED_BUN_VERSION="bun-v1\.4\.5"/);
+  assert.match(text, /bun-v1\.4\.5\/bun-darwin-aarch64\.zip\) echo b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10/);
+  assert.match(text, /bun-v1\.4\.5\/bun-darwin-x64\.zip\) +echo a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd/);
   const bunPart = text.slice(text.indexOf('find_bun() {'), text.indexOf('# ---------------------------------------------------------------- Claude Code'));
   assert.ok(bunPart.length > 500);
   assert.doesNotMatch(bunPart.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'), /\|\s*(ba)?sh\b|\bsudo\b|\bbrew\b/, 'bun: never piped into a shell, no sudo, no Homebrew');

@@ -8,14 +8,16 @@ All notable changes to this project are documented here. Format follows
 ### Added (Install-all with Telegram)
 
 - bun is installed by Shufi itself: `shufi bun` (and the setup page's Install button for it) downloads the pinned
-  official release `bun-v1.5.0` for darwin-aarch64 or darwin-x64 from github.com/oven-sh/bun/releases, checks its
+  official release `bun-v1.4.5` for darwin-aarch64 or darwin-x64 from github.com/oven-sh/bun/releases, checks its
   SHA-256 against the release's `SHASUMS256.txt` and the value pinned in `bin/shufi`, and unpacks it into
-  `~/.shufi/bun/bin` (the phone LaunchAgent already looks there). No sudo, no Homebrew, no `curl | sh`. `NOTICE.md`
+  `~/.shufi/bun/bin` (the phone LaunchAgent already looks there). The pin is the newest release at least 7 days old
+  (`bun-v1.4.5`, 2026-11-19), not the latest. No sudo, no Homebrew, no `curl | sh`. `NOTICE.md`
   records bun's licence (MIT, with LGPL-2 JavaScriptCore) from the upstream raw `LICENSE.md`.
 - Telegram in Install-all. When Chrome and the Claude in Chrome extension are already installed, the yes window of
   `Install Shufi.command` says it will also create a Telegram bot, and the same yes runs
   `shufi start --quick --telegram`: bun, the BotFather driver, then the setup page opens on the phone step. If Telegram
-  Web is not signed in, Shufi opens it once and retries every 30 seconds for up to 10 minutes (no button), then turns
+  Web is not signed in, Shufi opens it once and retries with a back-off of 30, 60, 120 and 180 seconds (at most 4 model
+  calls, about 6.5 minutes; no button), then turns
   the phone LaunchAgent on, and brings the page forward when the pairing code is waiting; the person presses
   "Yes, that is my code". Nothing about Telegram can block the install: any failure ends in one line and the page's
   "Make my bot" button. New: `POST /api/telegram/auto-create { install_all: true }` (states `waiting_login`, `no_bun`,

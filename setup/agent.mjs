@@ -352,7 +352,7 @@ const COMMANDS = {
     catch (e) { line(false, 'Telegram', e.message); return false; }
     let said = false;
     for (let n = 0; (st.state === 'running' || st.state === 'waiting_login') && n < 600; n++) {
-      if (st.state === 'waiting_login' && !said) { said = true; console.log('· Sign in to Telegram in the tab that just opened; this continues by itself (waits up to 10 minutes).'); }
+      if (st.state === 'waiting_login' && !said) { said = true; console.log('· Sign in to Telegram in the tab that just opened; this continues by itself (waits about 6 minutes).'); }
       await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status');
     }
     const say = {

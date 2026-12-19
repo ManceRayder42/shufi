@@ -59,15 +59,15 @@ reasons, not quality ones.
 ## Tools these skills call (not bundled)
 
 - **bun** — JavaScript runtime by Oven (`github.com/oven-sh/bun`), the Telegram plugin's MCP server runs on it.
-  "Bun itself is MIT-licensed" (upstream `LICENSE.md`, read from the raw file at tag `bun-v1.5.0`, which is
-  byte-identical to `main` at `2af5bdfce96b03a9c33244c80c5138fbe29c6fbb`, 2026-12-19). The same file says Bun
+  "Bun itself is MIT-licensed" (upstream `LICENSE.md`, read from the raw file at tag `bun-v1.4.5`, the same MIT and
+  LGPL-2 statements as `main` at `2af5bdfce96b03a9c33244c80c5138fbe29c6fbb`, read 2026-12-19). The same file says Bun
   statically links JavaScriptCore and WebKit, which are LGPL-2 ("If you statically link against an LGPL'd library,
   you must also provide your application in an object (not necessarily source) format"), and lists other
   statically linked libraries (BoringSSL, tinycc LGPL v2.1, and more) under their own licences. Nothing from bun is
   bundled in this repository: `shufi bun` downloads the **unmodified official release zip** of the user's own
   platform from `github.com/oven-sh/bun/releases` into the user's `~/.shufi/bun`, after checking its SHA-256
   against the release's `SHASUMS256.txt` and the value pinned in `bin/shufi`. The relink offer for the LGPL parts
-  stays with upstream (`github.com/oven-sh/webkit`). Pinned release: `bun-v1.5.0` (published 2026-12-18).
+  stays with upstream (`github.com/oven-sh/webkit`). Pinned release: `bun-v1.4.5` (published 2026-11-19; the newest release at least 7 days old when pinned, 2026-12-19).
 
 - **yt-dlp** — Unlicense (public domain), `github.com/yt-dlp/yt-dlp`, checked against
   the upstream LICENSE at commit `da452a569fb3d04091468d920f9b9e68512e0373`. The
