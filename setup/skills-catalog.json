@@ -393,7 +393,7 @@
         "en": ["Animate this image","You get a short video made from it, saved on your computer"],
         "he": ["תהפוך את התמונה הזו לסרטון קצר","תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם"]
       },
-      "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/media-gen/SKILL.md",
+      "url": "https://github.com/ManceRayder42/shufi/blob/master/optional-skills/media-gen/SKILL.md",
       "license": "MIT",
       "author": "Shufi project",
       "requires": [

@@ -5,6 +5,12 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `media-gen` (needs a paid fal.ai key) is now really off by default: its folder moved from `skills/` (always
+  loaded) to `optional-skills/`, so Claude only sees it after you switch it on in the setup page's Skills.
+  Anyone who used it before needs to switch it on once; nothing else about it changed.
+
 ### Removed
 
 - Context7: dropped from the tools catalog, goal bundles and the one-yes extras.
