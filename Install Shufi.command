@@ -23,11 +23,14 @@ if [ -t 1 ] && [ -z "${SHUFI_NO_CLEAR:-}" ]; then clear 2>/dev/null; fi
 
 # The same yes also makes the Telegram bot, but only when Chrome and the Claude in Chrome extension are already
 # there (checked here, before anything is installed, with the same paths setup/botfather.mjs uses).
-tg=0
+tg=0; mac=0
 if [ "$(uname -s)" = Darwin ] && [ -z "${SHUFI_NO_TELEGRAM:-}" ]; then
+  mac=1
   for d in "$HOME/Library/Application Support/Google/Chrome/Default" "$HOME/Library/Application Support/Google/Chrome"/Profile\ [0-9]*; do
     [ -d "$d/Extensions/fcoeoabgfenejglbffodgkkbkcdhcgfn" ] && tg=1
   done
+  # a bot key that is already saved is never replaced, so there is nothing to offer
+  if grep -q '^TELEGRAM_BOT_TOKEN=.\{10,\}' "$HOME/.claude/channels/telegram/.env" 2>/dev/null; then tg=0; mac=0; fi
 fi
 
 if he; then
@@ -48,12 +51,12 @@ if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osa
   if he; then
     b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
     q='להתקין את שופי עכשיו? ייקח בערך 5 דקות. נתקין את שופי (ואת Claude Code אם חסר) וניצור את תיקיית Jarvis, המוח השני שלכם.'
-    [ "$tg" = 1 ] && q="$q"' בנוסף ניצור לכם בוט בטלגרם דרך Chrome.'
+    [ "$tg" = 1 ] && q="$q"' בנוסף ניצור לכם בוט בטלגרם, דרך הטלגרם שלכם ב-Chrome.'
     q="$q"' שום דבר שלכם לא נמחק.'
   else
     b_no='Not now'; b_yes='Install'; title='Shufi'; b_he='עברית'
     q='Install Shufi now? About 5 minutes. It installs Shufi (and Claude Code if missing) and creates your Jarvis folder, your second brain.'
-    [ "$tg" = 1 ] && q="$q"' It also creates a Telegram bot for you, using your Chrome.'
+    [ "$tg" = 1 ] && q="$q"' It also creates a Telegram bot for you, using your Telegram in Chrome.'
     q="$q"' Nothing of yours is deleted.'
   fi
   # English default; a third button lets a Hebrew speaker switch before anything is installed.
@@ -136,9 +139,12 @@ if [ "$rc" = 0 ]; then
     else printf '\n  Done! I opened the Claude app on your Jarvis folder: say hello there.\n'; fi
   elif he; then printf '\n  סיימנו! פתחנו את תיקיית Jarvis. באפליקציית Claude לחצו Code, ואז Open a folder ובחרו בה.\n'
   else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it.\n'; fi
-  if [ "$tg" = 1 ]; then
+  if [ "$tg" = 1 ] && [ -f "${SHUFI_HOME:-$HOME/.shufi}/.telegram-started" ]; then
     if he; then printf '  את טלגרם מסיימים בדף שנפתח בדפדפן.\n'
     else printf '  Finish Telegram on the page that opened in your browser.\n'; fi
+  elif [ "$mac" = 1 ] && [ "$tg" = 0 ]; then
+    if he; then printf '  בוט טלגרם אפשר להוסיף אחר כך מדף ההגדרה (צריך Chrome עם התוסף Claude in Chrome).\n'
+    else printf '  A Telegram bot can be added later on the setup page (needs Chrome with the Claude in Chrome extension).\n'; fi
   fi
   if he; then printf '  אפשר לסגור את החלון הזה.\n\n'; else printf '  You can close this window.\n\n'; fi
 elif [ "$rc" = 3 ]; then

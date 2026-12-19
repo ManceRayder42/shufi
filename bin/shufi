@@ -635,6 +635,7 @@ start_server_bg() {
 # the wait for a Telegram Web sign-in, the phone link, the pairing code) runs in the setup server, which stays up
 # in the background with its page open on the phone step, so this returns at once.
 quick_telegram() {
+  rm -f "$SHUFI_HOME/.telegram-started"
   later() { say2 "טלגרם לא הוגדר עכשיו. אפשר להשלים אחר כך בדף ההגדרה ($LAUNCHER_REF start)." "Telegram was not set up now. You can finish it later on the setup page ($LAUNCHER_REF start)."; return 0; }
   say2 "מכינים את הבוט שלכם בטלגרם..." "Setting up your Telegram bot..."
   ensure_bun || { later; return 0; }
@@ -648,6 +649,7 @@ quick_telegram() {
   if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 20 -X POST -H "x-jarvis-token: $qtok" -H 'content-type: application/json' \
       -d '{"install_all":true}' "$qbase/api/telegram/auto-create" >/dev/null 2>&1; then
     printf 'Telegram: %s\n' "$SERVER_URL"
+    : >"$SHUFI_HOME/.telegram-started"   # the installer's last line says "finish Telegram on the page" only when this exists
   else
     kill "$SERVER_PID" 2>/dev/null
     later

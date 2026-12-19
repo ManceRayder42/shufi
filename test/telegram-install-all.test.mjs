@@ -19,7 +19,8 @@ const tmp = (p) => fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), p));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
-function fixture({ extension = true, bun = true, loginAfter = 1 } = {}) {
+// bun: 'own' = in ~/.shufi/bun/bin (where the launcher and the phone LaunchAgent look), 'path' = only on this process's PATH, false = nowhere
+function fixture({ extension = true, bun = 'own', loginAfter = 1 } = {}) {
   const home = tmp('shufi-tgall-');
   const bin = path.join(home, 'bin');
   fs.mkdirSync(bin);
@@ -30,7 +31,8 @@ n=$(cat "$HOME/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$HOME/n"
 if [ "$n" -lt "${loginAfter}" ]; then echo 'SHUFI_RESULT {"status":"not_logged_in"}'; else echo 'SHUFI_RESULT {"status":"ok","username":"shufi_x_bot","token":"${TOKEN}"}'; fi\n`);
   mk('launchctl', 'echo "$*" >> "$HOME/launchctl.log"\ncase "$1" in print) [ -f "$HOME/.loaded" ] && { echo "state = running"; exit 0; } || exit 113 ;; bootstrap) touch "$HOME/.loaded" ;; esac\nexit 0\n');
   mk('open', 'echo "$*" >> "$HOME/open.log"\nexit 0\n');   // the real `open` would open the real browser
-  if (bun) mk('bun', 'echo 1.5.0\n');
+  if (bun === 'path') mk('bun', 'echo 1.5.0\n');
+  if (bun === 'own') { fs.mkdirSync(path.join(home, '.shufi', 'bun', 'bin'), { recursive: true }); fs.writeFileSync(path.join(home, '.shufi', 'bun', 'bin', 'bun'), '#!/bin/sh\necho 1.5.0\n', { mode: 0o755 }); }
   fs.mkdirSync(path.join(home, 'Applications', 'Google Chrome.app'), { recursive: true });
   if (extension) fs.mkdirSync(path.join(home, 'Library', 'Application Support', 'Google', 'Chrome', 'Default', 'Extensions', EXT), { recursive: true });
   return { home, bin, log: (n) => { try { return fs.readFileSync(path.join(home, n), 'utf8'); } catch { return ''; } } };
@@ -126,17 +128,21 @@ test('install-all: without bun and with no way to download it, it stops at no_bu
   } finally { srv.stop(); }
 });
 
-test('install-all: bun in Shufi\'s own folder counts (the preflight and the flow both see ~/.shufi/bun/bin/bun)', { skip: !mac }, async () => {
-  const f = fixture({ bun: false });
-  fs.mkdirSync(path.join(f.home, '.shufi', 'bun', 'bin'), { recursive: true });
-  fs.writeFileSync(path.join(f.home, '.shufi', 'bun', 'bin', 'bun'), '#!/bin/sh\necho 1.5.0\n', { mode: 0o755 });
+test('install-all: bun that is only on this process\'s PATH does not count (the phone LaunchAgent would not see it); the one in ~/.shufi/bun does, in the preflight too', { skip: !mac }, async () => {
+  const f = fixture({ bun: 'path' });
   const srv = await serve(f);
   try {
-    const pf = (await srv.call('GET', '/api/preflight?refresh=1')).json().checks.find((c) => c.id === 'bun');
-    assert.equal(pf.ok, true, JSON.stringify(pf));
     await srv.call('POST', '/api/telegram/auto-create', { install_all: true });
-    assert.equal((await srv.until((j) => j.state !== 'running')).j.state, 'ok');
+    assert.equal((await srv.until((j) => j.state !== 'running', 30000)).j.state, 'no_bun');
   } finally { srv.stop(); }
+  const g = fixture({ bun: 'own' });
+  const s2 = await serve(g);
+  try {
+    const pf = (await s2.call('GET', '/api/preflight?refresh=1')).json().checks.find((c) => c.id === 'bun');
+    assert.equal(pf.ok, true, JSON.stringify(pf));
+    await s2.call('POST', '/api/telegram/auto-create', { install_all: true });
+    assert.equal((await s2.until((j) => j.state !== 'running')).j.state, 'ok');
+  } finally { s2.stop(); }
 });
 
 test('the guide pictures are served from a fixed list only; the page deep-links to the phone step and shows them', async () => {

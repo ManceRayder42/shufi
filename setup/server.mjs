@@ -2079,12 +2079,13 @@ function handleTelegramAutoStatus(req, res) { sendJSON(res, 200, autoView()); }
 
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Always asks the launcher (`shufi bun`): it looks where the phone LaunchAgent will look, which is not this
+// process's PATH, and downloads the pinned copy only when that is empty.
 async function ensureBunForTelegram() {
-  if (bunVersion().ok) return true;
   if (!IS_MAC) return false;
   telegramAuto.phase = 'bun';
   const r = await runAsync('/bin/sh', [path.join(PLUGIN_ROOT, 'bin', 'shufi'), 'bun'], { timeout: 600_000 });
-  return r.ok && bunVersion().ok;
+  return r.ok;
 }
 
 // Once the phone link is on, bring the setup page forward the first time someone writes to the bot (that is when

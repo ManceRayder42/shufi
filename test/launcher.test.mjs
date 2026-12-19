@@ -936,14 +936,36 @@ test('Install Shufi.command: the yes window and the list mention the Telegram bo
   };
   const yes = go(true);
   assert.equal(yes.r.status, 0, yes.r.stdout + yes.r.stderr);
-  assert.match(yes.dialog, /creates a Telegram bot for you, using your Chrome/);
+  assert.match(yes.dialog, /creates a Telegram bot for you, using your Telegram in Chrome/);
   assert.match(yes.r.stdout, /3\. A Telegram bot is created for you/);
   assert.equal(requests(yes.f.home).length, 1, 'one install_all request after the one yes');
   assert.match(yes.r.stdout, /Finish Telegram on the page that opened in your browser/);
   const no = go(false);
   assert.equal(no.r.status, 0, no.r.stdout + no.r.stderr);
-  assert.doesNotMatch(no.dialog, /Telegram/i); assert.doesNotMatch(no.r.stdout, /Telegram/i);
+  assert.doesNotMatch(no.dialog, /Telegram/i);
+  assert.doesNotMatch(no.r.stdout.split('Starting.')[0], /Telegram/i, 'the list before the yes says nothing about Telegram');
+  assert.match(no.r.stdout.split('Starting.')[1], /A Telegram bot can be added later on the setup page \(needs Chrome with the Claude in Chrome extension\)/, 'one line at the end, for later');
+  assert.doesNotMatch(no.r.stdout, /Finish Telegram/);
   assert.equal(requests(no.f.home).length, 0);
   assert.ok(!fs.existsSync(path.join(no.f.home, '.shufi', 'bun')), 'no Chrome extension: no Telegram, no bun download');
   assert.ok(yes.dialog.split(/\s+/).length <= 60, 'the yes window stays short');
+});
+
+test('Install Shufi.command: a bot key that is already saved is not offered again; a Telegram step that could not start does not say "finish Telegram on the page"', { skip: !mac }, () => {
+  const osa = '#!/bin/sh\nwhile [ $# -gt 0 ]; do if [ "$1" = -- ]; then printf "%s\\n" "$2" > "$HOME/dialog.txt"; fi; shift; done\necho "button returned:Install, gave up:false"\n';
+  const f = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+  withExtension(f.home);
+  write(path.join(f.home, '.claude', 'channels', 'telegram', '.env'), 'TELEGRAM_BOT_TOKEN=123456789:AAFAKEFAKEFAKEFAKEFAKEFAKEFAKE\n');
+  const r = run('sh', [COMMAND], { env: f.env({ SHUFI_NO_OPEN: '1', SHUFI_BUN_NO_SYSTEM: '1' }), input: 'n\n' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(fs.readFileSync(path.join(f.home, 'dialog.txt'), 'utf8'), /Telegram/);
+  assert.doesNotMatch(r.stdout, /Finish Telegram/);
+  // offered, but bun cannot be had: the launcher says so on its own line, the installer still finishes and does not claim a page is waiting
+  const g = startFixture({ withGit: true, fakeBin: { osascript: osa, open: '#!/bin/sh\nexit 0\n' } });
+  withExtension(g.home);
+  const r2 = run('sh', [COMMAND], { env: g.env({ SHUFI_NO_OPEN: '1', SHUFI_BUN_NO_SYSTEM: '1', SHUFI_BUN_DIST_URL: 'file:///does/not/exist' }), input: 'n\n' });
+  assert.equal(r2.status, 0, r2.stdout + r2.stderr);
+  assert.match(r2.stdout, /Done!/);
+  assert.match(r2.stderr + r2.stdout, /Telegram was not set up now/);
+  assert.doesNotMatch(r2.stdout, /Finish Telegram/);
 });
