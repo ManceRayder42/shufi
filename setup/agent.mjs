@@ -233,7 +233,10 @@ function buildPlan(s, hostRows) {
     .forEach((t) => steps.push({ step: 'tools', id: t.id, who: 'person', optional: true, what: t.name + ': one-time sign-in (skip if already signed in)', how: t.after }));
   s.skills.filter((k) => k.enabled && (k.requires || []).length)
     .forEach((k) => steps.push({ step: 'skills', id: k.id, who: 'person', optional: true, what: k.name + ' needs ' + k.requires.join(', '), how: 'enter it on the setup page (/shufi-setup → Skills)' }));
-  if (profileSteps.includes('phone')) steps.push({ step: 'phone', who: 'person', optional: true, what: 'Telegram and voice', how: '/shufi-setup → Phone & voice' });
+  // The agent makes the Telegram bot itself (one yes from the person: it opens their own Chrome). Only what truly needs a
+  // person is left to them, and the command says which: Telegram Web sign-in once, the Chrome extension, the pairing check.
+  if (profileSteps.includes('phone')) steps.push({ step: 'phone', who: 'ask', optional: true, what: 'Telegram: make the bot in your own Chrome and turn the phone link on (Claude opens Telegram Web; needs Chrome with the Claude in Chrome extension and you signed in to Telegram Web)', how: SELF + ' telegram',
+    then: 'If it says not signed in or the extension is missing, tell the person that one thing. Then they send /start to the bot and press "Yes, that is my code" on the setup page (/shufi-setup, Phone). Never send them to BotFather first.' });
   return steps;
 }
 

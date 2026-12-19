@@ -332,7 +332,7 @@ export function buildBlock(hub) {
     '- User corrects you: save one feedback rule in the hub (repeat: violations +1); "undo" deletes it.',
     '- Remembered paths, versions and "X is broken" may be stale: verify first.',
     '- Before you say "I can\'t" or "blocked": try two workarounds (e.g. a fresh `claude -p --chrome` that drives their signed-in browser; another tool or route). Report a blocker only with what you tried and the one thing that unblocks it. When they say "you can, do it", do it.',
-    '- A Telegram bot key: never send them to BotFather. Run `~/.local/bin/shufi telegram`.',
+    '- Telegram: never send them to BotFather for a bot key. With their one yes, run the phone step of the `setup-for-me` plan: it makes the bot in their own Chrome.',
     END,
   ].join('\n') + '\n';
 }

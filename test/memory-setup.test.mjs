@@ -253,6 +253,7 @@ test('the always-on block stays small (at most 1000 bytes with a long hub path) 
   assert.match(b, /claude -p --chrome/);
   assert.match(b, /you can, do it/);
   assert.match(b, /never send them to BotFather/);
+  assert.match(b, /setup-for-me/);
   assert.match(b, /MUST read .*knowledge\/index\.md/);
 });
 

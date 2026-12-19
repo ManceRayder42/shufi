@@ -29,6 +29,8 @@ test('parseResult: only the last SHUFI_RESULT line counts; tokens elsewhere in t
   assert.equal(parseResult(line({ status: 'ok', username: 'x', token: 'not-a-token' })).reason, 'bad_token');
   assert.equal(parseResult(line({ status: 'hack' })).reason, 'unknown_status');
   assert.equal(parseResult('SHUFI_RESULT {broken').reason, 'no_result');
+  assert.equal(parseResult('`' + line({ status: 'not_logged_in' }) + '`').status, 'not_logged_in', 'wrapped in backticks');
+  assert.equal(parseResult('**' + line({ status: 'rate_limited', retry_seconds: 5 }) + '**').retryAfter, 5, 'wrapped in bold');
   assert.deepEqual(parseResult(line({ status: 'rate_limited', retry_seconds: 4000 })), { status: 'rate_limited', retryAfter: 4000 });
   assert.deepEqual(parseResult(line({ status: 'not_logged_in' })), { status: 'not_logged_in' });
 });
@@ -177,6 +179,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('server: one press makes the bot; the token is in the plugin .env only, never in a response, a log or a file', async () => {
   const home = tmp('shufi-bf-srv-');
+  fs.mkdirSync(path.join(home, 'Applications', 'Google Chrome.app'), { recursive: true });   // so the result does not depend on this computer having Chrome
   const bin = path.join(home, 'bin');
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh
@@ -217,6 +220,7 @@ echo 'SHUFI_RESULT ${JSON.stringify({ status: 'ok', username: 'shufi_r0_bot', to
 test('server: not signed in to Telegram Web and a BotFather limit show as their own states, nothing saved', async () => {
   for (const [res, want] of [[{ status: 'not_logged_in' }, 'not_logged_in'], [{ status: 'rate_limited', retry_seconds: 1800 }, 'rate_limited']]) {
     const home = tmp('shufi-bf-srv2-');
+    fs.mkdirSync(path.join(home, 'Applications', 'Google Chrome.app'), { recursive: true });
     const bin = path.join(home, 'bin');
     fs.mkdirSync(bin);
     fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\ncase "$1" in --version) echo "2.1.325 (Claude Code)"; exit 0 ;; esac\necho 'SHUFI_RESULT ${JSON.stringify(res)}'\n`, { mode: 0o755 });
@@ -241,6 +245,7 @@ test('server: not signed in to Telegram Web and a BotFather limit show as their 
 
 test('agent.mjs telegram: the same flow from the command line, prints a status and never the key', async () => {
   const home = tmp('shufi-bf-agent-');
+  fs.mkdirSync(path.join(home, 'Applications', 'Google Chrome.app'), { recursive: true });
   const bin = path.join(home, 'bin');
   fs.mkdirSync(bin);
   const mk = (name, body) => fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + body, { mode: 0o755 });
@@ -267,6 +272,13 @@ test('the setup page: a Make-my-bot press in both languages, the by-hand steps k
   const page = fs.readFileSync(path.join(ROOT, 'setup', 'page.html'), 'utf8');
   assert.match(page, /\/api\/telegram\/auto-create/);
   assert.match(page, /out\.push\(autoBotBlock\(\)\)/);
+  assert.match(page, /try \{ out\.push\(autoBotBlock/, 'a failure there cannot hide the by-hand steps');
   assert.match(page, /'f_pg1', 'f_pg2'/, 'the by-hand steps are still there');
   for (const k of ['f_auto1', 'f_auto1m', 'f_autoB', 'f_autoLogin', 'f_autoRate', 'f_autoNoChrome', 'f_autoOk', 'f_autoErr']) assert.equal((page.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, k + ' in English and Hebrew');
+});
+
+test('agent plan: Telegram is an "ask" step with the command, not a "go to the page" for the person', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'setup', 'agent.mjs'), 'utf8');
+  const m = /steps\.push\(\{ step: 'phone', who: '(\w+)'.*how: SELF \+ ' telegram'/s.exec(src);
+  assert.ok(m && m[1] === 'ask');
 });

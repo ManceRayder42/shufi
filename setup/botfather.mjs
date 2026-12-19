@@ -109,7 +109,7 @@ export function buildPrompt({ displayName, usernames }) {
 export function parseResult(output) {
   const lines = String(output || '').split(/\r?\n/);
   for (let i = lines.length - 1; i >= 0; i--) {
-    const m = RESULT_LINE.exec(lines[i].trim());
+    const m = RESULT_LINE.exec(lines[i].trim().replace(/^[`*_>\s]+|[`*_\s]+$/g, ''));   // a model may wrap the line in backticks or bold
     if (!m) continue;
     let j;
     try { j = JSON.parse(m[1]); } catch { return { status: 'error', reason: 'unreadable' }; }

@@ -2401,7 +2401,7 @@ const FORMS = {
     /* a small helper program the Telegram link runs on: offered only when it is missing, and only on a press */
     const helper = state.preflight.find((c) => c.id === 'bun');
     if (helper && !helper.ok) out.push(frow('warn', friendly(helper), '', installLegacy('bun')));
-    out.push(autoBotBlock());
+    try { out.push(autoBotBlock()); } catch { /* the by-hand steps below always work */ }
     out.push(frow('', tr('f_p1'), tf('f_p1m', '/newbot'), el('a', { className: 'sbtn', href: 'https://t.me/BotFather', target: '_blank', rel: 'noopener', textContent: tr('f_p1b') })));
     out.push(el('details', {}, el('summary', { textContent: tr('f_pgH') }), el('ol', { className: 'note' }, ...['f_pg1', 'f_pg2', 'f_pg3', 'f_pg4', 'f_pg5'].map((k) => el('li', { textContent: tr(k) })))));
     const tok = el('input', { type: 'password', placeholder: '123456789:AA…', autocomplete: 'off' }); tok.setAttribute('aria-label', tr('f_pAria'));
