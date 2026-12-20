@@ -8,7 +8,8 @@
 #   1. Git for Windows. Shufi's hooks and launcher are shell scripts; Claude Code runs plugin hooks
 #      in Git Bash when Git for Windows is installed (in PowerShell otherwise, where they cannot run).
 #      If it is missing: ask, then install it with winget (per user first, no admin when it allows).
-#   2. Claude Code: if `claude` is missing, ask, then run Anthropic's official Windows installer
+#   2. Claude Code: the Claude desktop app's own copy counts, and then nothing is installed. Only when
+#      neither the app nor `claude` is there: ask, then run Anthropic's official Windows installer
 #      (irm https://claude.ai/install.ps1 | iex). If it is not signed in, start `claude auth login`.
 #   3. Run install.sh in Git Bash. It puts the `shufi` launcher in ~/.local/bin and runs
 #      `shufi start`: a private Node.js if none is found, the Shufi plugin, then the setup page.
@@ -105,14 +106,31 @@ function Write-ShufiCmd([string]$bashExe) {
   }
 }
 
+# The Claude desktop app carries its own Claude Code (no `claude` on the PATH). It is a full Claude Code,
+# signed in like the app, so with the app nothing is installed. Order as in setup/claude-bin.mjs.
+function Find-DesktopClaude {
+  if (-not $env:APPDATA) { return $null }
+  $base = Join-Path $env:APPDATA 'Claude\claude-code'
+  if (-not (Test-Path -LiteralPath $base)) { return $null }
+  $hits = @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+    $v = $null
+    if (-not [Version]::TryParse(($_.Name -replace '[^0-9.].*$', ''), [ref]$v)) { return }
+    $exe = Get-ChildItem -LiteralPath $_.FullName -Filter 'claude.exe' -Recurse -Depth 1 -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($exe) { New-Object PSObject -Property @{ V = $v; Path = $exe.FullName } }
+  })
+  if ($hits.Count -eq 0) { return $null }
+  return ($hits | Sort-Object V -Descending | Select-Object -First 1).Path
+}
+
 function Find-Claude {
+  if ($env:CLAUDE_CODE_EXECPATH -and (Test-Path -LiteralPath $env:CLAUDE_CODE_EXECPATH)) { return $env:CLAUDE_CODE_EXECPATH }
   $c = Get-Command claude.exe -ErrorAction SilentlyContinue
   if ($c) { return $c.Source }
   $p = Join-Path $HOME '.local\bin\claude.exe'
   if (Test-Path -LiteralPath $p) { return $p }
   $c = Get-Command claude -ErrorAction SilentlyContinue
   if ($c) { return $c.Source }
-  return $null
+  return Find-DesktopClaude
 }
 
 # ---------------------------------------------------------------- main
@@ -144,6 +162,8 @@ if (-not $bash) {
   if (-not $bash) { Stop-Shufi 'Git for Windows did not install. Install it from https://git-scm.com/downloads/win, then run this again.' 8 }
 }
 Say "Git Bash: $bash"
+$claudeFirst = Find-Claude
+if ($claudeFirst) { Say "Claude Code: $claudeFirst" }
 
 # 2. Claude Code
 $claude = Find-Claude
