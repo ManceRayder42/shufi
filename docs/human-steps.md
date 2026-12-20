@@ -10,6 +10,12 @@ when it sees the step is done.
 | 1 | Sign in to your Claude account | only if Claude Code is not signed in | the launcher re-checks `claude auth status` | **spec only**: `claude auth login` opens the browser in Terminal before Shufi has a page to show it on (spec A) |
 | 2 | Sign in to Telegram Web (QR code from the phone) | only if Telegram Web in Chrome is not signed in | the server retries the bot step after 60, 120 and 180 s (4 model calls at most, about 6.5 min), no button | `setup/assets/guide/tg-signin.svg` (drawing, shown on the setup page while waiting); real screenshot: spec B |
 | 3 | Send `/start` to the new bot and press "Yes, that is my code" | always, last | the page watches `access.json` for the code by itself and is brought forward when it appears | `setup/assets/guide/tg-pair.svg` (drawing, shown on the setup page); real screenshot: spec C |
+| 4 | Press "Yes, trust my memory folder" | once, before the phone link starts | the button | none needed (one button on the page) |
+
+Why step 4 exists: the phone session runs in a terminal nobody sees. In a folder Claude Code does not trust yet it stops
+at "Trust this folder?" and waits forever, so the bot never answers and no error appears. Reproduced on 2026-12-20 in a
+throwaway HOME. The page asks the same question and records the answer for the memory folder only. It stays a person's
+press on purpose: trusting a folder lets Claude run what is in it.
 
 Conditional human steps that are not in the table because Shufi cannot see or remove them (worst case, a first-time
 Mac user hits all of them, so the honest worst case is the yes + 5 actions; the typical case with Claude Code already
@@ -19,7 +25,7 @@ signed in and the Chrome permission already granted is the yes + 2):
   (README explains it). Not something an installer can click for itself. Picture: spec E (not made).
 - **Chrome's own "allow Claude on web.telegram.org" prompt**, the first time the Claude in Chrome extension is used on
   that site. Unanswered, the driver stalls and times out. The page's running line says "press Allow". Whether the
-  prompt really appears in the current extension version was not observed. Picture: spec D.
+  prompt really appears in the current extension version was not observed. Picture: `setup/assets/guide/tg-allow.svg` (drawing); real capture: spec D.
 
 Everything else is automatic: downloading Node.js and `bun` (checksum verified), installing Claude Code and the
 plugin, building the Jarvis folder, making the bot through the person's own Chrome, installing the Telegram plugin,

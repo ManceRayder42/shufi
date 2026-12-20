@@ -5,6 +5,18 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed (first real install)
+
+- Telegram: the hidden phone session stopped forever at "Trust this folder?", so the bot never answered. The page now
+  asks with one button, and the phone link does not start before the answer. Every failure has its own one-line message.
+- The installer's link to the phone step opened the Telegram / WhatsApp choice instead of Telegram.
+- Telegram Web opens in the Chrome profile that has the Claude extension when there are several profiles.
+
+### Changed (first real install)
+
+- "Install all" is the first and main button; picking items is the second. It takes only free items with no key or sign-in.
+- On a desktop the step's options use the wide side of the page; scrollbars are visible and nothing is cut off sideways.
+
 ### Added (Install-all with Telegram)
 
 - bun is installed by Shufi itself: `shufi bun` (and the setup page's Install button for it) downloads the pinned

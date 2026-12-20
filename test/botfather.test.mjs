@@ -82,7 +82,12 @@ test('chromeState: a profile without the extension is a definite no; no profile 
   fs.mkdirSync(path.join(base, 'Default'), { recursive: true });
   assert.deepEqual(chromeState({ home, platform: 'darwin', appDirs: [] }), { chrome: 'yes', extension: 'no' });
   fs.mkdirSync(path.join(base, 'Default', 'Extensions', EXTENSION_ID, '1.0_0'), { recursive: true });
-  assert.deepEqual(chromeState({ home, platform: 'darwin', appDirs: [] }), { chrome: 'yes', extension: 'yes' });
+  assert.equal(chromeState({ home, platform: 'darwin', appDirs: [] }).extension, 'yes');
+  // the extension sits in one of two profiles: that one is named, so Telegram Web opens where Claude can see it
+  const two = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-prof-')), cdir = path.join(two, 'Library', 'Application Support', 'Google', 'Chrome');
+  fs.mkdirSync(path.join(cdir, 'Default'), { recursive: true });
+  fs.mkdirSync(path.join(cdir, 'Profile 2', 'Extensions', EXTENSION_ID), { recursive: true });
+  assert.equal(chromeState({ home: two, platform: 'darwin', appDirs: [] }).openProfile, 'Profile 2');
 });
 
 // ---- the whole flow, with an injected runner ------------------------------------------------------------
@@ -277,8 +282,8 @@ echo 'SHUFI_RESULT ${JSON.stringify({ status: 'ok', username: 'shufi_r0_bot', to
 test('the setup page: a Make-my-bot press in both languages, the by-hand steps kept as the fallback', () => {
   const page = fs.readFileSync(path.join(ROOT, 'setup', 'page.html'), 'utf8');
   assert.match(page, /\/api\/telegram\/auto-create/);
-  assert.match(page, /out\.push\(autoBotBlock\(\)\)/);
-  assert.match(page, /try \{ out\.push\(autoBotBlock/, 'a failure there cannot hide the by-hand steps');
+  assert.match(page, /now\.push\(autoBotBlock\(\)\)/);
+  assert.match(page, /try \{ now\.push\(autoBotBlock/, 'a failure there cannot hide the by-hand steps');
   assert.match(page, /'f_pg1', 'f_pg2'/, 'the by-hand steps are still there');
   for (const k of ['f_auto1', 'f_auto1m', 'f_autoB', 'f_autoLogin', 'f_autoRate', 'f_autoNoChrome', 'f_autoOk', 'f_autoErr']) assert.equal((page.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, k + ' in English and Hebrew');
 });

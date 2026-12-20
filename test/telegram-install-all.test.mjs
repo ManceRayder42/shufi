@@ -58,6 +58,7 @@ async function serve(f, env = {}) {
 
 test('install-all: waits for a Telegram Web sign-in by itself, then makes the bot, turns the phone link on and brings the page forward when the code is waiting', { skip: !mac }, async () => {
   const f = fixture({ loginAfter: 3 });
+  fs.mkdirSync(path.join(f.home, 'Jarvis'));
   const srv = await serve(f);
   try {
     const seen = [];
@@ -65,6 +66,11 @@ test('install-all: waits for a Telegram Web sign-in by itself, then makes the bo
     assert.equal(start.status, 202);
     const wait = await srv.until((j) => j.state === 'waiting_login'); seen.push(...wait.seen);
     assert.equal(wait.j.installAll, true); assert.equal(wait.j.phase, 'login'); assert.ok(wait.j.waitSeconds > 0 && wait.j.waitSeconds <= 3);
+    const ask = await srv.until((j) => j.state === 'needs_trust'); seen.push(...ask.seen);
+    assert.equal(f.log('launchctl.log').includes('bootstrap'), false, 'the hidden session does not start before the person trusted the folder');
+    assert.match(f.log('open.log'), /127\.0\.0\.1/, 'the page with the button is brought forward');
+    fs.rmSync(path.join(f.home, 'open.log')); fs.writeFileSync(path.join(f.home, 'open.log'), '-a Google Chrome https://web.telegram.org/k/\n');
+    assert.equal((await srv.call('POST', '/api/phone/trust', {})).status, 200);
     const done = await srv.until((j) => j.state === 'ok'); seen.push(...done.seen);
     assert.equal(done.j.username, 'shufi_x_bot');
     assert.equal(f.log('claude-calls.log').split('\n').filter((l) => l === 'driver').length, 3, 'two refused tries while signing in, then the real one');
@@ -142,7 +148,7 @@ test('install-all: bun that is only on this process\'s PATH does not count (the 
     const pf = (await s2.call('GET', '/api/preflight?refresh=1')).json().checks.find((c) => c.id === 'bun');
     assert.equal(pf.ok, true, JSON.stringify(pf));
     await s2.call('POST', '/api/telegram/auto-create', { install_all: true });
-    assert.equal((await s2.until((j) => j.state !== 'running')).j.state, 'ok');
+    assert.equal((await s2.until((j) => j.state !== 'running')).j.state, 'needs_trust');
   } finally { s2.stop(); }
 });
 

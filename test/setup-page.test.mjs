@@ -207,7 +207,7 @@ test('phone: the tree card and the stepper both open the phone step, and it open
   assert.match(page, /b\.addEventListener\('click', \(\) => \{ b\.blur\(\); go\(id, \{ focus: true \}\); \}\)/, 'every stepper knot (phone included) opens its step');
   assert.match(page, /#phone:not\(\.show\)\{[^}]*visibility:hidden/, 'a hidden card is not reachable by keyboard');
   assert.match(page, /#phone:focus-visible/, 'the card has a visible focus ring');
-  assert.match(page, /if \(id === 'phone' && state\.current !== 'phone'\) state\.phoneChoice = null/, 'entering the step opens on the choice');
+  assert.match(page, /if \(id === 'phone' && state\.current !== 'phone'\) state\.phoneChoice = opts\.choice \|\| null/, 'entering the step opens on the choice');
   assert.match(page, /phoneOption\('telegram'[\s\S]{0,80}\n\s*phoneOption\('whatsapp'/, 'both options are offered');
 });
 
@@ -218,7 +218,7 @@ test('phone: WhatsApp is an honest coming-soon panel (no connect flow, no data c
   assert.match(I18N.en.f_pWaHead, /not available yet/);
   assert.match(I18N.en.f_pSoon, /Coming soon/);
   assert.match(I18N.he.f_pSoon, /בקרוב/);
-  assert.match(I18N.en.SAY_phone, /Telegram or WhatsApp/);
+  assert.match(I18N.en.SAY_phone, /phone/);
   const soon = page.slice(page.indexOf('function phoneSoon()'), page.indexOf('const FORMS = {'));
   assert.ok(!/post\(|api\(|<input|createElement\('input'|el\('input'/.test(soon), 'the WhatsApp panel calls no endpoint and has no input');
   assert.match(page, /if \(v === 'whatsapp'\) return phoneSoon\(\)/);
