@@ -2022,6 +2022,11 @@ function startPhoneLink() {
 }
 
 async function handlePhoneStart(req, res) {
+  // the bot runs on bun: fetch it here instead of asking the person to press a second button
+  if (IS_MAC && phoneTokenSaved() && hubTrusted()) {
+    const ok = await ensureBunForTelegram(); telegramAuto.phase = '';
+    if (!ok) return sendJSON(res, 500, { ok: false, error: 'The small helper the bot runs on (bun) could not be downloaded. Check the internet connection and press again.' });
+  }
   const r = startPhoneLink();
   if (!r.ok) return sendJSON(res, r.status, { ok: false, needsTrust: r.needsTrust, error: r.error });
   sendJSON(res, 200, { ok: true, steps: r.steps, launch: r.launch });

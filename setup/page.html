@@ -477,8 +477,12 @@ html{background:var(--sky-a)}
   body.wide .layers{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.6rem 1.6rem}
   body.wide .glist{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}
   #shufi .sh-win{width:min(8.6rem,17vh);height:min(8.8rem,17vh)}
-  .stepnote .sn-done,.stepnote .sn-opt{display:none}   /* the bar on top and the chip already say both */
-  body:not(.wide) #shufi .sh-links{display:none}
+  .stepnote,.you-lbl,#shufi .sh-links,#steptier{display:none!important}   /* one sentence, one button; the bar on top shows the rest */
+  #perm{border:0;padding-block:.2rem}
+  body.wide #stepform{max-width:56rem}
+  body.wide .rlist{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+  body.wide .frow{border:0}
+  .gcard .chip{display:none}.gcard[data-state=ready] .chip{display:inline-flex}
   .gcard header{flex-wrap:wrap}
 }
 .trust{display:grid;gap:.5rem;padding:.9rem 1rem;border:2px solid var(--orange);border-radius:.9rem}
@@ -858,13 +862,13 @@ const I18N = {
     lookAt: 'Look at this computer', checkAgain: 'Check again', makeNest: 'Set up my memory', addKit: "Add {0}'s kit", installX: 'Install {0}', skipNow: 'Skip for now', goTo: 'Go to {0}', browse: 'Browse more tools',
     working: 'Working…', looking: 'Looking…', makingNest: 'Setting it up…',
     permLine: 'First, may I look at your computer?',
-    perm: [['Nothing happens before you press.', ' Nothing of yours is deleted.'], ['Free things only.', ' What needs a key or a sign-in waits for you.'], ['Your notes and keys are saved here,', ' on this computer.']],
+    perm: [['Free things only.', ' Nothing of yours is deleted.']],
     notNowLine: 'No problem. Look around freely, I will wait.',
     scanTitle: 'This computer', scanSub0: 'Not looked at yet.', scanSub1: 'I only look. I change nothing.', found: 'Found', notHere: 'Not here', ready: 'Ready.',
     phoneChat: 'Phone chat', phoneOptional: 'Optional', phoneLinked: 'Connected', phoneOpen: 'Open the phone step',
     helper: "Tap a bundle to see what's inside and pick what you want.",
-    allPick: 'Let me pick', allLine: 'Press once and I install everything that is free and needs no sign-in.', allDone: 'Everything is installed. Want to talk to me from your phone too?', allSome: 'Almost everything is installed. Did not finish: {0}',
-    trustH: 'Let Claude work in your memory folder?', trustM: 'The bot needs this to answer you. It covers this folder only: {0}. Claude may read it and run what is in it.', trustB: 'Yes, trust my memory folder', f_phQuiet: 'The bot is not listening yet. If this stays for a minute, press Turn on again.',
+    more: 'Details', oneByOne: 'Pick one by one', byHand2: 'Do it by hand', allPick: 'Let me pick', allLine: 'One press, and I set everything up.', allDone: 'Everything is installed. Want to talk to me from your phone too?', allSome: 'Almost everything is installed. Did not finish: {0}',
+    trustH: 'Let Claude work in your memory folder?', trustM: 'Claude may read this folder and run what is in it. Only here: {0}', trustB: 'Yes, trust my memory folder', f_phQuiet: 'The bot is not listening yet. If this stays for a minute, press Turn on again.',
     f_autoTimeout: 'Chrome waited too long. Press the button again, and press Allow if Chrome asks.', f_autoLink: 'Chrome did not connect to Claude. Quit Chrome, open it again, check the Claude extension is signed in, then press the button again.', f_igPhone: 'The bot is made, but the phone link did not start. Press Turn on below.',
     installAll: 'Install all', installAllBusy: 'Installing…', installAllDone: 'All installed', nothingMore: 'Nothing more to install',
     allN: 'Install all {0}', backToShufi: 'Back to Shufi', backToShufiLabel: 'Back to Shufi',
@@ -888,7 +892,7 @@ const I18N = {
     SAY_skills: 'My usual kit is ready. Or pick a branch: each one is a bundle.', DONE_skills: 'Skills are in. Browse the rest whenever you like.',
     SAY_tools: 'Tools live on the same branches. Tap a topic to see what it holds.', DONE_tools: 'Tools are in. Add a bundle, or just one.',
     SAY_workspace: "Let's plug in your team's workspace.", DONE_workspace: 'The team workspace is connected.',
-    SAY_phone: 'Optional: want to talk to me from your phone? Pick Telegram or WhatsApp.', SAY_phoneWa: 'WhatsApp is not ready yet. Telegram works today.', DONE_phone: 'Phone is linked.',
+    SAY_phone: 'Want to talk to me from your phone?', SAY_phoneWa: 'WhatsApp is not ready yet. Telegram works today.', DONE_phone: 'Phone is linked.',
     DONE_finish: 'All set! Now open Claude Code. I already know you.',
     MORE_machine: 'I check that Claude Code can run on your computer, and look for a few optional extras. I only read, I change nothing. If something is missing, I show you what to do.',
     MORE_memory: 'Your memory is one folder of plain text notes. Claude reads it at the start of every session, in any project. The files are yours, and you can open them any time.',
@@ -910,15 +914,15 @@ const I18N = {
     f_wLead: 'Connect to the shared team knowledge and code.', f_wFirst: 'Your first message to Claude', f_wFirstNote: 'Open Claude Code and paste this. It reads the team briefing and tells you where things stand.',
     f_pChoose: 'Optional. Pick where you want to talk to Claude when you are away from your desk.', f_pTgName: 'Telegram', f_pWaName: 'WhatsApp', f_pTgM: 'Works today. Takes a few minutes.', f_pSoon: 'Coming soon', f_pBack: 'Choose another app', f_pWaHead: 'WhatsApp is not available yet', f_pWaBody: 'Shufi can’t talk to you on WhatsApp yet, and nothing on this page connects to it. Telegram works today.', f_pWaBtn: 'Back to the choice',
     f_pg1: 'Open the Telegram app on your phone or computer. Tap the search box and type BotFather. Pick the one with the blue check mark.', f_pg2: 'Tap Start. Then send the message /newbot.', f_pg3: 'It asks for a name. Type any name, for example My Assistant, and send.', f_pg4: 'It asks for a username. It must end with bot, for example my_assistant_123_bot. If it says taken, try another.', f_pg5: 'It replies with a long line of numbers and letters under “Use this token”. Press and hold it, copy it, and paste it in the box below.', f_pgH: 'Step by step, in Telegram',
-    f_auto1: '1 · Let Shufi make the bot', f_auto1m: 'One press. Claude uses your Chrome to make the bot and saves its key (Claude sees the key while it does this). Needs Chrome with the Claude in Chrome extension, and Telegram Web signed in.', f_autoB: 'Make my bot', f_autoRun: 'Working in your Chrome…', f_autoSaved: 'A bot key is saved.',
+    f_auto1: 'Let Shufi make the bot', f_auto1m: 'Needs Chrome with the Claude extension. Claude sees the bot key while it works.', f_autoB: 'Make my bot', f_autoRun: 'Working in your Chrome…', f_autoSaved: 'A bot key is saved.',
     f_autoOk: 'Your bot is ready: @{0}. Its key is saved, and the phone link is next.', f_autoLogin: 'Sign in to Telegram Web, then press the button again.', f_autoLoginB: 'Open Telegram Web',
     f_autoRate: 'Telegram only lets you make a few bots a day. Try again in about {0} minutes, or use the steps below.', f_autoNames: 'Every name we tried was taken. Press the button again for new ones.',
     f_autoNoChrome: 'Needs Chrome with the Claude in Chrome extension. Add it, then press the button again.', f_autoNoChromeB: 'Get the extension', f_autoNoClaude: 'Could not find Claude Code to run this. Use the steps below.',
     f_autoBad: 'Telegram did not accept the key it got, so nothing was saved. Use the steps below.', f_autoErr: 'It did not work this time. The steps below always work.', f_autoBy: 'Or by hand:',
     f_igRun: 'Making your Telegram bot… If Chrome asks to allow Claude on web.telegram.org, press Allow.', f_igLogin: 'Sign in to Telegram in the tab that just opened. This continues by itself.', f_igPair: 'In Telegram, open @{0} and send /start.', f_igPair0: 'In Telegram, open your new bot and send /start.', f_igFail: 'Telegram did not finish. Press “Make my bot” below to try again.', f_igNoBun: 'The Telegram helper could not be installed. Press Install on the helper line below.', f_igGuide: 'Where to click',
-    f_ph3: '3 · Turn on the phone link', f_ph3m: 'Claude listens in the background. No window needed.', f_ph3b: 'Turn on', f_ph3on: 'On. You can close Terminal windows, it keeps running.', f_ph3off: 'Turn off', f_ph3fail: 'It did not start: ',
-    f_ph4: '4 · Say hello to your bot', f_ph4m: 'In Telegram, open your bot and send /start. The code appears here by itself.', f_ph4wait: 'Waiting for your message…', f_ph4code: 'Your bot sent you this code in Telegram. Is it the same one?', f_ph4yes: 'Yes, that is my code', f_ph4done: 'Connected. Write to your bot from your phone, it answers.', f_ph4none: 'Nothing yet. Send /start to your bot, then press this again.', f_ph4again: 'Look again',
-    f_pLead: 'Optional. Message Claude from Telegram when you’re away from your desk, and talk to it instead of typing.', f_p1: '1 · Make a bot', f_p1m: 'In Telegram, message BotFather and send {0}.', f_p1b: 'Open BotFather', f_p2: '2 · Paste the token it gives you', f_p3: '3 · Connect it', f_p3m: 'Runs on this computer.', f_p4: '4 · Say hello to your bot', f_p4m: 'Send it any message, then press Check.', f_pAria: 'Telegram bot token', f_pLast: 'Last step: paste this into Claude Code:', f_pNone: 'Nothing yet. Send your bot a message first.', f_pKnow: 'One thing worth knowing', f_pKnowBody: 'Telegram lets only one program listen to a bot. Run this on one computer only: a second one silently swallows messages.', f_pVoice: 'Voice', f_pVoiceN: 'Talk to it, hear it answer', f_pVoiceM: 'Speech recognition runs on your own computer. Needs {0}.', f_pEleven: 'Nicer voices (ElevenLabs key), optional',
+    f_ph3: 'Turn on the phone link', f_ph3m: 'Claude listens in the background. No window needed.', f_ph3b: 'Turn on', f_ph3on: 'On. You can close Terminal windows, it keeps running.', f_ph3off: 'Turn off', f_ph3fail: 'It did not start: ',
+    f_ph4: 'Say hello to your bot', f_ph4m: 'In Telegram, open your bot and send /start. The code appears here by itself.', f_ph4wait: 'Waiting for your message…', f_ph4code: 'Your bot sent you this code in Telegram. Is it the same one?', f_ph4yes: 'Yes, that is my code', f_ph4done: 'Connected. Write to your bot from your phone, it answers.', f_ph4none: 'Nothing yet. Send /start to your bot, then press this again.', f_ph4again: 'Look again',
+    f_pLead: 'Optional. Message Claude from Telegram when you’re away from your desk, and talk to it instead of typing.', f_p1: '1 · Make a bot', f_p1m: 'In Telegram, message BotFather and send {0}.', f_p1b: 'Open BotFather', f_p2: '2 · Paste the token it gives you', f_p3: '3 · Connect it', f_p3m: 'Runs on this computer.', f_p4: 'Say hello to your bot', f_p4m: 'Send it any message, then press Check.', f_pAria: 'Telegram bot token', f_pLast: 'Last step: paste this into Claude Code:', f_pNone: 'Nothing yet. Send your bot a message first.', f_pKnow: 'One thing worth knowing', f_pKnowBody: 'Telegram lets only one program listen to a bot. Run this on one computer only: a second one silently swallows messages.', f_pVoice: 'Voice', f_pVoiceN: 'Talk to it, hear it answer', f_pVoiceM: 'Speech recognition runs on your own computer. Needs {0}.', f_pEleven: 'Nicer voices (ElevenLabs key), optional',
     f_fHead: "You're set.", f_fLead: 'Close this tab whenever you like. Everything below is how you use it from now on.', f_fOpen: 'Still open: ',
     finOpen: 'Almost there. A couple of steps are still open.',
     /* easy setup: steps, tiers, Back / Next, keys */
@@ -930,7 +934,7 @@ const I18N = {
     basicsBtn: 'Install the basics', basicsBusy: 'Setting up…', basicsAgain: 'Run it again',
     SAY_basics: 'One press and I set up the basics: your memory folder and the useful skills below.', DONE_basics: 'The basics are ready. From here on, everything is optional.',
     MORE_basics: 'The basics are your memory folder (plain notes I read at the start of every chat) and a few everyday skills. Nothing else on this computer changes. You can run it again safely.',
-    SAY_extras: 'Extras make me more useful. Each one says what it gives, how long it takes, and whether it needs a key.', DONE_extras: 'Your extras are ready. You can add more any time.',
+    SAY_extras: 'Install all, or pick what you do most.', DONE_extras: 'Your extras are ready. You can add more any time.',
     MORE_extras: 'None of these is required. A key is like a password from another service. I open its page, tell you which button to press, and you paste the key here. Nothing is installed until you press its button.',
     SAY_advanced: 'This part is for later, or never. Open only what you are curious about.', MORE_advanced: 'Advanced is the full list: every skill and tool, grouped by topic on the tree, plus things that need a sign-in or a manual install. Open one part at a time.',
     f_bMem: 'A folder of plain notes I read at the start of every chat', f_bLead: 'One press sets up your memory folder and these everyday skills. Nothing else on this computer changes.', f_bWhat: 'What you get', f_bWhere: 'Where should the memory folder live?', f_bSummary: 'Choose another folder (most people never do)', f_bDoneH: 'What I just did', f_bQuiet: 'Not needed on this computer', f_bTech: 'Details for someone who can help', f_bReady: 'Ready',
@@ -962,13 +966,13 @@ const I18N = {
     lookAt: 'להציץ במחשב', checkAgain: 'לבדוק שוב', makeNest: 'להקים את הזיכרון', addKit: 'להוסיף את הערכה של {0}', installX: 'להתקין את {0}', skipNow: 'לדלג בינתיים', goTo: 'לעבור אל {0}', browse: 'עוד כלים',
     working: 'עובד…', looking: 'מציץ…', makingNest: 'מסדר…',
     permLine: 'קודם, מותר לי להציץ במחשב שלכם?',
-    perm: [['שום דבר לא קורה לפני שלחצתם.', ' שום דבר שלכם לא נמחק.'], ['רק דברים חינמיים.', ' מה שדורש מפתח או התחברות מחכה לכם.'], ['הפתקים והמפתחות שלכם נשמרים כאן,', ' על המחשב הזה.']],
+    perm: [['רק דברים חינמיים.', ' שום דבר שלכם לא נמחק.']],
     notNowLine: 'אין בעיה. הסתכלו חופשי, אני אחכה.',
     scanTitle: 'המחשב הזה', scanSub0: 'עוד לא הצצתי.', scanSub1: 'אני רק מסתכל. לא משנה כלום.', found: 'נמצא', notHere: 'לא כאן', ready: 'מוכן.',
     phoneChat: 'צ׳אט בטלפון', phoneOptional: 'אופציונלי', phoneLinked: 'מחובר', phoneOpen: 'לפתוח את שלב הטלפון',
     helper: 'בחרו נושא כדי לראות מה יש בו ולסמן מה להתקין.',
-    allPick: 'אני רוצה לבחור', allLine: 'לחיצה אחת, ואני מתקין את כל מה שחינמי ולא דורש התחברות.', allDone: 'הכול מותקן. רוצים לדבר איתי גם מהטלפון?', allSome: 'כמעט הכול מותקן. לא הסתיים: {0}',
-    trustH: 'לאפשר ל-Claude לעבוד בתיקיית הזיכרון?', trustM: 'הבוט צריך את זה כדי לענות לכם. זה חל רק על התיקייה הזאת: {0}. Claude יוכל לקרוא אותה ולהריץ את מה שיש בה.', trustB: 'כן, לאשר את תיקיית הזיכרון', f_phQuiet: 'הבוט עוד לא מקשיב. אם זה נשאר ככה דקה, לחצו שוב על להדליק.',
+    more: 'פרטים', oneByOne: 'לבחור אחד אחד', byHand2: 'לעשות את זה ידנית', allPick: 'אני רוצה לבחור', allLine: 'לחיצה אחת, ואני מסדר הכול.', allDone: 'הכול מותקן. רוצים לדבר איתי גם מהטלפון?', allSome: 'כמעט הכול מותקן. לא הסתיים: {0}',
+    trustH: 'לאפשר ל-Claude לעבוד בתיקיית הזיכרון?', trustM: 'Claude יוכל לקרוא את התיקייה הזאת ולהריץ את מה שיש בה. רק כאן: {0}', trustB: 'כן, לאשר את תיקיית הזיכרון', f_phQuiet: 'הבוט עוד לא מקשיב. אם זה נשאר ככה דקה, לחצו שוב על להדליק.',
     f_autoTimeout: 'Chrome חיכה יותר מדי זמן. לחצו שוב על הכפתור, ואם Chrome שואל לחצו אפשר.', f_autoLink: 'Chrome לא התחבר ל-Claude. סגרו לגמרי את Chrome, פתחו שוב, בדקו שאתם מחוברים בתוסף Claude ולחצו שוב על הכפתור.', f_igPhone: 'הבוט נוצר, אבל הקישור לטלפון לא עלה. לחצו על להדליק למטה.',
     installAll: 'להתקין הכול', installAllBusy: 'מתקין…', installAllDone: 'הכול מותקן', nothingMore: 'אין עוד מה להתקין',
     allN: 'להתקין {0}', backToShufi: 'חזרה אל Shufi', backToShufiLabel: 'חזרה אל Shufi',
@@ -992,7 +996,7 @@ const I18N = {
     SAY_skills: 'בחרו ענף כדי לראות מה עליו. סמנו מה שבא לכם, או התקינו הכול.', DONE_skills: 'היכולות בפנים. אפשר לעבור על השאר מתי שבא לכם.',
     SAY_tools: 'חברו את הכלים שתרצו שאשתמש בהם. אני מתקין אותם בשבילכם.', DONE_tools: 'הכלים בפנים. אפשר להוסיף עוד, או רק אחד.',
     SAY_workspace: 'בואו נחבר את סביבת העבודה של הצוות.', DONE_workspace: 'סביבת הצוות מחוברת.',
-    SAY_phone: 'רוצים לדבר איתי מהטלפון? אופציונלי. בחרו טלגרם או וואטסאפ.', SAY_phoneWa: 'וואטסאפ עוד לא מוכן. טלגרם עובד כבר היום.', DONE_phone: 'הטלפון מחובר.',
+    SAY_phone: 'רוצים לדבר איתי מהטלפון?', SAY_phoneWa: 'וואטסאפ עוד לא מוכן. טלגרם עובד כבר היום.', DONE_phone: 'הטלפון מחובר.',
     DONE_finish: 'הכול מוכן! עכשיו פותחים את Claude Code, ואני כבר מכיר אתכם.',
     MORE_machine: 'אני בודק ש-Claude Code יכול לרוץ על המחשב שלכם, ומחפש כמה תוספות אופציונליות. אני רק קורא, לא משנה כלום. אם משהו חסר, אני מראה מה לעשות.',
     MORE_memory: 'הזיכרון הוא תיקייה אחת של פתקים בטקסט פשוט. Claude קורא אותו בתחילת כל סשן, בכל פרויקט. הקבצים שלכם ואפשר לפתוח אותם בכל רגע.',
@@ -1014,15 +1018,15 @@ const I18N = {
     f_wLead: 'התחברות לידע ולקוד המשותפים של הצוות.', f_wFirst: 'ההודעה הראשונה שלכם ל-Claude', f_wFirstNote: 'פתחו את Claude Code והדביקו את זה. הוא קורא את תדריך הצוות ומספר איפה הדברים עומדים.',
     f_pChoose: 'אופציונלי. בחרו איפה לדבר עם Claude כשאתם לא ליד המחשב.', f_pTgName: 'טלגרם', f_pWaName: 'וואטסאפ', f_pTgM: 'עובד כבר היום. לוקח כמה דקות.', f_pSoon: 'בקרוב', f_pBack: 'לבחור אפליקציה אחרת', f_pWaHead: 'וואטסאפ עוד לא זמין', f_pWaBody: 'Shufi עוד לא יכול לדבר איתכם בוואטסאפ, ושום דבר בעמוד הזה לא מתחבר אליו. טלגרם עובד כבר היום.', f_pWaBtn: 'חזרה לבחירה',
     f_pg1: 'פתחו את אפליקציית טלגרם בטלפון או במחשב. לחצו על תיבת החיפוש וכתבו BotFather. בחרו את זה עם סימן הווי הכחול.', f_pg2: 'לחצו על Start. אחר כך שלחו את ההודעה /newbot.', f_pg3: 'הוא ישאל איך לקרוא לבוט. כתבו כל שם, למשל העוזר שלי, ושלחו.', f_pg4: 'הוא ישאל על שם משתמש. הוא חייב להיגמר ב-bot, למשל my_assistant_123_bot. אם כתוב שתפוס, נסו אחר.', f_pg5: 'הוא יענה עם שורה ארוכה של מספרים ואותיות מתחת ל-Use this token. לחצו עליה לחיצה ארוכה, העתיקו, והדביקו בתיבה למטה.', f_pgH: 'צעד אחרי צעד, בתוך טלגרם',
-    f_auto1: '1 · שופי יוצר את הבוט', f_auto1m: 'לחיצה אחת. Claude משתמש ב-Chrome שלכם כדי ליצור את הבוט ושומר את המפתח שלו (Claude רואה את המפתח תוך כדי). צריך Chrome עם התוסף Claude in Chrome, ו-Telegram Web מחובר.', f_autoB: 'ליצור לי בוט', f_autoRun: 'עובד ב-Chrome שלכם…', f_autoSaved: 'מפתח של בוט כבר שמור.',
+    f_auto1: 'שופי יוצר את הבוט', f_auto1m: 'צריך Chrome עם התוסף של Claude. Claude רואה את מפתח הבוט תוך כדי.', f_autoB: 'ליצור לי בוט', f_autoRun: 'עובד ב-Chrome שלכם…', f_autoSaved: 'מפתח של בוט כבר שמור.',
     f_autoOk: 'הבוט שלכם מוכן: @{0}. המפתח שלו נשמר, ועכשיו הקישור לטלפון.', f_autoLogin: 'התחברו ל-Telegram Web ולחצו שוב על הכפתור.', f_autoLoginB: 'לפתוח את Telegram Web',
     f_autoRate: 'טלגרם מאפשר ליצור רק כמה בוטים ביום. נסו שוב בעוד כ-{0} דקות, או השתמשו בשלבים שלמטה.', f_autoNames: 'כל השמות שניסינו תפוסים. לחצו שוב על הכפתור לשמות חדשים.',
     f_autoNoChrome: 'צריך Chrome עם התוסף Claude in Chrome. הוסיפו אותו ולחצו שוב על הכפתור.', f_autoNoChromeB: 'להוריד את התוסף', f_autoNoClaude: 'לא מצאנו את Claude Code כדי להריץ את זה. השתמשו בשלבים שלמטה.',
     f_autoBad: 'טלגרם לא קיבל את המפתח שהתקבל, אז כלום לא נשמר. השתמשו בשלבים שלמטה.', f_autoErr: 'הפעם זה לא הצליח. השלבים שלמטה תמיד עובדים.', f_autoBy: 'או ידנית:',
     f_igRun: 'יוצרים את הבוט בטלגרם… אם Chrome שואל אם לאפשר ל-Claude את web.telegram.org, לחצו אפשר.', f_igLogin: 'התחברו לטלגרם בלשונית שנפתחה. ההמשך קורה לבד.', f_igPair: 'בטלגרם, פתחו את @{0} ושלחו /start.', f_igPair0: 'בטלגרם, פתחו את הבוט החדש ושלחו /start.', f_igFail: 'טלגרם לא הסתיים. לחצו על ״ליצור לי בוט״ למטה כדי לנסות שוב.', f_igNoBun: 'לא הצלחנו להתקין את כלי העזר של טלגרם. לחצו על ההתקנה בשורת כלי העזר למטה.', f_igGuide: 'איפה ללחוץ',
-    f_ph3: '3 · להדליק את הקישור לטלפון', f_ph3m: 'Claude מקשיב ברקע. לא צריך חלון פתוח.', f_ph3b: 'להדליק', f_ph3on: 'דלוק. אפשר לסגור את חלונות הטרמינל, זה ממשיך לרוץ.', f_ph3off: 'לכבות', f_ph3fail: 'זה לא עלה: ',
-    f_ph4: '4 · להגיד שלום לבוט', f_ph4m: 'בטלגרם, פתחו את הבוט ושלחו /start. הקוד יופיע כאן לבד.', f_ph4wait: 'מחכה להודעה שלכם…', f_ph4code: 'הבוט שלח לכם בטלגרם קוד. זה אותו קוד?', f_ph4yes: 'כן, זה הקוד שלי', f_ph4done: 'מחובר. כתבו לבוט מהטלפון והוא עונה.', f_ph4none: 'עוד שום דבר. שלחו /start לבוט ואז לחצו שוב.', f_ph4again: 'לבדוק שוב',
-    f_pLead: 'אופציונלי. אפשר לכתוב ל-Claude מטלגרם כשאתם לא ליד המחשב, ולדבר איתו במקום להקליד.', f_p1: '1 · ליצור בוט', f_p1m: 'בטלגרם, כתבו ל-BotFather ושלחו {0}.', f_p1b: 'לפתוח את BotFather', f_p2: '2 · להדביק את הטוקן שהוא נותן', f_p3: '3 · לחבר אותו', f_p3m: 'רץ על המחשב הזה.', f_p4: '4 · להגיד שלום לבוט', f_p4m: 'שלחו לו הודעה כלשהי, ואז לחצו על לבדוק.', f_pAria: 'טוקן בוט טלגרם', f_pLast: 'צעד אחרון: הדביקו את זה ב-Claude Code:', f_pNone: 'עוד שום דבר. שלחו קודם הודעה לבוט.', f_pKnow: 'דבר אחד שכדאי לדעת', f_pKnowBody: 'טלגרם מאפשרת רק לתוכנה אחת להאזין לבוט. הריצו את זה על מחשב אחד בלבד: מחשב שני בולע הודעות בשקט.', f_pVoice: 'קול', f_pVoiceN: 'לדבר איתו ולשמוע אותו עונה', f_pVoiceM: 'זיהוי הדיבור רץ על המחשב שלכם. צריך {0}.', f_pEleven: 'קולות יפים יותר (מפתח ElevenLabs), אופציונלי',
+    f_ph3: 'להדליק את הקישור לטלפון', f_ph3m: 'Claude מקשיב ברקע. לא צריך חלון פתוח.', f_ph3b: 'להדליק', f_ph3on: 'דלוק. אפשר לסגור את חלונות הטרמינל, זה ממשיך לרוץ.', f_ph3off: 'לכבות', f_ph3fail: 'זה לא עלה: ',
+    f_ph4: 'להגיד שלום לבוט', f_ph4m: 'בטלגרם, פתחו את הבוט ושלחו /start. הקוד יופיע כאן לבד.', f_ph4wait: 'מחכה להודעה שלכם…', f_ph4code: 'הבוט שלח לכם בטלגרם קוד. זה אותו קוד?', f_ph4yes: 'כן, זה הקוד שלי', f_ph4done: 'מחובר. כתבו לבוט מהטלפון והוא עונה.', f_ph4none: 'עוד שום דבר. שלחו /start לבוט ואז לחצו שוב.', f_ph4again: 'לבדוק שוב',
+    f_pLead: 'אופציונלי. אפשר לכתוב ל-Claude מטלגרם כשאתם לא ליד המחשב, ולדבר איתו במקום להקליד.', f_p1: '1 · ליצור בוט', f_p1m: 'בטלגרם, כתבו ל-BotFather ושלחו {0}.', f_p1b: 'לפתוח את BotFather', f_p2: '2 · להדביק את הטוקן שהוא נותן', f_p3: '3 · לחבר אותו', f_p3m: 'רץ על המחשב הזה.', f_p4: 'להגיד שלום לבוט', f_p4m: 'שלחו לו הודעה כלשהי, ואז לחצו על לבדוק.', f_pAria: 'טוקן בוט טלגרם', f_pLast: 'צעד אחרון: הדביקו את זה ב-Claude Code:', f_pNone: 'עוד שום דבר. שלחו קודם הודעה לבוט.', f_pKnow: 'דבר אחד שכדאי לדעת', f_pKnowBody: 'טלגרם מאפשרת רק לתוכנה אחת להאזין לבוט. הריצו את זה על מחשב אחד בלבד: מחשב שני בולע הודעות בשקט.', f_pVoice: 'קול', f_pVoiceN: 'לדבר איתו ולשמוע אותו עונה', f_pVoiceM: 'זיהוי הדיבור רץ על המחשב שלכם. צריך {0}.', f_pEleven: 'קולות יפים יותר (מפתח ElevenLabs), אופציונלי',
     f_fHead: 'הכול מוכן.', f_fLead: 'אפשר לסגור את הלשונית מתי שבא לכם. מה שלמטה הוא איך משתמשים בזה מעכשיו.', f_fOpen: 'עדיין פתוח: ',
     finOpen: 'כמעט שם. עוד כמה צעדים פתוחים.',
     /* easy setup: steps, tiers, Back / Next, keys */
@@ -1034,7 +1038,7 @@ const I18N = {
     basicsBtn: 'התקן הכול הבסיסי', basicsBusy: 'מסדר…', basicsAgain: 'להריץ שוב',
     SAY_basics: 'לחיצה אחת ואני מסדר את הבסיס: תיקיית הזיכרון והיכולות השימושיות שלמטה.', DONE_basics: 'הבסיס מוכן. מכאן הכול אופציונלי.',
     MORE_basics: 'הבסיס הוא תיקיית הזיכרון שלכם (פתקים פשוטים שאני קורא בתחילת כל שיחה) ועוד כמה יכולות יומיומיות. שום דבר אחר במחשב לא משתנה. אפשר להריץ שוב בלי חשש.',
-    SAY_extras: 'תוספות הופכות אותי ליותר שימושי. כל אחת אומרת מה היא נותנת, כמה זמן זה לוקח, ואם צריך מפתח.', DONE_extras: 'התוספות שבחרתם מוכנות. אפשר להוסיף עוד בכל זמן.',
+    SAY_extras: 'מתקינים הכול, או בוחרים מה שעושים הכי הרבה.', DONE_extras: 'התוספות שבחרתם מוכנות. אפשר להוסיף עוד בכל זמן.',
     MORE_extras: 'שום דבר מזה לא חובה. מפתח הוא כמו סיסמה משירות אחר. אני פותח את הדף שלו, אומר לכם איזה כפתור ללחוץ, ואתם מדביקים כאן את המפתח. שום דבר לא מותקן עד שתלחצו על הכפתור שלו.',
     SAY_advanced: 'החלק הזה לאחר כך, או בכלל לא. פתחו רק מה שמסקרן אתכם.', MORE_advanced: 'מתקדם זו הרשימה המלאה: כל היכולות והכלים, מחולקים לפי נושאים בעץ, ועוד דברים שדורשים התחברות או התקנה ידנית. פותחים חלק אחד בכל פעם.',
     f_bMem: 'תיקייה של פתקים פשוטים שאני קורא בתחילת כל שיחה', f_bLead: 'לחיצה אחת מסדרת את תיקיית הזיכרון שלכם ואת היכולות היומיומיות האלה. שום דבר אחר במחשב לא משתנה.', f_bWhat: 'מה מקבלים', f_bWhere: 'איפה תהיה תיקיית הזיכרון?', f_bSummary: 'לבחור תיקייה אחרת (רוב האנשים לא צריכים)', f_bDoneH: 'מה עשיתי עכשיו', f_bQuiet: 'לא צריך במחשב הזה', f_bTech: 'פרטים למי שיעזור לכם', f_bReady: 'מוכן',
@@ -1437,11 +1441,13 @@ function goalCard(g) {
     : el('span', { className: 'chip' + (keyed || signed ? ' warn' : ' ok-soft'), textContent: tr(keyed ? 'b_key' : signed ? 'b_sign' : 'b_none') });
   card.append(el('header', {}, el('span', { className: 'fn', dir: 'auto', textContent: goalTxt(g.name) }), badge),
     el('div', { className: 'why', dir: 'auto', textContent: goalTxt(g.gives) }));
-  if (!done) card.append(el('div', { className: 'meta', textContent: tr('f_xTime', goalTxt(g.eta)) }));
   /* what is inside, in one quiet line: a tick for what is already here */
   const inside = el('p', { className: 'gin', dir: 'auto' }, el('b', { textContent: tr('g_inside') + ': ' }));
   items.forEach((it, n) => { if (n) inside.append(' · '); inside.append(el('span', { className: itemState(it) === 'installed' ? 'on' : '', textContent: short(it) })); inside.lastChild.dataset.gitem = it.key; });
-  card.append(inside);
+  const more = el('details', { className: 'gconf' }, el('summary', { textContent: tr('more') }), inside);
+  more.open = Boolean(state.goalOpen[g.id]); more.addEventListener('toggle', () => { state.goalOpen[g.id] = more.open; });
+  if (!done) more.append(el('div', { className: 'meta', textContent: tr('f_xTime', goalTxt(g.eta)) }));
+  card.append(more);
   if (confirm.length) {
     /* the rest: each with its reason and its own control (the item's detail panel) */
     const ul = el('ul', { className: 'gitems', 'aria-label': tr(confirm.length === 1 ? 'g_conf1' : 'g_conf', confirm.length) });
@@ -1451,8 +1457,7 @@ function goalCard(g) {
       const li = el('li', { dir: 'auto' }, b); li.dataset.gitem = it.key; ul.append(li);
     });
     const d = el('details', { className: 'gconf' }, el('summary', { textContent: tr(confirm.length === 1 ? 'g_conf1' : 'g_conf', confirm.length) }), ul);
-    d.open = Boolean(state.goalOpen[g.id]); d.addEventListener('toggle', () => { state.goalOpen[g.id] = d.open; requestAnimationFrame(fitScene); });
-    card.append(d);
+    more.append(d);
   }
   if (!done) {
     const ing = auto.some((i) => INSTALLING.has(i.key));
@@ -1469,7 +1474,7 @@ function renderGoals() {
   const show = GOAL_STEPS.has(state.current) && (state.goals || []).length > 0;
   if (box.hidden === show) { box.hidden = !show; requestAnimationFrame(fitScene); }   // the tree gives the row its height back
   if (!show) { box.replaceChildren(); return; }
-  box.replaceChildren(el('div', { className: 'gh' }, el('h2', { id: 'goals-h', textContent: tr('g_head') }), el('p', { textContent: tr('g_lead') })),
+  box.replaceChildren(el('div', { className: 'gh' }, el('h2', { id: 'goals-h', textContent: tr('g_head') })),
     el('div', { className: 'glist' }, ...state.goals.map(goalCard)));
 }
 /* everything a topic bundle covers (Design includes its Animation twig) */
@@ -2306,8 +2311,8 @@ function autoBotBlock() {
     } catch (e) { out.replaceChildren(el('div', { className: 'msg bad', role: 'status', textContent: e.message })); }
     done();
   });
-  const row = frow(ph.token ? 'ok' : '', tr('f_auto1'), ph.token ? tr('f_autoSaved') : tr('f_auto1m'), ph.token ? null : go);
-  return el('div', {}, row, out, ph.token ? null : el('div', { className: 'note', textContent: tr('f_autoBy') }));
+  const row = frow(ph.token ? 'ok' : '', tr('f_auto1'), ph.token ? tr('f_autoSaved') : '', ph.token ? null : go);
+  return el('div', {}, row, out, ph.token ? null : el('div', { className: 'note', textContent: tr('f_auto1m') }));
 }
 
 /* Claude Code asks this in a window of its own; the phone session has no window, so the page asks it here. */
@@ -2323,7 +2328,7 @@ function trustBlock() {
       state.phone = await api('/api/phone/status');
       if (!state.phone.launch.loaded) await post('/api/phone/start');
       state.auto = await api('/api/telegram/auto-status'); state.phone = await api('/api/phone/status');
-      renderStepForm(); paintTop(); paintGround();
+      done(); renderStepForm(); paintTop(); paintGround(); renderGuide(false);
     } catch (e) { done(); card.append(el('div', { className: 'msg bad', role: 'alert', textContent: e.message })); }
   });
   return card;
@@ -2352,7 +2357,7 @@ function phoneOption(kind, name, meta, soon) {
   return b;
 }
 function phoneChoice() {
-  const out = fhead(stepTitle('phone'), tr('f_pChoose'));
+  const out = fhead(stepTitle('phone'));
   out.push(el('div', { className: 'pchoice', role: 'group', 'aria-label': stepTitle('phone') },
     phoneOption('telegram', tr('f_pTgName'), tr('f_pTgM'), false),
     phoneOption('whatsapp', tr('f_pWaName'), '', true)));
@@ -2388,12 +2393,11 @@ const FORMS = {
   },
   basics() {
     /* Tier 1. One press (the big button under the owl) sets up the memory folder and the everyday skills. */
-    const out = fhead(stepTitle('basics'), tr('f_bLead'));
+    const out = fhead(stepTitle('basics'));
     const ready = hubReady(), kit = kitItems();
-    out.push(el('div', { className: 'sl', textContent: tr('f_bWhat') }));
     const list = el('div', { className: 'rlist' });
     list.append(frow(ready ? 'ok' : '', tr('s_memory'), tr('f_bMem')));
-    kit.forEach((it) => list.append(frow(itemState(it) === 'installed' ? 'ok' : '', short(it), it.desc)));
+    kit.forEach((it) => { const row = frow(itemState(it) === 'installed' ? 'ok' : '', short(it), ''); row.title = it.desc; list.append(row); });
     out.push(list);
     if (state.setupFailure) out.push(frow('bad', tr('f_nFail'), ''), techDetails(state.setupFailure));
     if (state.setupResult && state.setupResult.steps) {
@@ -2417,12 +2421,14 @@ const FORMS = {
   },
   extras() {
     /* Tier 2. Cards: what it gives you, how long, key or sign-in. Every install is its own visible press. */
-    const items = extraItems(), out = fhead(stepTitle('extras'), tr('f_xLead'));
+    const items = extraItems(), out = [];
     if (!items.length) { out.push(el('p', { className: 'note', textContent: tr('f_xNone') })); return out; }
     const free = items.filter((i) => !needsKey(i)), keyed = items.filter(needsKey);
     if (free.length) out.push(el('div', { className: 'sl', textContent: tr('f_xFreeH') }), el('div', { className: 'xlist' }, ...free.map(extraCard)));
     if (keyed.length) out.push(el('div', { className: 'sl', textContent: tr('f_xKeyH') }), el('div', { className: 'xlist' }, ...keyed.map(extraCard)));
-    return out;
+    const d = el('details', { className: 'opt' }, el('summary', { textContent: tr('oneByOne') }), el('div', { className: 'body' }, ...out));
+    d.open = Boolean(state.advOpen.extras); d.addEventListener('toggle', () => { state.advOpen.extras = d.open; });
+    return [d];
   },
   advanced() {
     /* Tier 3. Everything is opt-in, one part at a time (each part is a closed summary). */
@@ -2489,21 +2495,21 @@ const FORMS = {
     const v = phoneView();
     if (v === 'choose') return phoneChoice();
     if (v === 'whatsapp') return phoneSoon();
-    const out = fhead(stepTitle('phone'), tr('f_pLead'));
+    const head = fhead('Telegram'), more = [], now = []; let out = now;   // `now` is the one thing to do; everything else is folded
     const tg = state.telegram || {};
     const back = el('button', { type: 'button', className: 'lnk', textContent: tr('f_pBack') });
     back.addEventListener('click', () => pickPhone('choose'));
-    out.push(back);
-    out.push(el('div', { className: 'sl', textContent: 'Telegram' }));
-    const trust = trustBlock(); if (trust) out.push(trust);
+    const trust = trustBlock(), ph0 = state.phone || {}, mac = Boolean(ph0.launch && ph0.launch.supported);
+    if (trust) now.push(trust);
     /* a small helper program the Telegram link runs on: offered only when it is missing, and only on a press */
     const helper = state.preflight.find((c) => c.id === 'bun');
-    if (helper && !helper.ok) out.push(frow('warn', friendly(helper), '', installLegacy('bun')));
+    if (helper && !helper.ok) more.push(frow('warn', friendly(helper), '', installLegacy('bun')));
     try { const ig = installAllBlock(); if (ig) out.push(ig); } catch { /* progress is a nicety */ }
     const flowOn = Boolean(state.auto && state.auto.installAll && (state.auto.state === 'running' || state.auto.state === 'waiting_login'));
     const keySaved = Boolean(state.phone && state.phone.token);
-    if (!flowOn) { try { out.push(autoBotBlock()); } catch { /* the by-hand steps below always work */ } }
+    if (!flowOn && !keySaved) { try { now.push(autoBotBlock()); } catch { /* the by-hand steps below always work */ } }
     if (!flowOn && !keySaved) {
+    out = [];
     out.push(frow('', tr('f_p1'), tf('f_p1m', '/newbot'), el('a', { className: 'sbtn', href: 'https://t.me/BotFather', target: '_blank', rel: 'noopener', textContent: tr('f_p1b') })));
     out.push(el('details', {}, el('summary', { textContent: tr('f_pgH') }), el('ol', { className: 'note' }, ...['f_pg1', 'f_pg2', 'f_pg3', 'f_pg4', 'f_pg5'].map((k) => el('li', { textContent: tr(k) })))));
     const tok = el('input', { type: 'password', placeholder: '123456789:AA…', autocomplete: 'off' }); tok.setAttribute('aria-label', tr('f_pAria'));
@@ -2518,11 +2524,13 @@ const FORMS = {
         if (c.verdict === 'invalid') { tmsg.className = 'msg bad'; tmsg.textContent = tr(c.reason === 'shape' ? 'k_badShape' : 'k_rejected'); tok.focus(); done(); return; }
         await post('/api/telegram-token', { value });
         tok.value = ''; tmsg.className = 'msg ok'; tmsg.textContent = tr(c.verdict === 'valid' ? 'k_okValid' : 'k_okUnknown');
-        state.phone = await api('/api/phone/status'); renderStepForm(); return;   // the next press (trust, then turn on) shows by itself
+        state.phone = await api('/api/phone/status'); done(); renderStepForm(); return;   // the next press (trust, then turn on) shows by itself
       } catch (e) { tmsg.className = 'msg bad'; tmsg.textContent = e.message; }
       done();
     });
     out.push(el('div', { className: 'field' }, el('div', { className: 'fl', textContent: tr('f_p2') }), el('div', { className: 'note', dir: 'auto', textContent: tr('kg_TELEGRAM_BOT_TOKEN') }), el('div', { className: 'inline' }, tok, save), tmsg));
+    const hand = el('details', { className: 'opt' }, el('summary', { textContent: tr('byHand2') }), el('div', { className: 'body' }, ...out)); hand.open = Boolean(state.advOpen.hand); hand.addEventListener('toggle', () => { state.advOpen.hand = hand.open; });
+    now.push(hand); out = now;
     }
     const ph = state.phone;
     if (ph && ph.launch && ph.launch.supported) {
@@ -2535,12 +2543,14 @@ const FORMS = {
       if (ph.launch.loaded) { onMsg.className = ph.listening ? 'msg ok' : 'msg'; onMsg.textContent = tr(ph.listening ? 'f_ph3on' : 'f_phQuiet'); }
       on.addEventListener('click', async () => {
         const done = busy(on, tr('f_connecting'));
-        try { await post('/api/phone/start'); state.phone = await api('/api/phone/status'); onMsg.className = 'msg ok'; onMsg.textContent = tr('f_ph3on'); off.hidden = false; }
+        try { await post('/api/phone/start'); state.phone = await api('/api/phone/status'); onMsg.className = 'msg ok'; onMsg.textContent = tr('f_ph3on'); off.hidden = false; done(); renderStepForm(); return; }
         catch (e) { onMsg.className = 'msg bad'; onMsg.textContent = tr('f_ph3fail') + e.message; }
         done();
       });
       off.addEventListener('click', async () => { try { await post('/api/phone/stop'); state.phone = await api('/api/phone/status'); onMsg.className = 'note'; onMsg.textContent = ''; off.hidden = true; } catch (e) { onMsg.className = 'msg bad'; onMsg.textContent = e.message; } });
-      out.push(frow(ph.launch.loaded ? 'ok' : '', tr('f_ph3'), tr('f_ph3m'), on), onMsg, off);
+      const linkRow = [frow(ph.launch.loaded ? 'ok' : '', tr('f_ph3'), '', on), onMsg];
+      if (keySaved && !trust && !(ph.launch.loaded && ph.listening)) now.push(...linkRow); else if (ph.launch.loaded) more.push(...linkRow);
+      more.push(off);
       const look = el('button', { className: 'sbtn', type: 'button', textContent: tr('f_ph4again') });
       const pair = el('div', { className: 'field' });
       clearInterval(pairTimer); pairTimer = null;   // a re-render must not leave the old watcher running
@@ -2556,14 +2566,14 @@ const FORMS = {
             pair.append(el('div', { className: 'cmd', dir: 'ltr' }, el('code', { textContent: pp.code })), yes);
           });
         } else if (st.paired) pair.append(el('div', { className: 'msg ok', textContent: tr('f_ph4done') }));
-        else pair.append(el('div', { className: 'note', textContent: tries ? tr('f_ph4wait') : tr('f_ph4none') }));
+        else pair.append(el('div', { className: 'note', textContent: tries || autoLook ? tr('f_ph4wait') : '' }));
       };
       const poll = async (once) => {
         try { const st = await api('/api/phone/status'); state.phone = st; paint(st); if (st.launch.loaded) { onMsg.className = st.listening ? 'msg ok' : 'msg'; onMsg.textContent = tr(st.listening ? 'f_ph3on' : 'f_phQuiet'); } if (st.paired || (st.pending && st.pending.length)) { clearInterval(timer); timer = null; paintTop(); paintGround(); return; } } catch (e) { pair.replaceChildren(el('div', { className: 'msg bad', textContent: e.message })); }
         tries += 1; if (tries > (autoLook ? 400 : 40) && timer) { clearInterval(timer); timer = null; }
       };
       look.addEventListener('click', () => { if (!timer) { tries = 0; timer = setInterval(poll, 3000); pairTimer = timer; } poll(); });
-      out.push(frow(ph.paired ? 'ok' : '', tr('f_ph4'), tr('f_ph4m'), look), pair);
+      if (ph.launch.loaded || (ph.pending && ph.pending.length)) now.push(frow(ph.paired ? 'ok' : '', tr('f_ph4'), ph.paired ? '' : tr('f_ph4m'), ph.paired ? null : look), pair);
       if (ph.paired || (ph.pending && ph.pending.length)) paint(ph); else { paint({}); if (autoLook && ph.launch.loaded) { tries = 0; timer = setInterval(poll, 3000); pairTimer = timer; poll(); } }
     } else {
       const conn = el('button', { className: 'sbtn', type: 'button', textContent: tr('connectBtn') });
@@ -2587,6 +2597,7 @@ const FORMS = {
       });
       out.push(frow(tg.configured ? 'ok' : '', tr('f_p4'), tr('f_p4m'), chk), pair);
     }
+    out = more;
     out.push(el('details', {}, el('summary', { textContent: tr('f_pKnow') }), el('p', { className: 'note', textContent: tr('f_pKnowBody') })));
     out.push(el('div', { className: 'sl', textContent: tr('f_pVoice') }));
     const voice = state.skills.find((s) => s.id === 'voice');
@@ -2598,7 +2609,10 @@ const FORMS = {
         }, tr('f_pVoice'))));
       if (voice.enabled) out.push(secretField('ELEVENLABS_API_KEY', tr('f_pEleven')));
     }
-    return out;
+    more.push(back);
+    const md = el('details', { className: 'opt' }, el('summary', { textContent: tr('more') }), el('div', { className: 'body' }, ...more.filter(Boolean)));
+    md.open = Boolean(state.advOpen.phone); md.addEventListener('toggle', () => { state.advOpen.phone = md.open; });
+    return [...head, ...now, md];
   },
   finish() {
     const p = state.profile.finish || DEFAULT_PROFILE.finish, d = DEFAULT_PROFILE.finish;
@@ -2614,6 +2628,7 @@ const FORMS = {
     out.push(el('div', { className: 'sl', textContent: tr('f_fAppH') }));
     const brainPath = shortPath((state.cfg && state.cfg.hub) || (state.profile && state.profile.hub_default) || '');
     out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fA1', 'Code')), li(2, tf('f_fA2', 'Open a folder', brainPath), copyCmd(brainPath)), li(3, tr('f_fA3'))));
+    const top = out.slice(); out.length = 0;
     out.push(el('div', { className: 'sl', textContent: tr('f_fTermH') }));
     out.push(el('ol', { className: 'dlist' }, li(1, tf('f_fS1', 'Terminal')), li(2, tf('f_fS2', 'claude'), copyCmd('claude'))));
     out.push(el('div', { className: 'sl', textContent: tr('f_fHabitH') }), el('p', { className: 'note', dir: 'auto', textContent: tr('f_fS3') }));
@@ -2630,7 +2645,7 @@ const FORMS = {
     const own = (p.lines || []).filter((line, i) => d.lines[i] !== line);
     if (own.length) { const ul = el('ul', { className: 'dlist' }); own.forEach((line, i) => ul.append(li(i + 3, line))); out.push(ul); }
     (p.commands || []).forEach((c) => out.push(copyCmd(c)));
-    return out;
+    return [...top, el('details', { className: 'opt' }, el('summary', { textContent: tr('more') }), el('div', { className: 'body' }, ...out))];
   },
 };
 function renderStepForm() {

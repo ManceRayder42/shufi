@@ -21,6 +21,7 @@ function fixture() {
   const bin = path.join(home, '.local', 'bin'); // where the real claude lives; the script puts this folder on its PATH
   fs.mkdirSync(bin, { recursive: true });
   fs.mkdirSync(path.join(home, 'Jarvis'));
+  fs.mkdirSync(path.join(home, '.shufi', 'bun', 'bin'), { recursive: true }); fs.writeFileSync(path.join(home, '.shufi', 'bun', 'bin', 'bun'), '#!/bin/sh\necho 1.4.5\n', { mode: 0o755 });
   fs.writeFileSync(path.join(home, '.jarvis-hub-path'), path.join(home, 'Jarvis') + '\n');
   // stand-in claude: plugin commands succeed; anything else is the "session" and just stays alive
   fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh

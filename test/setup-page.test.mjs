@@ -218,7 +218,7 @@ test('phone: WhatsApp is an honest coming-soon panel (no connect flow, no data c
   assert.match(I18N.en.f_pWaHead, /not available yet/);
   assert.match(I18N.en.f_pSoon, /Coming soon/);
   assert.match(I18N.he.f_pSoon, /בקרוב/);
-  assert.match(I18N.en.SAY_phone, /Telegram or WhatsApp/);
+  assert.match(I18N.en.SAY_phone, /phone/);
   const soon = page.slice(page.indexOf('function phoneSoon()'), page.indexOf('const FORMS = {'));
   assert.ok(!/post\(|api\(|<input|createElement\('input'|el\('input'/.test(soon), 'the WhatsApp panel calls no endpoint and has no input');
   assert.match(page, /if \(v === 'whatsapp'\) return phoneSoon\(\)/);

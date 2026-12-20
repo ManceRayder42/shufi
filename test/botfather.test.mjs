@@ -282,8 +282,8 @@ echo 'SHUFI_RESULT ${JSON.stringify({ status: 'ok', username: 'shufi_r0_bot', to
 test('the setup page: a Make-my-bot press in both languages, the by-hand steps kept as the fallback', () => {
   const page = fs.readFileSync(path.join(ROOT, 'setup', 'page.html'), 'utf8');
   assert.match(page, /\/api\/telegram\/auto-create/);
-  assert.match(page, /out\.push\(autoBotBlock\(\)\)/);
-  assert.match(page, /try \{ out\.push\(autoBotBlock/, 'a failure there cannot hide the by-hand steps');
+  assert.match(page, /now\.push\(autoBotBlock\(\)\)/);
+  assert.match(page, /try \{ now\.push\(autoBotBlock/, 'a failure there cannot hide the by-hand steps');
   assert.match(page, /'f_pg1', 'f_pg2'/, 'the by-hand steps are still there');
   for (const k of ['f_auto1', 'f_auto1m', 'f_autoB', 'f_autoLogin', 'f_autoRate', 'f_autoNoChrome', 'f_autoOk', 'f_autoErr']) assert.equal((page.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, k + ' in English and Hebrew');
 });
