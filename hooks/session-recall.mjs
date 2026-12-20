@@ -73,7 +73,7 @@ function onSessionEnd(hub, input) {
   if (!fs.existsSync(worker)) return;
   const child = spawn(process.execPath,
     [worker, transcript, String(input.session_id || ''), String(input.reason || ''), hub],
-    { detached: true, stdio: 'ignore', env: { ...process.env, JARVIS_RECALL_WORKER: '1' } });
+    { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, JARVIS_RECALL_WORKER: '1' } });
   child.on('error', () => {});
   child.unref();
 }

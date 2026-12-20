@@ -146,15 +146,21 @@ runs Claude Code on Windows itself, so a plugin installed inside WSL (a Linux ho
   SHA-256 checked against nodejs.org and the value pinned in `bin/shufi`) when none is found, the plugin, then the
   setup page in your browser.
 
-Already ran the installer inside WSL? Nothing there needs to be undone for Windows to work; run `install.ps1` in
-PowerShell. To also remove the WSL copy, in the WSL window run `claude plugin uninstall shufi` and `rm -rf ~/.shufi`.
-`shufi start` and `install.sh` now stop inside WSL and print the PowerShell line; `SHUFI_ALLOW_WSL=1` lets them go
-on, for people who run Claude Code in a WSL terminal on purpose.
+Already ran the installer inside WSL? Run `install.ps1` in PowerShell; the WSL copy does not get in the way.
+If you already wrote notes in the Jarvis folder inside WSL, copy them across first: in File Explorer open
+`\\wsl$`, then your Linux (for example `Ubuntu`) > `home` > your name > `Jarvis`, and copy that folder to your
+Windows user folder (`C:\Users\<you>`). To also remove the WSL copy, in the WSL window run
+`claude plugin uninstall shufi` and `rm -rf ~/.shufi`. In the Claude app, make sure Claude Code runs on Windows,
+not in WSL. `shufi start` and `install.sh` now stop inside WSL and print the PowerShell line;
+`SHUFI_ALLOW_WSL=1` lets them go on (and is remembered), for people who run Claude Code in a WSL terminal on purpose.
 
-Not on Windows: the phone link (Telegram, it runs as a macOS LaunchAgent) and the nightly memory consolidation
-schedule. Checked on a Windows runner (GitHub Actions, `.github/workflows/windows.yml`): the launcher in Git Bash,
-the private Node.js download, the plugin install, the session-start hook and the second brain. Not checked there:
-a signed-in Claude session and the Claude app itself.
+After the install `shufi start`, `shufi doctor` and `shufi update` work in PowerShell and CMD (`shufi.cmd` runs the
+launcher in Git Bash). Not on Windows: the phone link (Telegram runs as a macOS LaunchAgent) and the nightly
+memory consolidation schedule. Checked on a Windows runner (GitHub Actions, `.github/workflows/windows.yml`):
+`install.ps1` under Windows PowerShell 5.1 with Anthropic's installer, the launcher in Git Bash, the private
+Node.js download, the plugin installed from GitHub, all six plugin hooks from a folder name with a space and
+Hebrew, the second brain, the setup page, and a signed-out stop. Not checked there: installing Git for Windows
+with winget (the runner already has Git), a real sign-in, a session in the Claude app, and Windows on ARM.
 
 **Telegram in the double-click install (Mac):** when Chrome and the Claude in Chrome extension are already installed,
 the yes window adds "It also creates a Telegram bot for you, using your Chrome", and the same yes does it: Shufi

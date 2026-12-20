@@ -101,3 +101,21 @@ test('shim: finds the private Node.js at node-v*/node.exe (the Windows zip layou
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /win-node x\.mjs/);
 });
+
+test('WSL: SHUFI_ALLOW_WSL=1 is remembered, so a later start is not stopped again', { skip: win }, () => {
+  const home = tmp();
+  const env = { PATH: path.dirname(process.execPath) + ':' + SYS_PATH, HOME: home, SHUFI_TTY: 'none', WSL_DISTRO_NAME: 'Ubuntu', SHUFI_SKIP_CLAUDE_INSTALL: '1' };
+  assert.equal(run([path.join(ROOT, 'bin', 'shufi'), 'start'], { ...env, SHUFI_ALLOW_WSL: '1' }).status, 5);
+  assert.ok(fs.existsSync(path.join(home, '.shufi', '.allow-wsl')));
+  assert.equal(run([path.join(ROOT, 'bin', 'shufi'), 'start'], env).status, 5, 'not 7 the second time');
+});
+
+test('install.ps1: shufi.cmd for PowerShell and CMD, a sign-in check that cannot throw, and the plugin version moved on', () => {
+  const ps = read('install.ps1');
+  assert.match(ps, /function Write-ShufiCmd/);
+  assert.match(ps, /%~dp0shufi" %\*/);
+  assert.match(ps, /function Get-LoginState[\s\S]*?ErrorActionPreference = 'Continue'/);
+  const v = JSON.parse(read('.claude-plugin/plugin.json')).version;
+  assert.notEqual(v, '0.7.0', 'a pinned plugin version keeps existing installs on the old files');
+  assert.equal(JSON.parse(read('.claude-plugin/marketplace.json')).plugins[0].version, v);
+});

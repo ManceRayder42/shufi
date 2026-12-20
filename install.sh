@@ -46,7 +46,7 @@ main() {
     *) printf 'install.sh: %s is not supported. Use macOS, Linux or Windows.\n' "$(uname -s)" >&2; exit 1 ;;
   esac
   # WSL: the Claude app on Windows never sees what is installed inside WSL. Point to the Windows installer.
-  if [ -z "${SHUFI_ALLOW_WSL:-}" ] && { [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; }; then
+  if [ -z "${SHUFI_ALLOW_WSL:-}" ] && [ ! -f "$HOME/.shufi/.allow-wsl" ] && { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || [ -e /run/WSL ]; }; then
     printf '%s\n  irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex\n%s\n' \
       "$(msg 'זה WSL. אפליקציית Claude ב-Windows לא רואה מה שמותקן כאן. פתחו PowerShell (לא את חלון ה-WSL) והריצו:' 'This is WSL. The Claude app on Windows cannot see what is installed here. Open PowerShell (not this WSL window) and run:')" \
       "$(msg 'משתמשים ב-Claude Code בתוך WSL בכוונה? הריצו שוב עם SHUFI_ALLOW_WSL=1.' 'Using Claude Code inside WSL on purpose? Run this again with SHUFI_ALLOW_WSL=1.')" >&2

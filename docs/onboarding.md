@@ -26,9 +26,10 @@ Rules for the whole job:
 ## Steps
 
 1. **Check the system.** Run `uname -sm`. macOS (`Darwin`) and Linux work: go on with step 2.
-   On Windows (PowerShell, or `uname` says `MINGW`/`MSYS`): run the Windows installer instead and skip to step 5:
-   `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex"`
-   (with `SHUFI_ASSUME_YES=1` only if the user said yes to installing Git for Windows and Claude Code).
+   On Windows (PowerShell, or `uname` says `MINGW`/`MSYS`): instead of step 2, run the Windows installer with
+   `SHUFI_NO_START=1` set (and `SHUFI_ASSUME_YES=1` only if the user said yes to installing Git for Windows and
+   Claude Code), then go on with step 3. It installs `shufi.cmd`, so `shufi ...` works in PowerShell and CMD:
+   `powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:SHUFI_NO_START='1'; irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex"`
    Inside WSL (`uname -r` contains `microsoft`), stop: the Claude app on Windows cannot see a WSL install.
    Tell the user to run that line in PowerShell, unless they use Claude Code inside WSL on purpose.
 

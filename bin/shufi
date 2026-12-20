@@ -81,10 +81,10 @@ export PATH
 IS_WIN=0
 case $(uname -s) in MINGW* | MSYS* | CYGWIN*) IS_WIN=1 ;; esac
 # WSL is Linux inside Windows: the Claude app on Windows cannot see a plugin installed there.
+# (Not /proc/version: a Docker Desktop container says "microsoft" there too and is not WSL.)
 is_wsl() {
   [ "$IS_WIN" = 0 ] || return 1
-  [ -n "${WSL_DISTRO_NAME:-}" ] && return 0
-  grep -qi microsoft /proc/version 2>/dev/null
+  [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || [ -e /run/WSL ]
 }
 WIN_INSTALL_CMD='irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex'
 
@@ -117,6 +117,8 @@ tell() { printf '%s\n' "$(msg "$1" "$2")" >&2; }
 # Where the launcher shows users how to run it again: absolute, because a shell that was open
 # during the install has not re-read its startup file and may not find a bare `shufi`.
 LAUNCHER_REF='~/.local/bin/shufi'
+# On Windows install.ps1 puts shufi.cmd next to it, so plain `shufi` works in PowerShell and CMD too.
+[ "$IS_WIN" = 1 ] && LAUNCHER_REF='shufi'
 
 # --- is there a person to ask? ---------------------------------------------
 ASSUME_YES="${SHUFI_ASSUME_YES:-}"
@@ -634,7 +636,9 @@ ensure_plugin() {
 # people who run Claude Code inside WSL on purpose (in a WSL terminal, not the Claude app).
 refuse_wsl() {
   is_wsl || return 0
-  [ "${SHUFI_ALLOW_WSL:-}" = 1 ] && return 0
+  # asked once, remembered: someone who uses Claude Code inside WSL is not stopped on every start
+  if [ "${SHUFI_ALLOW_WSL:-}" = 1 ]; then mkdir -p "$SHUFI_HOME" && : >"$SHUFI_HOME/.allow-wsl"; return 0; fi
+  [ -f "$SHUFI_HOME/.allow-wsl" ] && return 0
   tell "זה WSL (לינוקס בתוך Windows). אפליקציית Claude ב-Windows לא רואה מה שמותקן כאן, ולכן שופי לא יעבוד בה.
 התקינו את שופי ב-Windows עצמו: פתחו PowerShell (לא את חלון ה-WSL) והריצו:
   $WIN_INSTALL_CMD

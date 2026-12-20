@@ -99,3 +99,36 @@ jobs:
           curl -fsS -o page.html "$url"
           grep -q -i 'shufi' page.html
           ~/.local/bin/shufi doctor || true
+
+      - name: shufi.cmd runs the launcher from CMD
+        shell: cmd
+        run: |
+          "%USERPROFILE%\.local\bin\shufi.cmd" version
+
+      - name: Plugin from GitHub (this branch) in a fresh Claude profile; all hooks run from a folder name with a space and Hebrew
+        shell: bash
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/cc2"
+          claude="$USERPROFILE/.local/bin/claude.exe"
+          ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          "$claude" plugin marketplace add "ManceRayder42/shufi#$ref"
+          "$claude" plugin install shufi@shufi
+          root=$("$claude" plugin list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.id==="shufi@shufi");console.log(p.installPath)})')
+          echo "plugin root: $root"
+          crs() { tr -cd '\r' < "$1" | wc -c; }
+          for f in bin/shufi-node bin/shufi hooks/session-start.mjs; do [ "$(crs "$root/$f")" -eq 0 ] || { echo "CRLF in $root/$f"; exit 1; }; done
+          H="$RUNNER_TEMP/user name שופי"
+          mkdir -p "$H"
+          export HOME="$H" USERPROFILE="$(cygpath -w "$H")"
+          node "$root/setup/agent.mjs" setup || true
+          test -f "$(cat "$H/.jarvis-hub-path")/MEMORY.md"
+          node scripts/ci-windows-hooks.mjs "$root" "$(cygpath -w /usr/bin/bash)"
+
+      - name: Signed out with nobody to ask, install.ps1 stops with exit 3 (no hang, no throw)
+        shell: powershell
+        env:
+          SHUFI_INSTALL_PS1_EXIT: '1'
+        run: |
+          powershell.exe -NonInteractive -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+          if ($LASTEXITCODE -ne 3) { throw "expected exit 3, got $LASTEXITCODE" }
+          exit 0

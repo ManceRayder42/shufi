@@ -1,6 +1,6 @@
 {
   "name": "shufi",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Shufi, a felt owl that gives Claude Code, Codex and Cursor a persistent memory hub that loads into every session from any directory, plus a curated set of research and workflow skills.",
   "author": {
     "name": "Or Gelbgisser",

@@ -77,6 +77,34 @@ function Install-Git {
   Refresh-Path
 }
 
+# Sign-in state from `claude auth status`: 'in', 'out' or 'unknown'. Never throws: with
+# ErrorActionPreference Stop, Windows PowerShell 5.1 turns a native program's stderr into an error.
+function Get-LoginState([string]$exe) {
+  $old = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  $text = ''
+  try { $text = (& $exe auth status 2>&1 | Out-String) } catch { $text = '' }
+  $ErrorActionPreference = $old
+  if ($text -match '"loggedIn":\s*false') { return 'out' }
+  if ($text -match '"loggedIn":\s*true') { return 'in' }
+  return 'unknown'
+}
+
+# ~/.local/bin/shufi is a shell script; shufi.cmd next to it runs it in Git Bash, so `shufi start`,
+# `shufi doctor` and `shufi update` work from PowerShell and CMD too.
+function Write-ShufiCmd([string]$bashExe) {
+  $dir = Join-Path $HOME '.local\bin'
+  if (-not (Test-Path -LiteralPath (Join-Path $dir 'shufi'))) { return }
+  $body = "@echo off`r`n" + '"' + $bashExe + '" "%~dp0shufi" %*' + "`r`n"
+  [IO.File]::WriteAllText((Join-Path $dir 'shufi.cmd'), $body, [Text.Encoding]::ASCII)
+  $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+  if (-not $userPath) { $userPath = '' }
+  if (-not (($userPath -split ';') -contains $dir)) {
+    [Environment]::SetEnvironmentVariable('Path', (($userPath.TrimEnd(';') + ';' + $dir).TrimStart(';')), 'User')
+    Say "Added $dir to your user PATH: new windows find 'shufi'."
+  }
+}
+
 function Find-Claude {
   $c = Get-Command claude.exe -ErrorAction SilentlyContinue
   if ($c) { return $c.Source }
@@ -130,14 +158,15 @@ if (-not $claude -and $env:SHUFI_SKIP_CLAUDE_INSTALL -ne '1') {
   if (-not $claude) { Stop-Shufi 'Claude Code did not install. See https://claude.com/claude-code' 5 }
 }
 if ($claude -and $env:SHUFI_SKIP_LOGIN_CHECK -ne '1') {
-  $status = ''
-  try { $status = (& $claude auth status 2>&1 | Out-String) } catch { $status = '' }
-  if ($status -match '"loggedIn":\s*false') {
+  if ((Get-LoginState $claude) -eq 'out') {
     Say 'Claude Code is installed, but you are not signed in yet. A sign-in page opens in your browser (Claude Pro or Max).'
-    if (-not (Ask-Yes 'Sign in now?')) { Stop-Shufi 'Stopped here. Run this again when you are ready.' 3 }
+    if ($env:SHUFI_ASSUME_YES -eq '1') {
+      if (-not [Environment]::UserInteractive) { Stop-Shufi 'Not signed in, and nobody is here to sign in. Run: claude auth login, then run this again.' 3 }
+    } elseif (-not (Ask-Yes 'Sign in now?')) { Stop-Shufi 'Stopped here. Run this again when you are ready.' 3 }
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     & $claude auth login
-    $status = (& $claude auth status 2>&1 | Out-String)
-    if ($status -match '"loggedIn":\s*false') { Stop-Shufi 'Still not signed in. Run this again when you are ready.' 3 }
+    $ErrorActionPreference = $old
+    if ((Get-LoginState $claude) -eq 'out') { Stop-Shufi 'Still not signed in. Run this again when you are ready.' 3 }
   }
 }
 
@@ -155,12 +184,22 @@ if ($here -and (Test-Path -LiteralPath (Join-Path $here 'install.sh')) -and (Tes
   Invoke-WebRequest -UseBasicParsing -Uri "$raw/install.sh" -OutFile $script
 }
 
-# Claude Code needs Git Bash for the hooks; tell it where it is, in this process and for later ones.
+# Claude Code finds Git Bash by itself in the standard places; this tells the Claude Code that
+# `shufi start` runs below (this process and its children only) where this script found it.
 $env:CLAUDE_CODE_GIT_BASH_PATH = $bash
 $env:SHUFI_ASSUME_YES = '1'      # the yes above covers installing what is missing
 $env:SHUFI_NO_NEXT_HINT = '1'
 $args2 = @($script.Replace('\', '/'))
-if ($env:SHUFI_NO_START -eq '1') { $args2 += '--no-start' }
-& $bash @args2
+# install.sh writes the launcher, then (without --no-start) runs `shufi start`, which stays open
+# while the setup page is in use; shufi.cmd must exist before that.
+& $bash @($args2[0], '--no-start')
+$rc = $LASTEXITCODE
+if ($rc -ne 0) { Stop-Shufi "the install stopped (code $rc). The lines above say why." $rc }
+Write-ShufiCmd $bash
+if ($env:SHUFI_NO_START -eq '1') {
+  Say 'Launcher installed. Next: shufi start'
+  return
+}
+& $bash (Join-Path $HOME '.local\bin\shufi').Replace('\', '/') start
 $rc = $LASTEXITCODE
 if ($rc -ne 0) { Stop-Shufi "the install stopped (code $rc). The lines above say why." $rc }

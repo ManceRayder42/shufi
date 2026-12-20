@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
 ### Added (Windows)
 
 - Windows is supported natively: `install.ps1` (`irm .../install.ps1 | iex`, or double-click `Install Shufi.cmd`)
