@@ -1,6 +1,6 @@
 {
   "name": "shufi",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Dev scripts for the Shufi repo. Nothing here is installed or run by the plugin itself.",
   "license": "MIT",

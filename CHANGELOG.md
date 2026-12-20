@@ -5,6 +5,26 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
+### Added (Windows)
+
+- Windows is supported natively: `install.ps1` (`irm .../install.ps1 | iex`, or double-click `Install Shufi.cmd`)
+  installs Git for Windows with winget when missing (Claude Code runs plugin hooks in Git Bash), Claude Code with
+  Anthropic's Windows installer, signs in, then runs `install.sh` and `shufi start` in Git Bash.
+- `bin/shufi` runs in Git Bash: the private Node.js is the pinned `win-x64` / `win-arm64` zip (SHA-256 pinned),
+  `bin/shufi-node` finds its `node.exe`, Claude Code is found as `claude.exe`.
+- `.gitattributes` checks every text file out with LF, so a plugin cloned by Git for Windows keeps working shell scripts.
+
+### Fixed (Windows)
+
+- Inside WSL, `install.sh` and `shufi start` used to install into the WSL home, which the Claude app on Windows never
+  reads, so Shufi looked installed but never loaded. They now stop with the PowerShell line (exit 7);
+  `SHUFI_ALLOW_WSL=1` keeps the old behaviour. Every "on Windows use WSL" message is gone.
+- The setup page opens on Windows even when its link has `&lang=he` (`cmd /c start` cut the link at `&`).
+- The Obsidian link to the hub is a junction on Windows (a folder symlink needs admin rights or Developer Mode).
+- The Telegram helper run of `claude` no longer opens an empty console window on Windows.
+
 ### Fixed (first real install)
 
 - Telegram: the hidden phone session stopped forever at "Trust this folder?", so the bot never answered. The page now

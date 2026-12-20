@@ -41,7 +41,7 @@
 #
 # Exit codes: 0 ok, 1 other failure, 2 usage, 3 Claude Code not signed in,
 #             4 Node.js could not be installed or verified, 5 Claude Code missing or not installed,
-#             6 plugin install or start failed.
+#             6 plugin install or start failed, 7 refused inside WSL (use the Windows installer).
 #
 # Environment (all optional; the SHUFI_* ones exist mostly for tests):
 #   SHUFI_HOME               default ~/.shufi
@@ -77,6 +77,17 @@ MARKETPLACE_REPO="ManceRayder42/shufi"
 PATH="$HOME/.local/bin:$PATH"
 export PATH
 
+# Windows: this launcher runs in Git Bash (Git for Windows), started by install.ps1.
+IS_WIN=0
+case $(uname -s) in MINGW* | MSYS* | CYGWIN*) IS_WIN=1 ;; esac
+# WSL is Linux inside Windows: the Claude app on Windows cannot see a plugin installed there.
+# (Not /proc/version: a Docker Desktop container says "microsoft" there too and is not WSL.)
+is_wsl() {
+  [ "$IS_WIN" = 0 ] || return 1
+  [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || [ -e /run/WSL ]
+}
+WIN_INSTALL_CMD='irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex'
+
 TAB=$(printf '\t')
 WORK=""
 trap 'if [ -n "$WORK" ]; then rm -rf "$WORK"; fi' EXIT
@@ -106,6 +117,8 @@ tell() { printf '%s\n' "$(msg "$1" "$2")" >&2; }
 # Where the launcher shows users how to run it again: absolute, because a shell that was open
 # during the install has not re-read its startup file and may not find a bare `shufi`.
 LAUNCHER_REF='~/.local/bin/shufi'
+# On Windows install.ps1 puts shufi.cmd next to it, so plain `shufi` works in PowerShell and CMD too.
+[ "$IS_WIN" = 1 ] && LAUNCHER_REF='shufi'
 
 # --- is there a person to ask? ---------------------------------------------
 ASSUME_YES="${SHUFI_ASSUME_YES:-}"
@@ -158,6 +171,8 @@ pinned_sha() {
     node-v26.13.1-darwin-x64.tar.gz)   echo 82bb96078a24ca50b9c9a38f2379e6be6d87171fcd400fc14c8934b3bce96e2f ;;
     node-v26.13.1-linux-arm64.tar.gz)  echo 80a330b35415382878df18d41afbd106ea89bfb3be0087d6608e289a14c5cc7d ;;
     node-v26.13.1-linux-x64.tar.gz)    echo 518674de2b621728a5e4486f5fb3b7d2900bb3cc4aa97969edaa463db99f9778 ;;
+    node-v26.13.1-win-arm64.zip)       echo 181ebe431b90787113a9e4fc80d38ce86d37888a353a0386de44d2872e48cb97 ;;
+    node-v26.13.1-win-x64.zip)         echo e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7 ;;
     *) echo "" ;;
   esac
 }
@@ -187,13 +202,14 @@ fetch() { # fetch URL DEST [progress]
   fi
 }
 
+# Reads the file on stdin: given a path with a backslash (a Windows HOME), sha256sum prints "\<hash>".
 sha256_of() {
   if command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$1" | awk '{print $1}'
+    shasum -a 256 <"$1" | awk '{print $1}'
   elif command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | awk '{print $1}'
+    sha256sum <"$1" | awk '{print $1}'
   elif command -v openssl >/dev/null 2>&1; then
-    openssl dgst -sha256 "$1" | awk '{print $NF}'
+    openssl dgst -sha256 <"$1" | awk '{print $NF}'
   else
     return 1
   fi
@@ -219,7 +235,7 @@ resolve_node() {
     NODE_SRC=path
     return 0
   fi
-  for p in "$RUNTIME_DIR"/node-v*/bin/node; do
+  for p in "$RUNTIME_DIR"/node-v*/bin/node "$RUNTIME_DIR"/node-v*/node.exe; do
     if [ -x "$p" ] && good_node "$p"; then
       NODE=$p
       NODE_SRC=runtime
@@ -233,13 +249,18 @@ detect_platform() {
   case $(uname -s) in
     Darwin) P_OS=darwin ;;
     Linux) P_OS=linux ;;
-    *) die 4 "unsupported system $(uname -s): Shufi's launcher supports macOS and Linux. On Windows use WSL, or install Node.js from nodejs.org and the plugin by hand (see the README)." ;;
+    MINGW* | MSYS* | CYGWIN*) P_OS=win ;;
+    *) die 4 "unsupported system $(uname -s): Shufi's launcher supports macOS, Linux and Windows (Windows: open PowerShell and run: $WIN_INSTALL_CMD)." ;;
   esac
   case $(uname -m) in
     arm64 | aarch64) P_ARCH=arm64 ;;
     x86_64 | amd64) P_ARCH=x64 ;;
     *) die 4 "unsupported CPU $(uname -m): need arm64 or x64" ;;
   esac
+  # Git Bash on a Windows ARM computer runs emulated and says x86_64; Windows itself knows better.
+  if [ "$P_OS" = win ]; then
+    case "${PROCESSOR_ARCHITEW6432:-${PROCESSOR_ARCHITECTURE:-}}" in ARM64 | arm64) P_ARCH=arm64 ;; esac
+  fi
   # A terminal running under Rosetta reports x86_64 on an Apple Silicon Mac; use the native build.
   if [ "$P_OS" = darwin ] && [ "$P_ARCH" = x64 ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
     P_ARCH=arm64
@@ -249,10 +270,26 @@ detect_platform() {
   fi
 }
 
+# unzip_to ZIP DIR: unzip, else Windows' own tar.exe (bsdtar reads zip), else PowerShell's Expand-Archive.
+unzip_to() {
+  if command -v unzip >/dev/null 2>&1; then unzip -q "$1" -d "$2" 2>/dev/null && return 0; fi
+  if [ "$IS_WIN" = 1 ]; then
+    st=$(cygpath -u "${SYSTEMROOT:-C:\\Windows}" 2>/dev/null || printf '%s' /c/Windows)
+    if [ -x "$st/System32/tar.exe" ]; then
+      (cd "$2" && "$st/System32/tar.exe" -xf "$(cygpath -w "$1")") 2>/dev/null && return 0
+    fi
+    powershell.exe -NoProfile -NonInteractive -Command "Expand-Archive -Force -LiteralPath '$(cygpath -w "$1")' -DestinationPath '$(cygpath -w "$2")'" >/dev/null 2>&1 && return 0
+    return 1
+  fi
+  command -v ditto >/dev/null 2>&1 && ditto -x -k "$1" "$2" 2>/dev/null
+}
+
 install_runtime() {
   detect_platform
   base="node-$NODE_VERSION-$P_OS-$P_ARCH"
   file="$base.tar.gz"
+  nbin="bin/node"
+  if [ "$P_OS" = win ]; then file="$base.zip"; nbin="node.exe"; fi
   dist="${SHUFI_NODE_DIST_URL:-https://nodejs.org/dist}"
   dist="${dist%/}"
   mkdir -p "$SHUFI_HOME" || die 4 "cannot create $SHUFI_HOME"
@@ -279,9 +316,13 @@ install_runtime() {
   say2 "ההורדה נבדקה." "Download checked."
   say "(technical: sha256 $got matches the official list${pin:+ and the value built into Shufi})"
 
-  tar -xzf "$WORK/$file" -C "$WORK/x" || die 4 "could not unpack $file"
-  [ -x "$WORK/x/$base/bin/node" ] || die 4 "$file does not contain $base/bin/node"
-  [ "$("$WORK/x/$base/bin/node" -v 2>/dev/null)" = "$NODE_VERSION" ] || die 4 "the unpacked node does not report version $NODE_VERSION"
+  if [ "$P_OS" = win ]; then
+    unzip_to "$WORK/$file" "$WORK/x" || die 4 "could not unpack $file"
+  else
+    tar -xzf "$WORK/$file" -C "$WORK/x" || die 4 "could not unpack $file"
+  fi
+  [ -f "$WORK/x/$base/$nbin" ] || die 4 "$file does not contain $base/$nbin"
+  [ "$("$WORK/x/$base/$nbin" -v 2>/dev/null | tr -d '\r')" = "$NODE_VERSION" ] || die 4 "the unpacked node does not report version $NODE_VERSION"
 
   mkdir -p "$RUNTIME_DIR" || die 4 "cannot create $RUNTIME_DIR"
   rm -rf "$RUNTIME_DIR"/node-v*
@@ -364,10 +405,12 @@ find_claude() {
   if [ -n "$CLAUDE" ]; then
     return 0
   fi
-  if [ -x "$HOME/.local/bin/claude" ]; then
-    CLAUDE="$HOME/.local/bin/claude"
-    return 0
-  fi
+  for c in "$HOME/.local/bin/claude" "$HOME/.local/bin/claude.exe"; do
+    if [ -x "$c" ]; then
+      CLAUDE=$c
+      return 0
+    fi
+  done
   return 1
 }
 
@@ -397,6 +440,13 @@ If a window pops up offering to \"install developer tools\", press Cancel: it is
   else
     die2 5 "Claude Code לא מותקן, ושופי לא מתקין אותו בלי אישור. כדי לאשר, הריצו: $LAUNCHER_REF start --yes" \
            "Claude Code is not installed, and Shufi will not install it without a yes. To allow it, run: $LAUNCHER_REF start --yes (or set SHUFI_ASSUME_YES=1). Manual steps: https://claude.com/claude-code"
+  fi
+  if [ "$IS_WIN" = 1 ]; then
+    say "running Anthropic's official installer: irm https://claude.ai/install.ps1 | iex"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex" \
+      || die2 5 "ההתקנה של Claude Code לא הצליחה. הוראות ידניות: https://claude.com/claude-code" "Anthropic's installer failed. See https://claude.com/claude-code for manual steps."
+    find_claude || die 5 "the installer finished but claude is not on PATH or in ~/.local/bin."
+    return 0
   fi
   command -v bash >/dev/null 2>&1 || die 5 "bash is needed to run Anthropic's installer."
   say "running Anthropic's official installer: curl -fsSL https://claude.ai/install.sh | bash"
@@ -436,7 +486,10 @@ When you are done, type /exit and press Enter (or press Ctrl+C twice) to leave i
     'Claude Code צריך שתתחברו עם חשבון Claude (מנוי Pro או Max). לפתוח עכשיו את ההתחברות?' \
     || die2 3 "עצרנו כאן. כשתרצו להמשיך, הריצו: $LAUNCHER_REF start" "Stopped here. When you are ready, run: $LAUNCHER_REF start"
   trap : INT # Ctrl+C belongs to Claude while it runs; it must not end this launcher
-  if [ "$use_login" = 1 ]; then
+  if [ "$IS_WIN" = 1 ] && [ "$TTY_DEV" = /dev/tty ]; then
+    # a Windows program reads the console it was started in; Git Bash's /dev/tty is not that console
+    if [ "$use_login" = 1 ]; then "$CLAUDE" auth login; else "$CLAUDE"; fi
+  elif [ "$use_login" = 1 ]; then
     "$CLAUDE" auth login <"$TTY_DEV"
   else
     "$CLAUDE" <"$TTY_DEV"
@@ -578,8 +631,28 @@ ensure_plugin() {
 
 # ---------------------------------------------------------------- commands
 
+# WSL: what is installed here lives in a Linux home the Claude app on Windows never reads, so the
+# plugin would never load there. Stop and point to the Windows installer. SHUFI_ALLOW_WSL=1 is for
+# people who run Claude Code inside WSL on purpose (in a WSL terminal, not the Claude app).
+refuse_wsl() {
+  is_wsl || return 0
+  # asked once, remembered: someone who uses Claude Code inside WSL is not stopped on every start
+  if [ "${SHUFI_ALLOW_WSL:-}" = 1 ]; then mkdir -p "$SHUFI_HOME" && : >"$SHUFI_HOME/.allow-wsl"; return 0; fi
+  [ -f "$SHUFI_HOME/.allow-wsl" ] && return 0
+  tell "זה WSL (לינוקס בתוך Windows). אפליקציית Claude ב-Windows לא רואה מה שמותקן כאן, ולכן שופי לא יעבוד בה.
+התקינו את שופי ב-Windows עצמו: פתחו PowerShell (לא את חלון ה-WSL) והריצו:
+  $WIN_INSTALL_CMD
+אם אתם משתמשים ב-Claude Code בתוך WSL בכוונה, הריצו שוב עם SHUFI_ALLOW_WSL=1." \
+       "This is WSL (Linux inside Windows). The Claude app on Windows cannot see what is installed here, so Shufi would not work in it.
+Install Shufi on Windows itself: open PowerShell (not this WSL window) and run:
+  $WIN_INSTALL_CMD
+If you use Claude Code inside WSL on purpose, run this again with SHUFI_ALLOW_WSL=1."
+  exit 7
+}
+
 # Steps 1 to 3 of `start`: everything is installed and signed in, or this exits with its own code.
 start_prepare() {
+  refuse_wsl
   ensure_node
   # The server and the installers below see the private Node.js (and its npm) first.
   if [ "$NODE_SRC" = runtime ]; then

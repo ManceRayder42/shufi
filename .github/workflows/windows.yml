@@ -1,0 +1,134 @@
+# Shufi on native Windows, checked for real on a Windows runner:
+#   - a checkout made with Git for Windows' default (core.autocrlf=true) still has LF shell scripts
+#   - bin/shufi in Git Bash downloads the pinned win-x64 Node.js zip, checks its SHA-256 and unpacks it
+#   - bin/shufi-node runs the session-start hook with that private node.exe and nothing else
+#   - setup/agent.mjs builds the second brain, and the hook loads it
+#   - install.ps1 under Windows PowerShell 5.1: Git Bash found, Claude Code installed with Anthropic's
+#     Windows installer, the launcher installed, then `shufi start` installs this checkout as the plugin
+#     and serves the setup page
+# Not checked here: a signed-in Claude session, the Claude app, the Telegram phone link (macOS only).
+name: windows
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Git for Windows default line endings (what a user's clone gets)
+        shell: bash
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      - name: Shell scripts were checked out with LF
+        shell: bash
+        run: |
+          # count CR bytes with tr (Git Bash's grep may read files in text mode and hide them)
+          crs() { tr -cd '\r' < "$1" | wc -c; }
+          for f in bin/shufi bin/shufi-node install.sh hooks/session-start.mjs; do
+            [ "$(crs "$f")" -eq 0 ] || { echo "CRLF in $f"; exit 1; }
+          done
+          [ "$(crs "Install Shufi.cmd")" -gt 0 ] || { echo "Install Shufi.cmd lost its CRLF"; exit 1; }
+
+      - name: Windows tests
+        shell: bash
+        run: node --test test/windows.test.mjs
+
+      - name: Launcher in Git Bash downloads the pinned Node.js zip (no node on PATH)
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/h1" USERPROFILE="$(cygpath -w "$RUNNER_TEMP/h1")"
+          mkdir -p "$HOME"
+          export PATH="/usr/bin:/mingw64/bin:/c/Windows/System32:/c/Windows/System32/WindowsPowerShell/v1.0"
+          ! command -v node
+          SHUFI_TTY=none sh bin/shufi node | tee node-path.txt
+          grep -q 'runtime/node-v26.13.1/node.exe' node-path.txt
+          "$(cat node-path.txt)" -v
+          # a second run does not download again
+          SHUFI_TTY=none sh bin/shufi node 2>&1 | tee second.txt
+          ! grep -q 'Downloading' second.txt
+
+      - name: Second brain, then the session-start hook loads it through the shim with the private node.exe
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/h1" USERPROFILE="$(cygpath -w "$RUNNER_TEMP/h1")"
+          # Claude Code is installed only in the install.ps1 step below, so the last check step may say it is missing
+          node setup/agent.mjs setup || true
+          hub=$(cat "$HOME/.jarvis-hub-path")
+          echo "hub: $hub"
+          test -f "$hub/MEMORY.md"
+          export PATH="/usr/bin:/mingw64/bin:/c/Windows/System32"
+          ! command -v node
+          printf '{"hook_event_name":"SessionStart","source":"startup"}' \
+            | sh bin/shufi-node --hook hooks/session-start.mjs > hook.txt
+          head -c 600 hook.txt; echo
+          grep -q 'Memory Index' hook.txt
+
+      - name: install.ps1 under Windows PowerShell 5.1, then `shufi start` installs this checkout as the plugin
+        shell: powershell
+        env:
+          SHUFI_ASSUME_YES: '1'
+          SHUFI_NO_START: '1'
+          SHUFI_SKIP_LOGIN_CHECK: '1'
+        run: |
+          $PSVersionTable.PSVersion
+          .\install.ps1
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne $null) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$HOME\.local\bin\shufi")) { throw 'launcher not installed' }
+          if (-not (Test-Path "$HOME\.local\bin\claude.exe")) { throw 'Claude Code not installed' }
+
+      - name: shufi start --background serves the setup page with the plugin from this checkout
+        shell: bash
+        env:
+          SHUFI_SKIP_LOGIN_CHECK: '1'
+          SHUFI_TTY: none
+        run: |
+          export SHUFI_MARKETPLACE="$(cygpath -w "$GITHUB_WORKSPACE")"
+          ~/.local/bin/shufi start --background --no-open | tee start.txt
+          url=$(sed -n 's/^Setup screen: //p' start.txt)
+          test -n "$url"
+          curl -fsS -o page.html "$url"
+          grep -q -i 'shufi' page.html
+          ~/.local/bin/shufi doctor || true
+
+      - name: shufi.cmd runs the launcher from CMD
+        shell: cmd
+        run: |
+          "%USERPROFILE%\.local\bin\shufi.cmd" version
+
+      - name: Plugin from GitHub (this branch) in a fresh Claude profile; all hooks run from a folder name with a space and Hebrew
+        shell: bash
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/cc2"
+          claude="$USERPROFILE/.local/bin/claude.exe"
+          ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          "$claude" plugin marketplace add "ManceRayder42/shufi#$ref"
+          "$claude" plugin install shufi@shufi
+          root=$("$claude" plugin list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.id==="shufi@shufi");console.log(p.installPath)})')
+          echo "plugin root: $root"
+          crs() { tr -cd '\r' < "$1" | wc -c; }
+          for f in bin/shufi-node bin/shufi hooks/session-start.mjs; do [ "$(crs "$root/$f")" -eq 0 ] || { echo "CRLF in $root/$f"; exit 1; }; done
+          H="$RUNNER_TEMP/user name שופי"
+          mkdir -p "$H"
+          export HOME="$H" USERPROFILE="$(cygpath -w "$H")"
+          node "$root/setup/agent.mjs" setup || true
+          test -f "$(cat "$H/.jarvis-hub-path")/MEMORY.md"
+          node scripts/ci-windows-hooks.mjs "$root" "$(cygpath -w /usr/bin/bash)"
+
+      - name: Signed out with nobody to ask, install.ps1 stops with exit 3 (no hang, no throw)
+        shell: powershell
+        env:
+          SHUFI_INSTALL_PS1_EXIT: '1'
+        run: |
+          powershell.exe -NonInteractive -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+          if ($LASTEXITCODE -ne 3) { throw "expected exit 3, got $LASTEXITCODE" }
+          exit 0

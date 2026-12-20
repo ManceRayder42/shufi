@@ -1,0 +1,13 @@
+# Git for Windows checks text out with CRLF by default (core.autocrlf=true). A shell script with CRLF
+# breaks under sh ($'\r': command not found), and Claude Code clones this repo to install the plugin,
+# so every text file is checked out with LF everywhere. Windows-only scripts keep CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
+*.zip binary
+*.gz binary

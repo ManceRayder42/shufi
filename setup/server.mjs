@@ -516,7 +516,8 @@ function linkVaultToHub(vault, hub) {
   }
 
   try {
-    fs.symlinkSync(hub, linkPath, 'dir');
+    // a junction on Windows: a 'dir' symlink there needs Developer Mode or admin rights
+    fs.symlinkSync(hub, linkPath, IS_WIN ? 'junction' : 'dir');
     return { linked: true, reason: 'created', path: linkPath };
   } catch (e) {
     return { linked: false, reason: 'error', path: linkPath, error: e.message };
@@ -1425,7 +1426,7 @@ async function handleSetupAll(req, res) {
     steps.push({ id: 'extras', label: 'Switching on the free extras', ok: true, detail: done });
   }
 
-  step('checkup', 'Checking your Mac', () => {
+  step('checkup', IS_MAC ? 'Checking your Mac' : 'Checking your computer', () => {
     PREFLIGHT = runPreflight();
     const blocking = PREFLIGHT.filter((c) => c.required && !c.ok);
     if (blocking.length) throw new Error(blocking.map((c) => c.label).join(', ') + ' needs attention');
@@ -2290,7 +2291,8 @@ server.listen(0, '127.0.0.1', () => {
     const opener = IS_MAC
       ? ['open', [url]]
       : IS_WIN
-        ? ['cmd', ['/c', 'start', '', url]]
+        // not `cmd /c start`: cmd would cut the URL at its "&" (the page may add &lang=he)
+        ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
         : ['xdg-open', [url]];
     const child = spawn(opener[0], opener[1], { stdio: 'ignore', detached: true });
     // A machine with no `open` / `xdg-open` (a headless Linux box) reports ENOENT as an async 'error'
