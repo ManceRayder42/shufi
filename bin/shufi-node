@@ -6,7 +6,7 @@
 # Picks the first Node.js that is at least version 18 (global fetch and
 # AbortSignal.timeout, which setup/server.mjs and setup/agent.mjs use):
 #   1. `node` on PATH, if it is 18 or newer
-#   2. ~/.shufi/runtime/node-v*/bin/node, the private copy `shufi start` downloads
+#   2. ~/.shufi/runtime/node-v*/bin/node (node.exe on Windows), the private copy `shufi start` downloads
 # then replaces itself with it (exec), so stdin, stdout, stderr and the exit code
 # are Node's own.
 #
@@ -40,7 +40,7 @@ if [ -n "$p" ] && good_node "$p"; then
   exec "$p" "$@"
 fi
 
-for p in "$SHUFI_HOME"/runtime/node-v*/bin/node; do
+for p in "$SHUFI_HOME"/runtime/node-v*/bin/node "$SHUFI_HOME"/runtime/node-v*/node.exe; do
   if [ -x "$p" ] && good_node "$p"; then
     exec "$p" "$@"
   fi

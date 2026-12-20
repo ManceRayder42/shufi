@@ -48,6 +48,17 @@ message about `Install Shufi.command`, and double-click the file again. On older
 the file, choose **Open**, then **Open** again. (Download the ZIP rather than the single file: a lone
 downloaded file loses the permission that makes the double-click work.)
 
+**On Windows: one line in PowerShell** (not in WSL; see [Windows](#windows) below).
+
+1. Press the Windows key, type `PowerShell`, press Enter.
+2. Paste this line and press Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | iex
+```
+
+Or download the ZIP and double-click **`Install Shufi.cmd`**: it runs the same installer.
+
 **Or let Claude do it.** Paste this into any Claude Code session:
 
 ```
@@ -124,8 +135,26 @@ the older `~/jarvis-hub` keeps using it.
   either one. (This follows Claude Code's plugin naming; it has not been run here with a clashing skill.)
 - To remove it: `claude plugin uninstall shufi`, and delete the block between the two marker lines.
 
-**Windows:** the double-click installer and `install.sh` are for macOS and Linux. On Windows, Claude's
-plugins are not available in WSL sessions of the Claude app, so Shufi is not supported there yet.
+<a id="windows"></a>**Windows:** install from PowerShell with `install.ps1` (above), not from WSL. The Claude app on Windows
+runs Claude Code on Windows itself, so a plugin installed inside WSL (a Linux home of its own) never loads there.
+`install.ps1` installs, skipping what is already there:
+
+- **Git for Windows**, with winget (it asks first). Claude Code runs plugin hooks in Git Bash when Git for Windows is
+  installed, and in PowerShell when it is not; Shufi's hooks are shell scripts, so without it the memory never loads.
+- **Claude Code**, with Anthropic's official Windows installer (it asks first), then the sign-in.
+- **The `shufi` launcher**, run in Git Bash: a private Node.js (`node-v26.13.1-win-x64.zip` or `win-arm64.zip`,
+  SHA-256 checked against nodejs.org and the value pinned in `bin/shufi`) when none is found, the plugin, then the
+  setup page in your browser.
+
+Already ran the installer inside WSL? Nothing there needs to be undone for Windows to work; run `install.ps1` in
+PowerShell. To also remove the WSL copy, in the WSL window run `claude plugin uninstall shufi` and `rm -rf ~/.shufi`.
+`shufi start` and `install.sh` now stop inside WSL and print the PowerShell line; `SHUFI_ALLOW_WSL=1` lets them go
+on, for people who run Claude Code in a WSL terminal on purpose.
+
+Not on Windows: the phone link (Telegram, it runs as a macOS LaunchAgent) and the nightly memory consolidation
+schedule. Checked on a Windows runner (GitHub Actions, `.github/workflows/windows.yml`): the launcher in Git Bash,
+the private Node.js download, the plugin install, the session-start hook and the second brain. Not checked there:
+a signed-in Claude session and the Claude app itself.
 
 **Telegram in the double-click install (Mac):** when Chrome and the Claude in Chrome extension are already installed,
 the yes window adds "It also creates a Telegram bot for you, using your Chrome", and the same yes does it: Shufi

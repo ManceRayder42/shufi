@@ -1,0 +1,98 @@
+# Shufi on native Windows, checked for real on a Windows runner:
+#   - a checkout made with Git for Windows' default (core.autocrlf=true) still has LF shell scripts
+#   - bin/shufi in Git Bash downloads the pinned win-x64 Node.js zip, checks its SHA-256 and unpacks it
+#   - bin/shufi-node runs the session-start hook with that private node.exe and nothing else
+#   - setup/agent.mjs builds the second brain, and the hook loads it
+#   - install.ps1 under Windows PowerShell 5.1: Git Bash found, Claude Code installed with Anthropic's
+#     Windows installer, the launcher installed, then `shufi start` installs this checkout as the plugin
+#     and serves the setup page
+# Not checked here: a signed-in Claude session, the Claude app, the Telegram phone link (macOS only).
+name: windows
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Git for Windows default line endings (what a user's clone gets)
+        shell: bash
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      - name: Shell scripts were checked out with LF
+        shell: bash
+        run: |
+          for f in bin/shufi bin/shufi-node install.sh hooks/session-start.mjs; do
+            if grep -q $'\r' "$f"; then echo "CRLF in $f"; exit 1; fi
+          done
+          grep -q $'\r' "Install Shufi.cmd" || { echo "Install Shufi.cmd lost its CRLF"; exit 1; }
+
+      - name: Windows tests
+        shell: bash
+        run: node --test test/windows.test.mjs
+
+      - name: Launcher in Git Bash downloads the pinned Node.js zip (no node on PATH)
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/h1" USERPROFILE="$(cygpath -w "$RUNNER_TEMP/h1")"
+          mkdir -p "$HOME"
+          export PATH="/usr/bin:/mingw64/bin:/c/Windows/System32:/c/Windows/System32/WindowsPowerShell/v1.0"
+          ! command -v node
+          SHUFI_TTY=none sh bin/shufi node | tee node-path.txt
+          grep -q 'runtime/node-v26.13.1/node.exe' node-path.txt
+          "$(cat node-path.txt)" -v
+          # a second run does not download again
+          SHUFI_TTY=none sh bin/shufi node 2>&1 | tee second.txt
+          ! grep -q 'Downloading' second.txt
+
+      - name: Second brain, then the session-start hook loads it through the shim with the private node.exe
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/h1" USERPROFILE="$(cygpath -w "$RUNNER_TEMP/h1")"
+          node setup/agent.mjs setup
+          hub=$(cat "$HOME/.jarvis-hub-path")
+          echo "hub: $hub"
+          test -f "$hub/MEMORY.md"
+          export PATH="/usr/bin:/mingw64/bin:/c/Windows/System32"
+          ! command -v node
+          printf '{"hook_event_name":"SessionStart","source":"startup"}' \
+            | sh bin/shufi-node --hook hooks/session-start.mjs > hook.txt
+          head -c 600 hook.txt; echo
+          grep -q 'Memory Index' hook.txt
+
+      - name: install.ps1 under Windows PowerShell 5.1, then `shufi start` installs this checkout as the plugin
+        shell: powershell
+        env:
+          SHUFI_ASSUME_YES: '1'
+          SHUFI_NO_START: '1'
+          SHUFI_SKIP_LOGIN_CHECK: '1'
+        run: |
+          $PSVersionTable.PSVersion
+          .\install.ps1
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne $null) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$HOME\.local\bin\shufi")) { throw 'launcher not installed' }
+          if (-not (Test-Path "$HOME\.local\bin\claude.exe")) { throw 'Claude Code not installed' }
+
+      - name: shufi start --background serves the setup page with the plugin from this checkout
+        shell: bash
+        env:
+          SHUFI_SKIP_LOGIN_CHECK: '1'
+          SHUFI_TTY: none
+        run: |
+          export SHUFI_MARKETPLACE="$(cygpath -w "$GITHUB_WORKSPACE")"
+          ~/.local/bin/shufi start --background --no-open | tee start.txt
+          url=$(sed -n 's/^Setup screen: //p' start.txt)
+          test -n "$url"
+          curl -fsS -o page.html "$url"
+          grep -q -i 'shufi' page.html
+          ~/.local/bin/shufi doctor || true

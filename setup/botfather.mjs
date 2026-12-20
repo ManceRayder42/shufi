@@ -168,7 +168,8 @@ export function runClaude(bin, args, { timeout = 300000, env = process.env, cwd,
     const finish = (r) => { if (done) return; done = true; if (tick) clearInterval(tick); clearTimeout(timer); resolve({ stdout: out, stderr: err, timedOut, ...r }); };
     // its own process group, so a timeout ends claude and everything it started, not only the top process
     const kill = (sig) => { try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* gone */ } } };
-    try { child = spawn(bin, args, { env, cwd, stdio: ['ignore', 'pipe', 'pipe'], detached: true }); } catch (e) { return finish({ code: null, spawnError: e.code || 'spawn' }); }
+    // windowsHide: on Windows a detached child would otherwise get a console window of its own
+    try { child = spawn(bin, args, { env, cwd, stdio: ['ignore', 'pipe', 'pipe'], detached: true, windowsHide: true }); } catch (e) { return finish({ code: null, spawnError: e.code || 'spawn' }); }
     const timer = setTimeout(() => { timedOut = true; kill('SIGTERM'); setTimeout(() => kill('SIGKILL'), 3000).unref(); finish({ code: null }); }, timeout);
     child.stdout.on('data', (d) => { if (out.length < cap) out += d; });
     child.stderr.on('data', (d) => { if (err.length < cap) err += d; });
