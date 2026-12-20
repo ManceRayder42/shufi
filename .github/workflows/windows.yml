@@ -61,7 +61,8 @@ jobs:
         shell: bash
         run: |
           export HOME="$RUNNER_TEMP/h1" USERPROFILE="$(cygpath -w "$RUNNER_TEMP/h1")"
-          node setup/agent.mjs setup
+          # Claude Code is installed only in the install.ps1 step below, so the last check step may say it is missing
+          node setup/agent.mjs setup || true
           hub=$(cat "$HOME/.jarvis-hub-path")
           echo "hub: $hub"
           test -f "$hub/MEMORY.md"

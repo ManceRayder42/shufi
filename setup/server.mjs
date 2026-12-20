@@ -1426,7 +1426,7 @@ async function handleSetupAll(req, res) {
     steps.push({ id: 'extras', label: 'Switching on the free extras', ok: true, detail: done });
   }
 
-  step('checkup', 'Checking your Mac', () => {
+  step('checkup', IS_MAC ? 'Checking your Mac' : 'Checking your computer', () => {
     PREFLIGHT = runPreflight();
     const blocking = PREFLIGHT.filter((c) => c.required && !c.ok);
     if (blocking.length) throw new Error(blocking.map((c) => c.label).join(', ') + ' needs attention');
