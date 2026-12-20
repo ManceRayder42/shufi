@@ -59,7 +59,9 @@ irm https://raw.githubusercontent.com/ManceRayder42/shufi/master/install.ps1 | i
 
 Or download the ZIP and double-click **`Install Shufi.cmd`**: it runs the same installer.
 
-**Or let Claude do it.** Paste this into any Claude Code session:
+**Or let Claude do it, from the Claude app, no terminal.** In the Claude app open **Code**, pick any folder, and
+paste the line below. Claude runs the steps itself. Shufi uses the app's own Claude Code, so no separate Claude Code
+command-line tool is installed (on Windows it only adds Git for Windows, after asking). Any Claude Code session works too:
 
 ```
 Set up Shufi for me: follow https://github.com/ManceRayder42/shufi/blob/master/docs/onboarding.md step by step.

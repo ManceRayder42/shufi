@@ -20,7 +20,8 @@
 #      else download the pinned official release from nodejs.org, check its SHA-256 against
 #      the release's SHASUMS256.txt AND the hash pinned below (stop on any mismatch), and
 #      unpack it into ~/.shufi/runtime. (About 60 MB; the message says so in plain words.)
-#   2. Claude Code: if `claude` is missing, ASK, then run Anthropic's official installer. Without a
+#   2. Claude Code: the Claude desktop app's own copy counts (nothing is installed then). Only when neither
+#      the app nor `claude` is there: ASK, then run Anthropic's official installer. Without a
 #      person to ask (no terminal) it installs only with --yes or SHUFI_ASSUME_YES=1, else exit 5.
 #      Claude Code needs a Claude Pro or Max sign-in. If it is not signed in: with a terminal,
 #      explain and launch the sign-in (`claude auth login`), re-check, and carry on; without one,
@@ -400,7 +401,32 @@ ensure_bun() {
 
 # ---------------------------------------------------------------- Claude Code
 
+# The Claude desktop app carries its own Claude Code and puts no `claude` on the PATH. Its copy is a full
+# Claude Code (plugin, mcp, auth, -p; same ~/.claude, same sign-in), so with the app there is nothing to
+# install. Same order as setup/claude-bin.mjs: the session's own (CLAUDE_CODE_EXECPATH, set inside a Claude
+# app or CLI session), `claude` on the PATH, ~/.local/bin, then the app's copy, newest version first.
+desktop_claude() {
+  if [ "$(uname -s)" = Darwin ]; then
+    set -- "$HOME/Library/Application Support/Claude/claude-code"/*/*/claude.app/Contents/MacOS/claude
+  elif [ "$IS_WIN" = 1 ] && [ -n "${APPDATA:-}" ]; then
+    ad=$(cygpath -u "$APPDATA" 2>/dev/null || printf '%s' "$APPDATA")
+    set -- "$ad/Claude/claude-code"/*/claude.exe "$ad/Claude/claude-code"/*/*/claude.exe
+  else
+    return 1
+  fi
+  best=""
+  for c in "$@"; do [ -f "$c" ] && best=$(printf '%s\n%s\n' "$best" "$c"); done
+  [ -n "$best" ] || return 1
+  printf '%s\n' "$best" | sed '/^$/d' | { sort -V 2>/dev/null || sort; } | tail -n 1
+}
+
 find_claude() {
+  CLAUDE_SRC=""
+  if [ -n "${CLAUDE_CODE_EXECPATH:-}" ] && [ -f "$CLAUDE_CODE_EXECPATH" ]; then
+    CLAUDE=$CLAUDE_CODE_EXECPATH
+    CLAUDE_SRC=session
+    return 0
+  fi
   CLAUDE=$(command -v claude 2>/dev/null)
   if [ -n "$CLAUDE" ]; then
     return 0
@@ -411,6 +437,12 @@ find_claude() {
       return 0
     fi
   done
+  CLAUDE=$(desktop_claude) || CLAUDE=""
+  if [ -n "$CLAUDE" ]; then
+    CLAUDE_SRC=desktop
+    say "(technical: using the Claude app's own Claude Code: $CLAUDE)"
+    return 0
+  fi
   return 1
 }
 
@@ -689,6 +721,7 @@ start_server_bg() {
   mkdir -p "$SHUFI_HOME"
   log="$SHUFI_HOME/setup.log"
   : >"$log"
+  SHUFI_CLAUDE_BIN=$CLAUDE; export SHUFI_CLAUDE_BIN
   nohup "$NODE" "$PLUGIN_ROOT/setup/server.mjs" >"$log" 2>&1 </dev/null &
   SERVER_PID=$!
   i=0
@@ -767,6 +800,7 @@ cmd_start() {
   fi
   say2 "פותחים את מסך ההגדרה בדפדפן. השאירו את החלון הזה פתוח עד שתסיימו שם." \
        "Starting the setup screen (Node.js $("$NODE" -v), $NODE_SRC)."
+  SHUFI_CLAUDE_BIN=$CLAUDE; export SHUFI_CLAUDE_BIN
   exec "$NODE" "$PLUGIN_ROOT/setup/server.mjs"
 }
 

@@ -51,7 +51,15 @@ const SCRIPT_DIR = path.dirname(new URL(import.meta.url).pathname);
 const STATE = path.join(HUB, ".consolidation-state.json");
 const RUN_AGENT = path.join(SCRIPT_DIR, "run-agent.mjs");
 const NODE_BIN = process.env.NODE_BIN || process.execPath;
-const CLAUDE = process.env.CLAUDE_BIN || path.join(HOME, ".local/bin/claude");
+// The CLI where Anthropic's installer puts it, else the Claude desktop app's own copy (setup/claude-bin.mjs).
+let CLAUDE = process.env.CLAUDE_BIN || path.join(HOME, ".local/bin/claude");
+if (!process.env.CLAUDE_BIN && !existsSync(CLAUDE)) {
+  try {
+    const { findClaude } = await import(new URL("../../../setup/claude-bin.mjs", import.meta.url).href);
+    const f = findClaude();
+    if (f) CLAUDE = f.bin;
+  } catch {}
+}
 
 const FORCE = process.argv.includes("--force");
 const SINCE_ARG = (() => {

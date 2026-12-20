@@ -24,6 +24,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
+import { findClaude } from './claude-bin.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -702,6 +703,13 @@ function runCommand(cmd, args) {
 const IS_MAC = process.platform === 'darwin';
 const IS_WIN = process.platform === 'win32';
 
+// The Claude Code to run: the CLI, or the Claude desktop app's own copy (setup/claude-bin.mjs). Looked up
+// once; a person who installs one while the page is open gets it on the next start.
+let claudeFound;
+function claudeInfo() { if (claudeFound === undefined) claudeFound = findClaude(); return claudeFound; }
+function claudeBin() { return claudeInfo() ? claudeInfo().bin : 'claude'; }
+const hasClaude = () => Boolean(claudeInfo());
+
 function hasCommand(cmd) {
   const probe = IS_WIN ? runCommand('where', [cmd]) : runCommand('which', [cmd]);
   if (!(probe.ok && probe.output)) return false;
@@ -795,15 +803,15 @@ function runPreflight() {
   // agent.mjs sets JARVIS_HOST=codex|cursor when the memory is being set up for one of
   // those hosts; Claude Code is then optional rather than a requirement.
   const otherHost = /^(codex|cursor)$/.test(process.env.JARVIS_HOST || '');
-  const claude = runCommand('claude', ['--version']);
+  const claude = runCommand(claudeBin(), ['--version']);
   if (!claude.ok) {
-    checks.push({ id: 'claude', label: 'claude CLI', required: !otherHost, ok: false, detail: otherHost ? 'not found (not needed for ' + process.env.JARVIS_HOST + ')' : 'not found', fix: otherHost ? undefined : 'see https://claude.com/claude-code' });
+    checks.push({ id: 'claude', label: 'Claude Code', required: !otherHost, ok: false, detail: otherHost ? 'not found (not needed for ' + process.env.JARVIS_HOST + ')' : 'not found', fix: otherHost ? undefined : 'see https://claude.com/claude-code' });
   } else {
     const v = parseSemver(claude.output);
     const meetsMin = versionAtLeast(v, MIN_CLAUDE_VERSION);
     checks.push({
-      id: 'claude', label: 'claude CLI', required: true, ok: meetsMin,
-      detail: claude.output + (meetsMin ? '' : ' -- need >= 2.1.200 for channels + auto permission mode'),
+      id: 'claude', label: 'Claude Code', required: true, ok: meetsMin,
+      detail: claude.output + (claudeInfo() && claudeInfo().source === 'desktop' ? ' (the Claude app\'s own)' : '') + (meetsMin ? '' : ' -- need >= 2.1.200 for channels + auto permission mode'),
       fix: meetsMin ? undefined : 'update Claude Code (see https://claude.com/claude-code)',
     });
   }
@@ -1029,10 +1037,10 @@ function looksAlreadyDone(text) {
 }
 
 async function handleTelegramInstall(req, res) {
-  const marketplace = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
+  const marketplace = runCommand(claudeBin(), ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
   const marketplaceOk = marketplace.ok || looksAlreadyDone(marketplace.output);
 
-  const install = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
+  const install = runCommand(claudeBin(), ['plugin', 'install', 'telegram@claude-plugins-official']);
   const installOk = install.ok || looksAlreadyDone(install.output);
 
   const ok = marketplaceOk && installOk;
@@ -1372,7 +1380,7 @@ async function handleSetupAll(req, res) {
     const candidates = TOOLS_CATALOG.filter(
       (t) => t.kind === 'mcp' && t.default && !(t.secret || (t.mcp && t.mcp.header_secret)),
     );
-    if (candidates.length && !hasCommand('claude')) {
+    if (candidates.length && !hasClaude()) {
       skipped = 'claude CLI not found';
     } else {
       const present = readMcpState();
@@ -1401,7 +1409,7 @@ async function handleSetupAll(req, res) {
     for (const t of TOOLS_CATALOG.filter((x) => x.quick)) {
       try {
         if (t.kind === 'mcp') {
-          if (!hasCommand('claude')) { done.skipped.push(t.id + ': claude CLI not found'); continue; }
+          if (!hasClaude()) { done.skipped.push(t.id + ': claude CLI not found'); continue; }
           if (isMcpPresent(t, readMcpState())) { done.tools.push(t.id); continue; }
           const r = await connectMcp(t, null);
           (r.ok ? done.tools : done.skipped).push(r.ok ? t.id : t.id + ': ' + (r.error || 'not connected'));
@@ -1620,7 +1628,7 @@ function toolStatus(tool, mcpState) {
   const det = tool.detect || {};
 
   if (tool.kind === 'mcp') {
-    const claudeOk = hasCommand('claude');
+    const claudeOk = hasClaude();
     const present = isMcpPresent(tool, mcpState || readMcpState());
     row.installed = present;
     row.connected = present;
@@ -1628,19 +1636,19 @@ function toolStatus(tool, mcpState) {
     if (present) { row.state = 'ready'; row.detail = 'Connected'; }
     else {
       row.state = 'not-connected';
-      row.detail = claudeOk ? 'Not connected yet' : 'Claude Code CLI not found';
+      row.detail = claudeOk ? 'Not connected yet' : 'Claude Code not found (neither the Claude app nor the claude command)';
       if (tool.mcp && tool.mcp.header_secret) row.detail += ' — needs a key';
     }
     return row;
   }
 
   if (tool.kind === 'plugin') {
-    const claudeOk = hasCommand('claude');
+    const claudeOk = hasClaude();
     row.installed = isPluginPresent(tool, mcpState || readMcpState());
     if (row.installed) { row.state = 'ready'; row.detail = 'Installed'; return row; }
     row.can_install = claudeOk;
     row.state = claudeOk ? 'missing' : 'no-installer';
-    row.detail = claudeOk ? 'Not installed' : 'Claude Code CLI not found';
+    row.detail = claudeOk ? 'Not installed' : 'Claude Code not found (neither the Claude app nor the claude command)';
     return row;
   }
 
@@ -1748,13 +1756,13 @@ async function handleToolsInstall(req, res) {
     const pl = tool.plugin || {};
     if (!pl.marketplace || !pl.name) return sendJSON(res, 400, { ok: false, error: 'tool has no plugin source' });
     if (isPluginPresent(tool, readMcpState())) return sendJSON(res, 200, { ok: true, tool: toolStatus(tool), skills_on: await switchOnToolSkills(tool), detail: 'Already installed' });
-    if (!hasCommand('claude')) return sendJSON(res, 200, { ok: false, error: 'Claude Code CLI not found', tool: toolStatus(tool) });
-    const m = await runAsync('claude', ['plugin', 'marketplace', 'add', pl.marketplace], { timeout: 180_000 });
+    if (!hasClaude()) return sendJSON(res, 200, { ok: false, error: 'Claude Code not found (neither the Claude app nor the claude command)', tool: toolStatus(tool) });
+    const m = await runAsync(claudeBin(), ['plugin', 'marketplace', 'add', pl.marketplace], { timeout: 180_000 });
     // Adding a marketplace that is already there is not a failure.
     if (!m.ok && !/already/i.test((m.output || '') + ' ' + (m.error || ''))) {
       return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(m.output || m.error), tool: toolStatus(tool) });
     }
-    const r = await runAsync('claude', ['plugin', 'install', pl.name], { timeout: 180_000 });
+    const r = await runAsync(claudeBin(), ['plugin', 'install', pl.name], { timeout: 180_000 });
     if (!r.ok) return sendJSON(res, 200, { ok: false, error: 'install failed', detail: tail(r.output || r.error), tool: toolStatus(tool) });
     // The skills that go with it (catalog `skills`, e.g. connect-app) are switched on in the same press.
     const skillsOn = await switchOnToolSkills(tool);
@@ -1805,7 +1813,7 @@ async function connectMcp(tool, secret) {
   // Reconnecting with a new key must replace the old registration, so remove it
   // first. Failure here is fine (it may simply not exist, or be plugin-provided).
   if (readMcpState().servers.has(tool.id)) {
-    await runAsync('claude', ['mcp', 'remove', '-s', 'user', tool.id], { timeout: 60_000, scrub });
+    await runAsync(claudeBin(), ['mcp', 'remove', '-s', 'user', tool.id], { timeout: 60_000, scrub });
   }
 
   let args;
@@ -1819,7 +1827,7 @@ async function connectMcp(tool, secret) {
     return { ok: false, error: 'catalog entry has no usable connector' };
   }
 
-  const r = await runAsync('claude', args, { timeout: 120_000, scrub });
+  const r = await runAsync(claudeBin(), args, { timeout: 120_000, scrub });
   if (!r.ok) return { ok: false, error: 'could not connect', detail: tail(r.output || r.error) };
   // Fixed text on success: the CLI's own output can echo the header it was given.
   return { ok: true, detail: tool.after || 'Connected' };
@@ -1869,8 +1877,8 @@ async function handleToolsConnect(req, res) {
       return sendJSON(res, 400, { ok: false, error: 'that does not look like a valid key (8-512 characters, no spaces)' });
     }
   }
-  if (!hasCommand('claude')) {
-    return sendJSON(res, 200, { ok: false, error: 'Claude Code CLI not found', tool: toolStatus(tool) });
+  if (!hasClaude()) {
+    return sendJSON(res, 200, { ok: false, error: 'Claude Code not found (neither the Claude app nor the claude command)', tool: toolStatus(tool) });
   }
   // Nothing to change for a keyless connector that is already there.
   if (!needsSecret && isMcpPresent(tool, readMcpState())) {
@@ -1982,8 +1990,8 @@ function startPhoneLink() {
   if (!phoneTokenSaved()) return { ok: false, status: 400, error: 'Save the bot token first.' };
   if (!hubTrusted()) return { ok: false, status: 409, needsTrust: true, error: 'First press "Yes, trust my memory folder".' };
   const steps = [];
-  const m = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
-  const i = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
+  const m = runCommand(claudeBin(), ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
+  const i = runCommand(claudeBin(), ['plugin', 'install', 'telegram@claude-plugins-official']);
   if (!(m.ok || looksAlreadyDone(m.output)) || !(i.ok || looksAlreadyDone(i.output))) {
     return { ok: false, status: 500, error: 'Could not add the Telegram connector: ' + String(i.output || i.error || m.output || m.error || '').slice(0, 300) };
   }
@@ -2170,7 +2178,7 @@ async function runTelegramInstallAll(displayName) {
   for (let attempt = 0; ; attempt++) {
     telegramAuto.phase = 'bot';
     if (telegramAuto.state === 'waiting_login') telegramAuto.state = 'running';
-    const r = await createBot({ displayName, envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch, onTick: () => { lastHeartbeat = Date.now(); } });
+    const r = await createBot({ displayName, envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch, claudeBin: claudeBin(), onTick: () => { lastHeartbeat = Date.now(); } });
     if (r.status === 'not_logged_in') {
       if (!opened) { opened = true; openInChrome(TG_WEB); }
       if (attempt >= LOGIN_BACKOFF_MS.length) return finish('not_logged_in');
@@ -2214,7 +2222,7 @@ async function handleTelegramAutoCreate(req, res) {
     return sendJSON(res, 202, autoView());
   }
   createBot({
-    displayName: cleanDisplayName(ask.name), envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch,
+    displayName: cleanDisplayName(ask.name), envPath: TELEGRAM_ENV_PATH, fetchFn: telegramFetch, claudeBin: claudeBin(),
     onTick: () => { lastHeartbeat = Date.now(); },   // a minute of waiting is not an idle page
   }).then((r) => {
     telegramAuto.state = r.status; telegramAuto.reason = r.reason || '';

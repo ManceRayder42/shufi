@@ -57,13 +57,14 @@ const PROMPT_END = '\n</digest>\nWrite the note now, following only the rules ab
 function runClaude(input) {
   return new Promise((resolve) => {
     const model = /^[A-Za-z0-9._\[\]-]{1,60}$/.test(process.env.JARVIS_RECALL_MODEL || '') ? process.env.JARVIS_RECALL_MODEL : 'sonnet';
-    const bin = process.env.JARVIS_CLAUDE_BIN || 'claude';
+    // inside the Claude desktop app there is no `claude` on the PATH: use the Claude Code running this session
+    const bin = process.env.JARVIS_CLAUDE_BIN || process.env.CLAUDE_CODE_EXECPATH || 'claude';
     const args = ['-p', '--model', model, '--effort', 'low', '--no-session-persistence', '--tools', '', '--setting-sources', 'project'];
     let out = '', err = '', done = false;
     const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
     let child;
     try {
-      child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], env: process.env, shell: process.platform === 'win32' });
+      child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], env: process.env, shell: process.platform === 'win32' && bin === 'claude', windowsHide: true });
     } catch (e) { return finish({ code: -1, out, err: String(e.message) }); }
     const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} finish({ code: -2, out, err: 'timeout' }); }, TIMEOUT_MS);
     child.stdout.on('data', (c) => { out += c; });
