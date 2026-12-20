@@ -5,6 +5,14 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed (Claude app, no CLI)
+
+- Shufi works from the Claude desktop app with no Claude Code CLI installed. The launcher, `install.ps1`, the setup
+  server, the recall worker and the memory scheduler use the Claude Code of the session (`CLAUDE_CODE_EXECPATH`) or
+  the app's own copy on disk (`~/Library/Application Support/Claude/claude-code`, `%APPDATA%\Claude\claude-code`)
+  before they would install one. `/shufi-setup` runs the launcher itself when Node.js is missing instead of sending
+  the user to a terminal.
+
 ## [0.8.0] - 2026-12-20
 
 ### Added (Windows)
