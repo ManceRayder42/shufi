@@ -144,7 +144,7 @@ jobs:
           # forget the CLI installed by the steps above: no ~\.local\bin on the user PATH, a fresh home
           $u = ([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -and $_ -notmatch '\\\.local\\bin' }) -join ';'
           [Environment]::SetEnvironmentVariable('Path', $u, 'User')
-          $env:USERPROFILE = $fake; $env:APPDATA = $appdata
+          $env:USERPROFILE = $fake; $env:HOME = $fake; $env:APPDATA = $appdata
           $env:SHUFI_NO_START = '1'; $env:SHUFI_ASSUME_YES = '1'; $env:SHUFI_SKIP_LOGIN_CHECK = '1'; $env:SHUFI_INSTALL_PS1_EXIT = '1'
           $out = powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 2>&1 | Out-String
           $out
