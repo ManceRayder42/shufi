@@ -82,7 +82,12 @@ test('chromeState: a profile without the extension is a definite no; no profile 
   fs.mkdirSync(path.join(base, 'Default'), { recursive: true });
   assert.deepEqual(chromeState({ home, platform: 'darwin', appDirs: [] }), { chrome: 'yes', extension: 'no' });
   fs.mkdirSync(path.join(base, 'Default', 'Extensions', EXTENSION_ID, '1.0_0'), { recursive: true });
-  assert.deepEqual(chromeState({ home, platform: 'darwin', appDirs: [] }), { chrome: 'yes', extension: 'yes' });
+  assert.equal(chromeState({ home, platform: 'darwin', appDirs: [] }).extension, 'yes');
+  // the extension sits in one of two profiles: that one is named, so Telegram Web opens where Claude can see it
+  const two = fs.mkdtempSync(path.join(os.tmpdir(), 'shufi-prof-')), cdir = path.join(two, 'Library', 'Application Support', 'Google', 'Chrome');
+  fs.mkdirSync(path.join(cdir, 'Default'), { recursive: true });
+  fs.mkdirSync(path.join(cdir, 'Profile 2', 'Extensions', EXTENSION_ID), { recursive: true });
+  assert.equal(chromeState({ home: two, platform: 'darwin', appDirs: [] }).openProfile, 'Profile 2');
 });
 
 // ---- the whole flow, with an injected runner ------------------------------------------------------------

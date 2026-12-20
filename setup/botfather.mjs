@@ -46,13 +46,20 @@ export function chromeState({ home = os.homedir(), platform = process.platform, 
   let chrome = 'unknown';
   if (apps) chrome = apps.some((a) => fs.existsSync(a)) || dataDir ? 'yes' : 'no';
   else if (dataDir) chrome = 'yes';
-  let extension = 'unknown';
+  let extension = 'unknown', openProfile = '';
   if (dataDir) {
     let profiles = [];
     try { profiles = fs.readdirSync(dataDir).filter((n) => n === 'Default' || /^Profile \d+$/.test(n)); } catch { /* unreadable */ }
-    if (profiles.length) extension = profiles.some((p) => fs.existsSync(path.join(dataDir, p, 'Extensions', EXTENSION_ID))) ? 'yes' : 'no';
+    const having = profiles.filter((p) => fs.existsSync(path.join(dataDir, p, 'Extensions', EXTENSION_ID)));
+    if (profiles.length) extension = having.length ? 'yes' : 'no';
+    // the extension is only in some of the profiles: say which one to open (the last used one when it has it)
+    if (having.length && having.length < profiles.length) {
+      let last = '';
+      try { last = JSON.parse(fs.readFileSync(path.join(dataDir, 'Local State'), 'utf8')).profile.last_used || ''; } catch { /* unknown */ }
+      openProfile = having.includes(last) ? last : having[0];
+    }
   }
-  return { chrome, extension };
+  return { chrome, extension, ...(openProfile ? { openProfile } : {}) };
 }
 
 // ---------------------------------------------------------------- names

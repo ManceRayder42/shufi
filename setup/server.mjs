@@ -384,7 +384,7 @@ function serveAsset(res, name) {
 // Short "where to click" pictures for the few steps only the person can do (SVG drawings next to the page).
 // A fixed name table, like the fonts: only these files can ever be named.
 const GUIDE_DIR = path.join(__dirname, 'assets', 'guide');
-const GUIDE_FILES = new Set(['tg-signin', 'tg-pair']);
+const GUIDE_FILES = new Set(['tg-signin', 'tg-allow', 'tg-pair']);
 function serveGuide(res, name) {
   if (!GUIDE_FILES.has(name)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
   fs.readFile(path.join(GUIDE_DIR, name + '.svg'), (err, data) => {
@@ -1234,6 +1234,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/telegram-status') return handleTelegramStatus(req, res);
     if (req.method === 'GET' && url.pathname === '/api/phone/status') return handlePhoneStatus(req, res);
     if (req.method === 'POST' && url.pathname === '/api/phone/start') return await handlePhoneStart(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/phone/trust') return await handlePhoneTrust(req, res);
     if (req.method === 'POST' && url.pathname === '/api/phone/stop') return await handlePhoneStop(req, res);
     if (req.method === 'POST' && url.pathname === '/api/phone/approve') return await handlePhoneApprove(req, res);
     if (req.method === 'POST' && url.pathname === '/api/telegram/auto-create') return await handleTelegramAutoCreate(req, res);
@@ -1911,6 +1912,54 @@ function phoneLaunchState() {
   return { supported: true, loaded, running: loaded && /state = running/.test(r.output || ''), installed: fs.existsSync(PHONE_PLIST) };
 }
 
+// The phone session runs in a terminal nobody sees. In a folder Claude Code does not trust yet it stops at
+// "Trust this folder?" (and, on a first run, at the theme screen) and waits forever: no bot, no code, no error.
+// So the page asks that question itself, and only the person's press on it (POST /api/phone/trust) records the
+// answer, for the memory folder only.
+const CLAUDE_STATE = path.join(os.homedir(), '.claude.json');
+function readClaudeState() {
+  let raw;
+  try { raw = fs.readFileSync(CLAUDE_STATE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+  return JSON.parse(raw);   // an unreadable file throws: it is never overwritten
+}
+function hubFolders() {
+  const out = [config.hub];
+  try { const real = fs.realpathSync(config.hub); if (real !== config.hub) out.push(real); } catch { /* not made yet */ }
+  return out;
+}
+function hubTrusted() {
+  try {
+    const st = readClaudeState();
+    return st.hasCompletedOnboarding === true && hubFolders().every((d) => ((st.projects || {})[d] || {}).hasTrustDialogAccepted === true);
+  } catch { return false; }
+}
+function trustHub() {
+  const st = readClaudeState();
+  st.projects = st.projects || {};
+  for (const d of hubFolders()) st.projects[d] = { ...(st.projects[d] || {}), hasTrustDialogAccepted: true };
+  if (st.hasCompletedOnboarding !== true) { st.hasCompletedOnboarding = true; if (!st.theme) st.theme = 'auto'; }
+  const tmp = CLAUDE_STATE + '.shufi-' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(st, null, 2) + '\n', { mode: 0o600 });
+  fs.renameSync(tmp, CLAUDE_STATE);
+}
+// The Telegram plugin writes bot.pid when it starts listening: the one sign that the hidden session really works.
+function botListening() {
+  try {
+    const pid = parseInt(fs.readFileSync(path.join(path.dirname(TELEGRAM_ACCESS_PATH), 'bot.pid'), 'utf8'), 10);
+    if (!(pid > 1)) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch { return false; }
+}
+
+// POST /api/phone/trust {} -- the person pressed "Yes, trust my memory folder" on the page.
+async function handlePhoneTrust(req, res) {
+  if (!fs.existsSync(config.hub || '')) return sendJSON(res, 400, { ok: false, error: 'The memory folder is not made yet.' });
+  try { trustHub(); } catch (e) { return sendJSON(res, 500, { ok: false, error: 'Could not save the answer: ' + e.message }); }
+  if (telegramAuto.state === 'needs_trust') finishPhoneLink();
+  sendJSON(res, 200, { ok: true, trusted: true });
+}
+
 function phoneTokenSaved() { return tokenSaved(TELEGRAM_ENV_PATH); }
 
 function handlePhoneStatus(req, res) {
@@ -1921,7 +1970,7 @@ function handlePhoneStatus(req, res) {
     const now = Date.now();
     pending = Object.entries(a.pending || {}).filter(([, p]) => typeof p.expiresAt !== 'number' || p.expiresAt > now).map(([code, p]) => ({ code, sender_id: p.senderId }));
   } catch { /* no file yet: nobody has written to the bot */ }
-  sendJSON(res, 200, { ok: true, token: phoneTokenSaved(), launch: phoneLaunchState(), paired: allow, pending, paused: fs.existsSync(path.join(config.hub || '', '.phone-off')) });
+  sendJSON(res, 200, { ok: true, token: phoneTokenSaved(), trusted: hubTrusted(), hub: config.hub, listening: botListening(), launch: phoneLaunchState(), paired: allow, pending, paused: fs.existsSync(path.join(config.hub || '', '.phone-off')) });
 }
 
 // POST /api/phone/start -- plugin installed, script copied to ~/.shufi/phone, LaunchAgent loaded.
@@ -1930,6 +1979,7 @@ function handlePhoneStatus(req, res) {
 function startPhoneLink() {
   if (!IS_MAC) return { ok: false, status: 400, error: 'This button is for the Mac. On other computers, start a Claude Code session with --channels in a terminal.' };
   if (!phoneTokenSaved()) return { ok: false, status: 400, error: 'Save the bot token first.' };
+  if (!hubTrusted()) return { ok: false, status: 409, needsTrust: true, error: 'First press "Yes, trust my memory folder".' };
   const steps = [];
   const m = runCommand('claude', ['plugin', 'marketplace', 'add', 'anthropics/claude-plugins-official']);
   const i = runCommand('claude', ['plugin', 'install', 'telegram@claude-plugins-official']);
@@ -1973,7 +2023,7 @@ function startPhoneLink() {
 
 async function handlePhoneStart(req, res) {
   const r = startPhoneLink();
-  if (!r.ok) return sendJSON(res, r.status, { ok: false, error: r.error });
+  if (!r.ok) return sendJSON(res, r.status, { ok: false, needsTrust: r.needsTrust, error: r.error });
   sendJSON(res, 200, { ok: true, steps: r.steps, launch: r.launch });
 }
 
@@ -2063,7 +2113,9 @@ function openInChrome(url) {
   if (noOpen() || !IS_MAC) return;
   const plain = () => { try { const c = spawn('open', [url], { stdio: 'ignore', detached: true }); c.on('error', () => {}); c.unref(); } catch { /* the page says where to go */ } };
   try {
-    const c = spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore', detached: true });
+    // the profile Claude can drive, when there is more than one: a sign-in in another profile would not help
+    const prof = chromeState().openProfile;
+    const c = spawn('open', prof ? ['-na', 'Google Chrome', '--args', '--profile-directory=' + prof, url] : ['-a', 'Google Chrome', url], { stdio: 'ignore', detached: true });
     c.on('error', plain); c.on('exit', (code) => { if (code) plain(); }); c.unref();
   } catch { plain(); }
 }
@@ -2126,8 +2178,15 @@ async function runTelegramInstallAll(displayName) {
     if (r.status !== 'ok' && r.status !== 'already') return finish(r.status, r.reason || '');
     break;
   }
+  finishPhoneLink();
+}
+
+// The last part of the flow; runs again from the trust button when that was the one thing missing.
+function finishPhoneLink() {
+  const finish = (state, reason = '') => { telegramAuto.state = state; telegramAuto.reason = reason; telegramAuto.phase = ''; };
   telegramAuto.phase = 'phone';
   const ph = startPhoneLink();
+  if (ph.needsTrust) { finish('needs_trust'); if (selfUrl) openInChrome(selfUrl); return; }
   if (!ph.ok) return finish(IS_MAC ? 'phone_failed' : 'ok', IS_MAC ? ph.error : '');
   watchForPairing();
   finish('ok');

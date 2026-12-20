@@ -365,6 +365,7 @@ const COMMANDS = {
       no_claude: [false, 'the claude program was not found; use the by-hand steps on the setup page'],
       unverified_token: [false, 'Telegram did not accept the key it got; nothing was saved. Use the by-hand steps on the setup page'],
       no_bun: [false, 'the small helper the phone link runs on (bun) could not be installed; run: shufi bun'],
+      needs_trust: [false, 'the bot is made; one press is left: "Yes, trust my memory folder" on the setup page (Phone step)'],
       phone_failed: [false, 'the bot is made but the phone link did not start (' + (st.reason || '') + '); press Turn on in the setup page (Phone step)'],
     }[st.state] || [false, 'it did not work this time' + (st.reason ? ' (' + st.reason + ')' : '') + '; use the by-hand steps on the setup page'];
     line(say[0], 'Telegram', say[1]);

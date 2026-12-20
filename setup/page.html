@@ -465,8 +465,25 @@ html{background:var(--sky-a)}
 :root[data-theme="light"] :focus-visible{outline-color:#8f4310}
 .btn:focus-visible,.ibtn:focus-visible,.lnk:focus-visible{outline-offset:3px}
 /* the prototype hid the page scroll; the real page scrolls inside the left column on desktop and as a page on a phone */
-#leftcol{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-inline-end:.2rem}
-#leftcol::-webkit-scrollbar{display:none}
+#leftcol{overflow-y:auto;overflow-x:hidden;padding-inline-end:.2rem}
+#leftcol,body.wide #treecol{scrollbar-width:auto;scrollbar-color:var(--amber) transparent}
+@media (min-width:701px){
+  body.wide #treecol{display:flex;flex-direction:column;gap:.9rem;overflow-y:auto;overflow-x:hidden;padding-inline-end:.6rem}
+  body.wide #treecol>*{flex:none}
+  body.wide #scenewrap,body.wide #treebar,body.wide #topics-m{display:none}
+  body.wide #stepform{padding:1.2rem 1.4rem 1.4rem}
+  body.wide .xlist{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));align-items:start}
+  body.wide .rlist{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));column-gap:1.6rem}
+  body.wide .layers{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.6rem 1.6rem}
+  body.wide .glist{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}
+  #shufi .sh-win{width:min(8.6rem,17vh);height:min(8.8rem,17vh)}
+  .stepnote .sn-done,.stepnote .sn-opt{display:none}   /* the bar on top and the chip already say both */
+  body:not(.wide) #shufi .sh-links{display:none}
+  .gcard header{flex-wrap:wrap}
+}
+.trust{display:grid;gap:.5rem;padding:.9rem 1rem;border:2px solid var(--orange);border-radius:.9rem}
+.trust .sbtn{justify-self:start}
+.trust .note{overflow-wrap:anywhere}
 #shufi{flex:none;min-height:min-content}
 #topic{flex:1 1 auto;min-height:0}
 .iconbtn{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;border:1.5px solid var(--line)}
@@ -537,7 +554,7 @@ body.offline #treecol,body.offline #stepform,body.offline .sh-actions,body.offli
 .sbtn.pri{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
 @media (hover:hover) and (pointer:fine){.sbtn.pri:hover:not([disabled]){background:var(--orange);filter:brightness(1.06)}}
 .cmd{display:flex;align-items:center;gap:.4rem;padding:.35rem .4rem .35rem .7rem;border-radius:.6rem;border:1.5px dashed var(--stitch);background:var(--field);font:500 .76rem var(--mono);color:var(--muted);direction:ltr;text-align:left}
-.cmd code{min-width:0;flex:1;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.cmd code{min-width:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg{font-size:.8rem;line-height:1.35;min-height:0}
 .msg:empty{display:none}
 .guide{display:block;max-width:100%;width:520px;border-radius:12px;margin:8px 0}
@@ -841,11 +858,14 @@ const I18N = {
     lookAt: 'Look at this computer', checkAgain: 'Check again', makeNest: 'Set up my memory', addKit: "Add {0}'s kit", installX: 'Install {0}', skipNow: 'Skip for now', goTo: 'Go to {0}', browse: 'Browse more tools',
     working: 'Working…', looking: 'Looking…', makingNest: 'Setting it up…',
     permLine: 'First, may I look at your computer?',
-    perm: [['I only look first.', ' Nothing on this computer changes yet.'], ['I install only what you pick.', ' Nothing else, nowhere else.'], ['Your notes and keys are saved here,', ' on this computer.']],
+    perm: [['Nothing happens before you press.', ' Nothing of yours is deleted.'], ['Free things only.', ' What needs a key or a sign-in waits for you.'], ['Your notes and keys are saved here,', ' on this computer.']],
     notNowLine: 'No problem. Look around freely, I will wait.',
     scanTitle: 'This computer', scanSub0: 'Not looked at yet.', scanSub1: 'I only look. I change nothing.', found: 'Found', notHere: 'Not here', ready: 'Ready.',
     phoneChat: 'Phone chat', phoneOptional: 'Optional', phoneLinked: 'Connected', phoneOpen: 'Open the phone step',
     helper: "Tap a bundle to see what's inside and pick what you want.",
+    allPick: 'Let me pick', allLine: 'Press once and I install everything that is free and needs no sign-in.', allDone: 'Everything is installed. Want to talk to me from your phone too?', allSome: 'Almost everything is installed. Did not finish: {0}',
+    trustH: 'Let Claude work in your memory folder?', trustM: 'The bot needs this to answer you. It covers this folder only: {0}. Claude may read it and run what is in it.', trustB: 'Yes, trust my memory folder', f_phQuiet: 'The bot is not listening yet. If this stays for a minute, press Turn on again.',
+    f_autoTimeout: 'Chrome waited too long. Press the button again, and press Allow if Chrome asks.', f_autoLink: 'Chrome did not connect to Claude. Quit Chrome, open it again, check the Claude extension is signed in, then press the button again.', f_igPhone: 'The bot is made, but the phone link did not start. Press Turn on below.',
     installAll: 'Install all', installAllBusy: 'Installing…', installAllDone: 'All installed', nothingMore: 'Nothing more to install',
     allN: 'Install all {0}', backToShufi: 'Back to Shufi', backToShufiLabel: 'Back to Shufi',
     skills1: '{0} skill', skillsN: '{0} skills', tools1: '{0} tool', toolsN: '{0} tools', ofInst: '{0} of {1} installed',
@@ -942,11 +962,14 @@ const I18N = {
     lookAt: 'להציץ במחשב', checkAgain: 'לבדוק שוב', makeNest: 'להקים את הזיכרון', addKit: 'להוסיף את הערכה של {0}', installX: 'להתקין את {0}', skipNow: 'לדלג בינתיים', goTo: 'לעבור אל {0}', browse: 'עוד כלים',
     working: 'עובד…', looking: 'מציץ…', makingNest: 'מסדר…',
     permLine: 'קודם, מותר לי להציץ במחשב שלכם?',
-    perm: [['אני רק מציץ בהתחלה.', ' שום דבר במחשב עוד לא משתנה.'], ['אני מתקין רק מה שתבחרו.', ' שום דבר אחר, בשום מקום אחר.'], ['הפתקים והמפתחות שלכם נשמרים כאן,', ' על המחשב הזה.']],
+    perm: [['שום דבר לא קורה לפני שלחצתם.', ' שום דבר שלכם לא נמחק.'], ['רק דברים חינמיים.', ' מה שדורש מפתח או התחברות מחכה לכם.'], ['הפתקים והמפתחות שלכם נשמרים כאן,', ' על המחשב הזה.']],
     notNowLine: 'אין בעיה. הסתכלו חופשי, אני אחכה.',
     scanTitle: 'המחשב הזה', scanSub0: 'עוד לא הצצתי.', scanSub1: 'אני רק מסתכל. לא משנה כלום.', found: 'נמצא', notHere: 'לא כאן', ready: 'מוכן.',
     phoneChat: 'צ׳אט בטלפון', phoneOptional: 'אופציונלי', phoneLinked: 'מחובר', phoneOpen: 'לפתוח את שלב הטלפון',
     helper: 'בחרו נושא כדי לראות מה יש בו ולסמן מה להתקין.',
+    allPick: 'אני רוצה לבחור', allLine: 'לחיצה אחת, ואני מתקין את כל מה שחינמי ולא דורש התחברות.', allDone: 'הכול מותקן. רוצים לדבר איתי גם מהטלפון?', allSome: 'כמעט הכול מותקן. לא הסתיים: {0}',
+    trustH: 'לאפשר ל-Claude לעבוד בתיקיית הזיכרון?', trustM: 'הבוט צריך את זה כדי לענות לכם. זה חל רק על התיקייה הזאת: {0}. Claude יוכל לקרוא אותה ולהריץ את מה שיש בה.', trustB: 'כן, לאשר את תיקיית הזיכרון', f_phQuiet: 'הבוט עוד לא מקשיב. אם זה נשאר ככה דקה, לחצו שוב על להדליק.',
+    f_autoTimeout: 'Chrome חיכה יותר מדי זמן. לחצו שוב על הכפתור, ואם Chrome שואל לחצו אפשר.', f_autoLink: 'Chrome לא התחבר ל-Claude. סגרו לגמרי את Chrome, פתחו שוב, בדקו שאתם מחוברים בתוסף Claude ולחצו שוב על הכפתור.', f_igPhone: 'הבוט נוצר, אבל הקישור לטלפון לא עלה. לחצו על להדליק למטה.',
     installAll: 'להתקין הכול', installAllBusy: 'מתקין…', installAllDone: 'הכול מותקן', nothingMore: 'אין עוד מה להתקין',
     allN: 'להתקין {0}', backToShufi: 'חזרה אל Shufi', backToShufiLabel: 'חזרה אל Shufi',
     skills1: 'יכולת {0}', skillsN: '{0} יכולות', tools1: 'כלי {0}', toolsN: '{0} כלים', ofInst: '{0} מתוך {1} מותקנים',
@@ -1433,7 +1456,7 @@ function goalCard(g) {
   }
   if (!done) {
     const ing = auto.some((i) => INSTALLING.has(i.key));
-    const b = el('button', { className: 'sbtn' + (auto.length ? ' pri' : ''), type: 'button', textContent: auto.length ? tr('g_btn', auto.length) : tr('g_pressDone') });
+    const b = el('button', { className: 'sbtn', type: 'button', textContent: auto.length ? tr('g_btn', auto.length) : tr('g_pressDone') });
     if (ing) b.replaceChildren(el('i', { className: 'spin' }), document.createTextNode(' ' + tr('installing')));
     b.disabled = !auto.length || installing;
     b.addEventListener('click', () => { if (b.disabled) return; b.disabled = true; installRows(goalSplit(g).auto, goalTxt(g.name)); });
@@ -1733,7 +1756,7 @@ function paintTree() {
   const mb = (key, list, sub) => `<button type="button" class="tm${sub ? ' sub' : ''}" data-topic-m="${key}"><b>${esc(topicLabel(key))}</b><small>${esc(doneCount(list) ? tr('ofInst', doneCount(list), list.length) : countTxt(list))}</small></button>`;
   const tm = $('#topics-m'); tm.setAttribute('aria-label', tr('topicsAria'));
   tm.innerHTML = topics.map((t) => mb(t.key, t.items) + (t.key === 'design' ? mb('animation', anim, true) : '')).join('');
-  const all = $('#install-all'), left = installable(items).length;
+  const all = $('#install-all'), left = items.filter(goalAuto).length;
   $('#treebar p').textContent = tr('helper');
   if (all.dataset.busy !== '1') {
     all.textContent = left ? tr('installAll') : (items.every((i) => itemState(i) === 'installed') ? tr('installAllDone') : tr('nothingMore'));
@@ -1798,9 +1821,10 @@ function plan(id) {
   const st = stepStatus(id).s;
   switch (id) {
     case 'machine':
-      if (!state.scanned) return { pri: { l: tr('lookAt'), run: doScan }, sec: { l: tr('notNow'), run: notNow }, perm: true };
+      if (!state.scanned) return isOwlEdition(state.profile || {}) ? { pri: { l: tr('installAll'), run: doAll, big: true }, sec: { l: tr('allPick'), run: doScan }, perm: true, all: true } : { pri: { l: tr('lookAt'), run: doScan }, sec: { l: tr('notNow'), run: notNow }, perm: true };
       return st === 'ok' ? {} : { pri: { l: tr('checkAgain'), run: doScan } };
     case 'basics': return st === 'ok' ? {} : { pri: { l: tr('basicsBtn'), run: doNest, big: true } };
+    case 'extras': return autoAll().length ? { pri: { l: tr('installAll'), run: doAll, big: true } } : {};
     case 'memory': return hubReady() ? {} : { pri: { l: tr('makeNest'), run: doNest } };
     case 'skills': { const kit = installable(kitItems()); return kit.length ? { pri: { l: tr('addKit', productName()), run: addKit } } : {}; }
     case 'tools': {
@@ -1816,6 +1840,7 @@ function plan(id) {
 }
 function lineFor(id, p) {
   const [a, b] = LPOSE[id] || ['happy', 'happy'];
+  if (p.all) return { t: tr('allLine'), p: 'cheer' };
   if (p.perm) return { t: tr('permLine'), p: 'point' };
   const st = stepStatus(id).s;
   if (id === 'finish' && st !== 'ok') return { t: tr('finOpen'), p: 'working' };
@@ -1878,6 +1903,19 @@ async function doNest() {
   await sleep(500);
   state.busy = false; state.over = null; state.setupFailure = failure; repaint();
 }
+/* Install all: the first and main press. The check, the basics, then every free item that needs no key, no sign-in
+   and no approval somewhere else (goalAuto). What is left keeps its own button on Extras. */
+const autoAll = () => allItems().filter(goalAuto);
+async function doAll() {
+  await doScan();
+  if (stepStatus('machine').s === 'warn') return;   // the step itself shows the one thing to fix
+  if (!hubReady() || installable(kitItems()).length) await doNest();
+  if (state.setupFailure) { go('basics', { focus: true }); return; }
+  await installRows(autoAll(), tr('installAll'), 'all');
+  const left = autoAll().map(short);
+  go(stepList().includes('phone') ? 'phone' : 'finish', { focus: true });
+  say(left.length ? tr('allSome', left.join(', ')) : tr('allDone'), left.length ? 'worried' : 'celebrate');
+}
 async function addKit() {
   const list = installable(kitItems());
   await installRows(list, tr('chipKit', productName()));
@@ -1895,13 +1933,13 @@ function setLink(on) {
 /* ---- the steps ------------------------------------------------------------ */
 function repaint() { paintTop(); renderGuide(true); renderStepForm(); renderGoals(); paintGround(); paintTree(); paintReveal(); if (TOPIC) renderTopic(false); renderCat(); patchDetail(); }
 function go(id, opts = {}) {
-  if (id === 'phone' && state.current !== 'phone') state.phoneChoice = null;   // entering the phone step always opens on the choice
+  if (id === 'phone' && state.current !== 'phone') state.phoneChoice = opts.choice || null;   // entering the phone step always opens on the choice
   state.current = id;
   state.reach = Math.max(state.reach, stepList().indexOf(id));
-  closeTopic(false); closeDetail(true); state.over = null; state.setupFailure = state.setupFailure && id === 'memory' ? state.setupFailure : null;
+  closeTopic(false); closeDetail(true); state.over = null; state.setupFailure = state.setupFailure && (id === 'memory' || id === 'basics') ? state.setupFailure : null;
   repaint();
   if (opts.focus) { const h = $('#stepform h2'); if (h && !$('#stepform').hidden) { h.tabIndex = -1; h.focus({ preventScroll: true }); } else $('#primary').focus({ preventScroll: true }); }
-  $('#leftcol').scrollTop = 0;
+  $('#leftcol').scrollTop = 0; $('#treecol').scrollTop = 0;
   if (window.innerWidth < 700) window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
   if (id === 'phone' && !$('#stepform').hidden) $('#stepform').scrollIntoView({ block: 'nearest', behavior: rm ? 'auto' : 'smooth' });   // the choice is the point of this step: never leave it below the fold
 }
@@ -2213,11 +2251,12 @@ function installAllBlock() {
   if (!a || !a.installAll) return null;
   const ph = state.phone || {};
   const note = (key, cls, ...v) => el('div', { className: 'msg ' + cls, role: 'status' }, tf(key, ...v));
+  const why = { not_logged_in: 'f_autoLogin', rate_limited: 'f_autoRate', names_exhausted: 'f_autoNames', no_chrome: a.reason === 'child' ? 'f_autoLink' : 'f_autoNoChrome', no_claude: 'f_autoNoClaude', unverified_token: 'f_autoBad', phone_failed: 'f_igPhone', error: a.reason === 'timeout' ? 'f_autoTimeout' : 'f_igFail' };
   const pic = (name) => el('img', { className: 'guide', src: guideUrl(name), alt: tr('f_igGuide'), width: 520 });
   const out = el('div', { className: 'field' });
   if (a.state === 'running' || a.state === 'waiting_login') {
     out.append(note(a.state === 'waiting_login' ? 'f_igLogin' : 'f_igRun', ''));
-    if (a.state === 'waiting_login') out.append(pic('tg-signin'));
+    if (a.state === 'waiting_login') out.append(pic('tg-signin')); else if (a.phase === 'bot') out.append(pic('tg-allow'));
     igTimer = setInterval(async () => {
       try { const n = await api('/api/telegram/auto-status'); if (n.state !== a.state || n.phase !== a.phase) { state.auto = n; await refresh(['telegram']); renderStepForm(); paintTop(); paintGround(); } } catch { /* the next tick */ }
     }, 2500);
@@ -2225,7 +2264,8 @@ function installAllBlock() {
   }
   if (a.state === 'ok' && !ph.paired) { out.append(note(a.username ? 'f_igPair' : 'f_igPair0', 'ok', a.username || '')); out.append(pic('tg-pair')); return out; }
   if (a.state === 'no_bun') return note('f_igNoBun', 'bad');
-  if (a.state !== 'ok' && a.state !== 'idle' && a.state !== 'already') return note('f_igFail', 'bad');
+  if (a.state === 'needs_trust') return null;   // the trust card above is the one thing left
+  if (a.state !== 'ok' && a.state !== 'idle' && a.state !== 'already') return note(why[a.state] || 'f_igFail', 'bad', Math.max(1, Math.ceil((a.retryAfter || 3600) / 60)));
   return null;
 }
 /* Shufi makes the Telegram bot itself (POST /api/telegram/auto-create): the one press is the person's yes; the
@@ -2242,20 +2282,21 @@ function autoBotBlock() {
       case 'not_logged_in': return bad('f_autoLogin', link('https://web.telegram.org/k/', 'f_autoLoginB'));
       case 'rate_limited': st.minutes = Math.max(1, Math.ceil((st.retryAfter || 3600) / 60)); return bad('f_autoRate');
       case 'names_exhausted': return bad('f_autoNames');
-      case 'no_chrome': return bad('f_autoNoChrome', link(CHROME_EXT_URL, 'f_autoNoChromeB'));
+      case 'no_chrome': if (st.reason === 'child') return bad('f_autoLink'); return bad('f_autoNoChrome', link(CHROME_EXT_URL, 'f_autoNoChromeB'));
       case 'no_claude': return bad('f_autoNoClaude');
       case 'unverified_token': return bad('f_autoBad');
-      default: return bad('f_autoErr');
+      default: return bad(st.reason === 'timeout' ? 'f_autoTimeout' : 'f_autoErr');
     }
   };
   go.addEventListener('click', async () => {
     const done = busy(go, tr('f_autoRun'));
-    out.replaceChildren();
+    out.replaceChildren(el('div', { className: 'msg', role: 'status' }, tf('f_igRun')), el('img', { className: 'guide', src: guideUrl('tg-allow'), alt: tr('f_igGuide'), width: 520 }));
     try {
       let st = await post('/api/telegram/auto-create', {});
       for (let i = 0; (st.state === 'running' || st.state === 'waiting_login') && i < 600; i++) { await new Promise((r) => setTimeout(r, 2000)); st = await api('/api/telegram/auto-status'); }
       if (st.state === 'ok' || st.state === 'already') {
-        if (state.phone && state.phone.launch && state.phone.launch.supported) { try { await post('/api/phone/start'); } catch { /* the phone step has its own button */ } }
+        state.phone = await api('/api/phone/status');
+        if (state.phone.trusted && state.phone.launch && state.phone.launch.supported) { try { await post('/api/phone/start'); } catch { /* the phone step has its own button */ } }
         try { state.phone = await api('/api/phone/status'); state.telegram = await api('/api/telegram-status'); } catch { /* the next poll fixes it */ }
         done(); renderStepForm(); paintTop(); paintGround();
         const f = $('#stepform'); if (f && st.state === 'ok') f.prepend(el('div', { className: 'msg ok', role: 'status' }, tf('f_autoOk', st.username || '')));
@@ -2269,11 +2310,29 @@ function autoBotBlock() {
   return el('div', {}, row, out, ph.token ? null : el('div', { className: 'note', textContent: tr('f_autoBy') }));
 }
 
+/* Claude Code asks this in a window of its own; the phone session has no window, so the page asks it here. */
+function trustBlock() {
+  const ph = state.phone || {};
+  if (!ph.token || ph.trusted !== false || !(ph.launch && ph.launch.supported)) return null;
+  const yes = el('button', { className: 'sbtn pri', type: 'button', textContent: tr('trustB') });
+  const card = el('div', { className: 'trust', role: 'group', id: 'trust' }, el('b', { textContent: tr('trustH') }), el('div', { className: 'note' }, tf('trustM', shortPath(ph.hub))), yes);
+  yes.addEventListener('click', async () => {
+    const done = busy(yes, tr('f_connecting'));
+    try {
+      await post('/api/phone/trust');
+      state.phone = await api('/api/phone/status');
+      if (!state.phone.launch.loaded) await post('/api/phone/start');
+      state.auto = await api('/api/telegram/auto-status'); state.phone = await api('/api/phone/status');
+      renderStepForm(); paintTop(); paintGround();
+    } catch (e) { done(); card.append(el('div', { className: 'msg bad', role: 'alert', textContent: e.message })); }
+  });
+  return card;
+}
 /* The phone step opens on a choice. Telegram is the real flow; WhatsApp is an honest "coming soon". */
 function phoneView() {
   if (state.phoneChoice) return state.phoneChoice;
   if (state.auto && state.auto.installAll) return 'telegram';   // the installer's flow lands straight on Telegram
-  return state.telegram && state.telegram.configured ? 'telegram' : 'choose';
+  return (state.telegram && state.telegram.configured) || (state.phone && state.phone.token) ? 'telegram' : 'choose';   // a half-done Telegram goes on where it stopped
 }
 function pickPhone(v) {
   state.phoneChoice = v; renderStepForm(); renderGuide(false);
@@ -2436,6 +2495,7 @@ const FORMS = {
     back.addEventListener('click', () => pickPhone('choose'));
     out.push(back);
     out.push(el('div', { className: 'sl', textContent: 'Telegram' }));
+    const trust = trustBlock(); if (trust) out.push(trust);
     /* a small helper program the Telegram link runs on: offered only when it is missing, and only on a press */
     const helper = state.preflight.find((c) => c.id === 'bun');
     if (helper && !helper.ok) out.push(frow('warn', friendly(helper), '', installLegacy('bun')));
@@ -2458,6 +2518,7 @@ const FORMS = {
         if (c.verdict === 'invalid') { tmsg.className = 'msg bad'; tmsg.textContent = tr(c.reason === 'shape' ? 'k_badShape' : 'k_rejected'); tok.focus(); done(); return; }
         await post('/api/telegram-token', { value });
         tok.value = ''; tmsg.className = 'msg ok'; tmsg.textContent = tr(c.verdict === 'valid' ? 'k_okValid' : 'k_okUnknown');
+        state.phone = await api('/api/phone/status'); renderStepForm(); return;   // the next press (trust, then turn on) shows by itself
       } catch (e) { tmsg.className = 'msg bad'; tmsg.textContent = e.message; }
       done();
     });
@@ -2470,7 +2531,8 @@ const FORMS = {
       const onMsg = el('div', { className: 'msg', role: 'status' });
       const off = el('button', { className: 'lnk', type: 'button', textContent: tr('f_ph3off') });
       off.hidden = !(ph.launch.loaded);
-      if (ph.launch.loaded) { onMsg.className = 'msg ok'; onMsg.textContent = tr('f_ph3on'); }
+      on.disabled = ph.trusted === false;   // the card above comes first
+      if (ph.launch.loaded) { onMsg.className = ph.listening ? 'msg ok' : 'msg'; onMsg.textContent = tr(ph.listening ? 'f_ph3on' : 'f_phQuiet'); }
       on.addEventListener('click', async () => {
         const done = busy(on, tr('f_connecting'));
         try { await post('/api/phone/start'); state.phone = await api('/api/phone/status'); onMsg.className = 'msg ok'; onMsg.textContent = tr('f_ph3on'); off.hidden = false; }
@@ -2483,7 +2545,7 @@ const FORMS = {
       const pair = el('div', { className: 'field' });
       clearInterval(pairTimer); pairTimer = null;   // a re-render must not leave the old watcher running
       let tries = 0, timer = null;
-      const autoLook = Boolean(state.auto && state.auto.installAll);   // the installer's flow: watch for the code without a press, for 20 minutes
+      const autoLook = Boolean(ph.launch.loaded || (state.auto && state.auto.installAll));   // the installer's flow: watch for the code without a press, for 20 minutes
       const paint = (st) => {
         pair.replaceChildren();
         if (st.pending && st.pending.length) {
@@ -2497,7 +2559,7 @@ const FORMS = {
         else pair.append(el('div', { className: 'note', textContent: tries ? tr('f_ph4wait') : tr('f_ph4none') }));
       };
       const poll = async (once) => {
-        try { const st = await api('/api/phone/status'); state.phone = st; paint(st); if (st.paired || (st.pending && st.pending.length)) { clearInterval(timer); timer = null; paintTop(); paintGround(); return; } } catch (e) { pair.replaceChildren(el('div', { className: 'msg bad', textContent: e.message })); }
+        try { const st = await api('/api/phone/status'); state.phone = st; paint(st); if (st.launch.loaded) { onMsg.className = st.listening ? 'msg ok' : 'msg'; onMsg.textContent = tr(st.listening ? 'f_ph3on' : 'f_phQuiet'); } if (st.paired || (st.pending && st.pending.length)) { clearInterval(timer); timer = null; paintTop(); paintGround(); return; } } catch (e) { pair.replaceChildren(el('div', { className: 'msg bad', textContent: e.message })); }
         tries += 1; if (tries > (autoLook ? 400 : 40) && timer) { clearInterval(timer); timer = null; }
       };
       look.addEventListener('click', () => { if (!timer) { tries = 0; timer = setInterval(poll, 3000); pairTimer = timer; } poll(); });
@@ -2574,10 +2636,20 @@ const FORMS = {
 function renderStepForm() {
   const f = $('#stepform'), id = state.current;
   const kids = (FORMS[id] ? FORMS[id]() : null);
-  if (!kids || !kids.filter(Boolean).length) { f.hidden = true; f.replaceChildren(); return; }
+  if (!kids || !kids.filter(Boolean).length) { f.hidden = true; f.replaceChildren(); placeForm(); return; }
   f.removeAttribute('dir'); f.removeAttribute('lang');   // every form follows the page language and direction
   f.hidden = false; f.replaceChildren(...kids.filter(Boolean));
+  placeForm();
 }
+/* On a desktop the step's options sit in the wide area instead of a 25rem column, so they are seen without hunting.
+   The tree keeps the stage where it is the control itself (Advanced) and where a step has no options to show. */
+function placeForm() {
+  const f = $('#stepform'), wide = !f.hidden && state.current !== 'advanced' && window.innerWidth > 700;
+  const home = wide ? $('#treecol') : $('#leftcol');
+  if (f.parentElement !== home) { if (wide) $('#goals').after(f); else $('#stepfoot').before(f); }
+  if (document.body.classList.contains('wide') !== wide) { document.body.classList.toggle('wide', wide); requestAnimationFrame(fitScene); }
+}
+addEventListener('resize', () => placeForm());
 
 /* ==========================================================================
    The install engine. Same endpoints, same bodies as before the redesign.
@@ -2742,7 +2814,7 @@ function wireTopic() {
     const o = e.target.closest('[data-open]'); if (o) openDetail(o.dataset.open);
   });
   $('#topics-m').addEventListener('click', (e) => { const b = e.target.closest('[data-topic-m]'); if (b) openTopic(b.dataset.topicM, b); });
-  $('#install-all').addEventListener('click', () => { const b = $('#install-all'); if (b.disabled) return; b.blur(); installRows(installable(allItems()), tr('installAll'), 'all'); });
+  $('#install-all').addEventListener('click', () => { const b = $('#install-all'); if (b.disabled) return; b.blur(); installRows(autoAll(), tr('installAll'), 'all'); });
   document.addEventListener('click', (e) => {
     /* the path is read at dispatch time: a row that was just re-rendered by its own click is already detached from the page */
     const path = e.composedPath().filter((n) => n instanceof Element), inside = (sel) => path.some((n) => n.matches(sel));
@@ -2946,7 +3018,7 @@ function paintStatic() {
   const first = fresh ? ids[0] : (ids.find((id) => id !== 'finish' && !STEP_DEFS[id].optional && stepStatus(id).s !== 'ok') || 'finish');
   state.scanned = !fresh || ids[0] !== 'machine' || state.preflight.length === 0;   // a first visit starts un-looked-at
   let want = ''; try { want = new URLSearchParams(location.search).get('step') || ''; } catch { /* no deep link */ }
-  if (want === 'phone' && ids.includes('phone')) { state.phoneChoice = 'telegram'; go('phone'); } else go(first);
+  if (want === 'phone' && ids.includes('phone')) go('phone', { choice: 'telegram' }); else go(first);
   requestAnimationFrame(() => requestAnimationFrame(() => { window.__shufiReady = true; }));
 })();
 

@@ -190,3 +190,9 @@ test('hebrew-first: the items a first-time user meets (kit + extras) have Hebrew
     assert.ok(!/\bhub\b|\bnest\b|Node\.js|\bBun\b|git identity|\bbrew\b|\bOS\b/i.test(name + desc), k);
   }
 });
+
+test('install all is the first and main press, and takes only what needs nothing else from the person', () => {
+  assert.match(page, /pri: \{ l: tr\('installAll'\), run: doAll, big: true \}, sec: \{ l: tr\('allPick'\), run: doScan \}/);
+  assert.match(page, /const autoAll = \(\) => allItems\(\)\.filter\(goalAuto\)/);
+  assert.ok(!/scrollbar-width:none/.test(page), 'a hidden scrollbar hides options');
+});

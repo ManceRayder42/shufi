@@ -100,6 +100,23 @@ test('phone endpoints: start installs the connector and the LaunchAgent; pairing
     const st0 = await call(s, 'GET', '/api/phone/status');
     assert.equal(st0.token, true); assert.equal(st0.launch.loaded, false);
 
+    // a folder Claude Code does not trust would leave the hidden session stuck on "Trust this folder?": ask on the page first
+    assert.equal(st0.trusted, false); assert.equal(st0.listening, false);
+    const stuck = await call(s, 'POST', '/api/phone/start');
+    assert.equal(stuck.status, 409); assert.equal(stuck.needsTrust, true);
+    assert.ok(!fs.existsSync(path.join(f.home, 'Library', 'LaunchAgents', 'ai.shufi.phone.plist')), 'nothing started before the answer');
+    const stateFile = path.join(f.home, '.claude.json');
+    fs.writeFileSync(stateFile, '{broken');
+    assert.equal((await call(s, 'POST', '/api/phone/trust', {})).status, 500);
+    assert.equal(fs.readFileSync(stateFile, 'utf8'), '{broken', 'an unreadable file is never overwritten');
+    fs.writeFileSync(stateFile, JSON.stringify({ theme: 'light', mcpServers: { a: 1 }, projects: { '/other': { x: 1 } } }));
+    assert.equal((await call(s, 'POST', '/api/phone/trust', {})).ok, true);
+    const cs = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    assert.deepEqual([cs.theme, cs.mcpServers, cs.projects['/other'], cs.hasCompletedOnboarding], ['light', { a: 1 }, { x: 1 }, true], 'the rest of the file stays');
+    const trusted = Object.keys(cs.projects).filter((k) => cs.projects[k].hasTrustDialogAccepted);
+    const hubNow = (await call(s, 'GET', '/api/phone/status')).hub;
+    assert.ok(trusted.length && trusted.every((k) => fs.realpathSync(k) === fs.realpathSync(hubNow)), 'only the memory folder');
+
     const r = await call(s, 'POST', '/api/phone/start');
     assert.equal(r.ok, true, JSON.stringify(r));
     const plistPath = path.join(f.home, 'Library', 'LaunchAgents', 'ai.shufi.phone.plist');
