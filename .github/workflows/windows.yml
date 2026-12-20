@@ -32,10 +32,12 @@ jobs:
       - name: Shell scripts were checked out with LF
         shell: bash
         run: |
+          # count CR bytes with tr (Git Bash's grep may read files in text mode and hide them)
+          crs() { tr -cd '\r' < "$1" | wc -c; }
           for f in bin/shufi bin/shufi-node install.sh hooks/session-start.mjs; do
-            if grep -q $'\r' "$f"; then echo "CRLF in $f"; exit 1; fi
+            [ "$(crs "$f")" -eq 0 ] || { echo "CRLF in $f"; exit 1; }
           done
-          grep -q $'\r' "Install Shufi.cmd" || { echo "Install Shufi.cmd lost its CRLF"; exit 1; }
+          [ "$(crs "Install Shufi.cmd")" -gt 0 ] || { echo "Install Shufi.cmd lost its CRLF"; exit 1; }
 
       - name: Windows tests
         shell: bash
