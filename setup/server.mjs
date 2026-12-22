@@ -24,6 +24,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
+import { writeGuide } from './guide.mjs';
 import { findClaude } from './claude-bin.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1120,6 +1121,12 @@ function handleTelegramStatus(req, res) {
 //
 // Until that file exists, POST /api/skills reports 501 honestly instead of
 // silently no-op'ing or reimplementing the same fs.rename here.
+// Keep START-HERE.md true after anything is added or removed. Never fails the request that called it.
+function refreshGuide() {
+  if (!config.hub || !fs.existsSync(config.hub)) return;
+  try { writeGuide(config.hub, { root: PLUGIN_ROOT, isInstalled: (t) => toolStatus(t).installed }); } catch (e) { console.error('start-here page: ' + e.message); }
+}
+
 async function materializeSkill(skillId, enabled) {
   let mod;
   try {
@@ -1250,12 +1257,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/telegram/auto-status') return handleTelegramAutoStatus(req, res);
     if (req.method === 'GET' && url.pathname === '/api/skills') return handleSkillsList(req, res);
     if (req.method === 'GET' && url.pathname === '/api/goals') return sendJSON(res, 200, { ok: true, goals: GOALS });
-    if (req.method === 'POST' && url.pathname === '/api/skills') return await handleSkillsSet(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/skills') { await handleSkillsSet(req, res); return refreshGuide(); }
     if (req.method === 'POST' && url.pathname === '/api/setup-all') return await handleSetupAll(req, res);
     if (req.method === 'POST' && url.pathname === '/api/install-tool') return await handleInstallTool(req, res);
     if (req.method === 'GET' && url.pathname === '/api/tools') return handleToolsList(req, res);
-    if (req.method === 'POST' && url.pathname === '/api/tools/install') return await handleToolsInstall(req, res);
-    if (req.method === 'POST' && url.pathname === '/api/tools/connect') return await handleToolsConnect(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/tools/install') { await handleToolsInstall(req, res); return refreshGuide(); }
+    if (req.method === 'POST' && url.pathname === '/api/tools/connect') { await handleToolsConnect(req, res); return refreshGuide(); }
     if (req.method === 'POST' && url.pathname === '/api/telegram-token') return await handleTelegramToken(req, res);
   } catch {
     return sendJSON(res, 500, { ok: false, error: 'internal error' });
@@ -1441,6 +1448,7 @@ async function handleSetupAll(req, res) {
     return { checks: PREFLIGHT.length };
   });
 
+  refreshGuide();
   sendJSON(res, 200, { ok: steps.every((st) => st.ok), steps, config });
 }
 

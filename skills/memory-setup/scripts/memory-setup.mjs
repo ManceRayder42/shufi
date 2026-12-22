@@ -248,6 +248,7 @@ reports in a few lines. After that, answer what they asked.
 
 ## Every chat
 
+- "Where do I work?" or "what can you do?": read \`START-HERE.md\` and answer from it.
 - Read \`MEMORY.md\` (already loaded for you). Save what they teach you as a note here, and tell them where.
 - "New project <name>": use the \`start-here\` skill. Each project is a folder under \`projects/\`.
 - When they say "done", close the session with the \`done\` skill.
@@ -265,6 +266,7 @@ reports in a few lines. After that, answer what they asked.
 
 ## בכל שיחה
 
+- "איפה עובדים?" או "מה אתה יודע לעשות?": קוראים את \`START-HERE.md\` ועונים ממנו.
 - קוראים את \`MEMORY.md\` (כבר נטען). מה שהוא מלמד אותך נשמר כפתק כאן, ואומרים לו איפה.
 - "פרויקט חדש <שם>": משתמשים בסקיל \`start-here\`. כל פרויקט הוא תיקייה תחת \`projects/\`.
 - כשהוא אומר "done" או "סיימתי", סוגרים את הסשן עם הסקיל \`done\`.
@@ -328,9 +330,9 @@ export function buildBlock(hub) {
   return [
     `<!-- shufi-memory:begin v${BLOCK_VERSION} -->`,
     '## Memory',
-    `- Hub: ${hub} (MEMORY.md loads at start). MUST read ${path.join(hub, 'knowledge', 'index.md')} before a task on a subject; check ${path.join(hub, 'wiki', 'index.md')} before web search.`,
-    '- User corrects you: save one feedback rule in the hub (repeat: violations +1); "undo" deletes it.',
-    '- Remembered paths, versions and "X is broken" may be stale: verify first.',
+    `- Hub: ${hub} (START-HERE.md: where to work). MUST read ${path.join(hub, 'knowledge', 'index.md')} before a task on a subject; check ${path.join(hub, 'wiki', 'index.md')} before web search.`,
+    '- User corrects you: save a feedback rule in the hub (repeat: violations +1); "undo" deletes it.',
+    '- Saved paths, versions, "X is broken" may be stale: verify.',
     '- Before you say "I can\'t" or "blocked": try two workarounds (e.g. a fresh `claude -p --chrome` that drives their signed-in browser; another tool or route). Report a blocker only with what you tried and the one thing that unblocks it. When they say "you can, do it", do it.',
     '- Telegram: never send them to BotFather for a bot key. With their one yes, run the phone step of the `setup-for-me` plan: it makes the bot in their own Chrome.',
     END,
@@ -510,6 +512,19 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
   seedFile(path.join(hub, 'raw', 'README.md'), FILES.rawReadme[L]);
   seedFile(path.join(hub, 'wiki', 'README.md'), FILES.wikiReadme[L]);
   seedFile(path.join(hub, 'wiki', 'index.md'), FILES.wikiIndex[L]);
+
+  // the one page that says where to work and what to use when (setup/guide.mjs; absent in a copied-out skill)
+  if (root && isFile(path.join(root, 'setup', 'guide.mjs'))) {
+    const file = path.join(hub, 'START-HERE.md');
+    if (dry) add(exists(file) ? 'exists' : 'would_create', file);
+    else {
+      try {
+        const g = await import(pathToFileURL(path.join(root, 'setup', 'guide.mjs')).href);
+        const r = g.writeGuide(hub, { lang: opt.lang, root, home, env });
+        add(r.status === 'unchanged' || r.status === 'skipped' ? 'exists' : r.status, file);
+      } catch (e) { errors++; add('error', file, String((e && e.message) || e).slice(0, 160)); }
+    }
+  }
 
   // 5. the user-level CLAUDE.md block
   const cfgDir = (env.CLAUDE_CONFIG_DIR || '').trim() ? expandHome(env.CLAUDE_CONFIG_DIR.trim(), home) : path.join(home, '.claude');

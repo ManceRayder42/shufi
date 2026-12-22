@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const BEGIN = '<!-- shufi-projects:begin -->';
 const END = '<!-- shufi-projects:end -->';
@@ -131,7 +131,14 @@ export function newProject(hub, name, home = os.homedir()) {
   return { created: true, dir, slug };
 }
 
-function main(argv) {
+// Keep START-HERE.md current. It lives in the plugin, so a copy of this skill on its own goes without it.
+async function refreshGuide(hub, home) {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'setup', 'guide.mjs');
+  if (!exists(file)) return;
+  try { (await import(pathToFileURL(file).href)).writeGuide(hub, { home }); } catch (e) { console.error('start-here page: ' + e.message); }
+}
+
+async function main(argv) {
   const get = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const home = os.homedir();
   const hub = pickHub({ flag: get('--hub') });
@@ -140,6 +147,7 @@ function main(argv) {
     const name = get('--new');
     if (!name) { console.error('usage: projects.mjs --new "<name>"'); return 2; }
     const r = newProject(hub, name, home);
+    await refreshGuide(hub, home);
     console.log(r.created ? `Created ${short(r.dir, home)}` : `Already there, left as is: ${short(r.dir, home)}`);
     return 0;
   }
@@ -147,10 +155,11 @@ function main(argv) {
   if (argv.includes('--dry-run')) { console.log(`Would list ${rows.length} project(s).`); rows.slice(0, 10).forEach((r) => console.log(`  ${r.name}  ${short(r.path, home)}`)); return 0; }
   writeIndex(hub, renderBlock(rows, home));
   const li = indexLine(hub);
+  await refreshGuide(hub, home);
   fs.writeFileSync(path.join(hub, '.start-here-done'), day(Date.now()) + '\n');
   console.log(`Found ${rows.length} project(s). Index: ${short(path.join(hub, 'projects', 'index.md'), home)} (${li}).`);
   rows.slice(0, 5).forEach((r) => console.log(`  ${r.name}  ${short(r.path, home)}  last used ${day(r.when)}`));
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) process.exitCode = await main(process.argv.slice(2));
