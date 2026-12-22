@@ -1124,7 +1124,7 @@ function handleTelegramStatus(req, res) {
 // Keep START-HERE.md true after anything is added or removed. Never fails the request that called it.
 function refreshGuide() {
   if (!config.hub || !fs.existsSync(config.hub)) return;
-  try { writeGuide(config.hub, { root: PLUGIN_ROOT, isInstalled: (t) => toolStatus(t).installed }); } catch (e) { console.error('start-here page: ' + e.message); }
+  try { writeGuide(config.hub, { root: PLUGIN_ROOT }); } catch (e) { console.error('start-here page: ' + e.message); }
 }
 
 async function materializeSkill(skillId, enabled) {

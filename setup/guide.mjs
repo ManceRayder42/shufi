@@ -55,24 +55,32 @@ const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); }
 const cell = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n');
 
-// What is on this computer, for a run without the setup server (which passes its own check instead).
+// What is on this computer. One detector for the CLI and the setup server, so both write the same page.
 function detectTool(tool, home, env) {
   const d = tool.detect || {};
   if (d.command) {
     const exts = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
     if ((env.PATH || '').split(path.delimiter).filter(Boolean).some((dir) => exts.some((x) => exists(path.join(dir, d.command + x))))) return true;
   }
-  if (d.app && exists(path.join('/Applications', d.app + '.app'))) return true;
+  if (d.app && ['/Applications', path.join(home, 'Applications')].some((a) => exists(path.join(a, d.app + '.app')))) return true;
   if (d.dir && exists(d.dir.replace(/^~(?=\/|$)/, home))) return true;
   if (d.mcp) {
     const j = readJson(path.join(env.CLAUDE_CONFIG_DIR || home, '.claude.json'));
     if (j && j.mcpServers && Object.hasOwn(j.mcpServers, d.mcp)) return true;
   }
   if (d.plugin) {
-    const j = readJson(path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'plugins', 'installed_plugins.json'));
-    if (j && Object.keys(j.plugins || {}).some((k) => k === d.plugin || k.startsWith(d.plugin + '@'))) return true;
+    const j = readJson(path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'settings.json'));
+    if (j?.enabledPlugins && Object.entries(j.enabledPlugins).some(([k, on]) => on && k.toLowerCase() === d.plugin.toLowerCase())) return true;
   }
   return false;
+}
+
+// Projects that live elsewhere on this computer: the list start-here keeps in projects/index.md.
+function outsideRows(hub, t) {
+  let s = '';
+  try { s = fs.readFileSync(path.join(hub, 'projects', 'index.md'), 'utf8'); } catch { return []; }
+  const block = /<!-- shufi-projects:begin -->([\s\S]*?)<!-- shufi-projects:end -->/.exec(s)?.[1] || '';
+  return [...block.matchAll(/^- \*\*.+?\*\*: (.+?) \(last used/gm)].slice(0, 8).map((m) => [`\`${m[1]}\``, t.project]);
 }
 
 function projectRows(hub, t) {
@@ -87,7 +95,7 @@ export function buildGuide(hub, { lang = 'en', root = ROOT, home = os.homedir(),
     .filter((s) => !s.install && s.say && exists(path.join(root, 'skills', s.id, 'SKILL.md')));
   const has = isInstalled || ((tool) => detectTool(tool, home, env));
   const tools = (readJson(path.join(root, 'setup', 'tools-catalog.json'))?.tools || []).filter((tool) => { try { return has(tool); } catch { return false; } });
-  const projects = projectRows(hub, t);
+  const projects = [...projectRows(hub, t), ...outsideRows(hub, t)];
 
   const folders = [['`./`', t.hub], ...projects];
   if (exists(path.join(hub, 'projects', 'index.md'))) folders.push(['`projects/index.md`', t.index]);
@@ -97,8 +105,8 @@ export function buildGuide(hub, { lang = 'en', root = ROOT, home = os.homedir(),
     `<!-- shufi-guide:begin lang=${S[lang] ? lang : 'en'} -->`,
     `# ${t.title}`, '', t.intro, '',
     `## ${t.where}`, '', table([t.folder, t.when], folders), ...(projects.length ? [] : ['', t.newProject]), '',
-    `## ${t.skills}`, '', table([t.say, t.gets], skills.map((s) => (s.say[lang] || s.say.en))), '',
-    `## ${t.tools}`, '', tools.length ? table([t.tool, t.use], tools.map((x) => [x.name, (lang === 'he' && x.why_he) || x.why])) : t.noTools, '',
+    `## ${t.skills}`, '', table([t.say, t.gets], skills.map((s) => { const [say, gets] = s.say[lang] || s.say.en; return [`\`${say}\``, gets]; })), '',
+    `## ${t.tools}`, '', tools.length ? table([t.tool, t.use], tools.map((x) => [x.name, x.why])) : t.noTools, '',
     `## ${t.auto}`, '', ...t.autoRows.map((r) => `- ${r}`), '',
     `## ${t.terminal}`, '', ...t.termRows.map(([c, d]) => `- \`${c}\`: ${d}`),
     END,

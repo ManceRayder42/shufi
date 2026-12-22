@@ -356,6 +356,7 @@ function parseArgs(argv, env) {
   const fromEnv = (env.JARVIS_LANG || env.SHUFI_LANG || '').toLowerCase();
   const guess = fromEnv.startsWith('he') || fromEnv.startsWith('iw') ? 'he' : 'en';
   const l = String(o.lang || '').toLowerCase();
+  o.asked = l === 'he' || l === 'en' || fromEnv ? (l === 'he' || l === 'en' ? l : guess) : undefined; // only what was said
   o.lang = l === 'he' || l === 'en' ? l : guess;
   return o;
 }
@@ -520,7 +521,7 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
     else {
       try {
         const g = await import(pathToFileURL(path.join(root, 'setup', 'guide.mjs')).href);
-        const r = g.writeGuide(hub, { lang: opt.lang, root, home, env });
+        const r = g.writeGuide(hub, { lang: opt.asked, root, home, env });
         add(r.status === 'unchanged' || r.status === 'skipped' ? 'exists' : r.status, file);
       } catch (e) { errors++; add('error', file, String((e && e.message) || e).slice(0, 160)); }
     }
