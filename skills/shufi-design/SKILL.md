@@ -18,6 +18,18 @@ three rounds. The process is the asset, not those designs.
    metaphor). The one thing that already feels designed is the seed; build the world around it.
 5. Paid reference libraries: skip unless the user already has the plan.
 
+### Benchmark: why.zero.university (the bar for "story" landing pages)
+https://why.zero.university/ (seen 2026-12-22). Open it in a real browser: draw a zero to
+enter, then scroll. What to learn from it, never copy its art:
+- **An entry gesture** that is the brand itself (draw a zero), then one continuous 3D journey.
+- **One recurring character** (a 3D green hand) carries every scene and changes pose with scroll.
+- **The headline is the story,** split across scenes, huge script serif, a few words at a time.
+- **A progress metaphor from the brand** (a ruler counting up to "0 BZ", an XP counter)
+  instead of a scrollbar.
+- **Scene changes are material changes:** ice, then soft light, then a painted landscape with
+  columns and petals. One green accent ties them together.
+- **The CTA stays docked** at the bottom the whole way.
+
 ## Round 1 — 6 directions, built, not described
 - Write ONE shared `BRIEF.md`: product, real content (no lorem), assets, palette baseline,
   banned looks (navy cards + glow rings, pills everywhere, gradient blobs, emoji, left-accent
