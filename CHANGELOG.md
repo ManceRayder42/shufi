@@ -5,6 +5,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added (start-here page)
+
+- `START-HERE.md` at the top of the memory folder: where to work (hub, each `projects/<name>/`, `raw/`, `wiki/`,
+  `knowledge/`), what to say for every skill, what each connected tool is for, what runs by itself and the terminal
+  commands. `setup/guide.mjs` builds it from the catalogs and what is really installed, and rewrites only its
+  marked block after setup, after a skill or tool is added, and on "new project".
+
 ### Changed (Claude app, no CLI)
 
 - Shufi works from the Claude desktop app with no Claude Code CLI installed. The launcher, `install.ps1`, the setup

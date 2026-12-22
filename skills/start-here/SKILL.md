@@ -25,8 +25,15 @@ Do this when the memory folder has no `.start-here-done` file, or when the user 
 3. Tell the user, in their language and in at most 6 short lines: how many projects you found and the 3 most
    recent by name; that the second brain is ready (memory, skills, tools, from the status output, quoted
    as it printed); and the one habit: say "done" at the end of a chat.
+   Then point to `START-HERE.md` in the memory folder: where to work, and what to use when.
 4. Offer the next step in one line: "Say 'new project <name>' and I will make a folder for it here."
 5. If the finder found nothing, say so plainly. Do not invent projects.
+
+## Where to work, what to use
+
+When they ask where to work or what you can do, refresh the page and answer from it:
+
+`sh "${CLAUDE_PLUGIN_ROOT}/bin/shufi-node" "${CLAUDE_PLUGIN_ROOT}/setup/guide.mjs"`
 
 ## New project
 
