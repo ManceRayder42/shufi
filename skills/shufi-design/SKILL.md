@@ -19,16 +19,29 @@ three rounds. The process is the asset, not those designs.
 5. Paid reference libraries: skip unless the user already has the plan.
 
 ### Benchmark: why.zero.university (the bar for "story" landing pages)
-https://why.zero.university/ (seen 2026-12-22). Open it in a real browser: draw a zero to
-enter, then scroll. What to learn from it, never copy its art:
-- **An entry gesture** that is the brand itself (draw a zero), then one continuous 3D journey.
-- **One recurring character** (a 3D green hand) carries every scene and changes pose with scroll.
-- **The headline is the story,** split across scenes, huge script serif, a few words at a time.
-- **A progress metaphor from the brand** (a ruler counting up to "0 BZ", an XP counter)
-  instead of a scrollbar.
-- **Scene changes are material changes:** ice, then soft light, then a painted landscape with
-  columns and petals. One green accent ties them together.
-- **The CTA stays docked** at the bottom the whole way.
+https://why.zero.university/ (seen to the end, 2026-12-22). Open it in a real browser: draw
+a zero to enter, scroll, tap-and-hold when asked. Learn the craft, never copy its art.
+
+**The arc**, one world and palette per act:
+1. Gate: ice, draw a zero.
+2. Hook (soft light, then painted landscape): a 3D green hand, company-logo coins,
+   "College would land You a JOB", then a human hand reaches back.
+3. Turn (all red): "That's Bullsh*t", one statistic per floating glass shard, then a burning
+   banknote: "University sells Paper".
+4. Proof (dark green): "but Companies want Someone who can do the...", employer quotes as
+   torn newspaper clippings.
+5. Reveal (white clouds): "Introducing zero", then short "Real projects / tools / skills" lines.
+6. Payoff: the clouds part onto an explorable city of employer buildings with joystick, zoom
+   and hotspots, and a beam reading "Join the waitlist".
+
+**What makes it work:**
+- **Gestures gate the acts** (draw, tap-and-hold), so each turn of the story is earned.
+- **A hand is the recurring character;** its look changes with the mood of each act.
+- **Colour carries the argument:** light = the promise, red = the lie, green = the answer.
+- **Evidence is an object** (shard, banknote, clipping), never a card grid.
+- **The headline is the story,** huge serif mixed with script, a few words at a time.
+- **A brand progress metaphor:** a ruler counting up to "0 BZ" plus an XP counter.
+- **It ends in a playable place,** not a footer. The CTA stays docked the whole way.
 
 ## Round 1 — 6 directions, built, not described
 - Write ONE shared `BRIEF.md`: product, real content (no lorem), assets, palette baseline,
