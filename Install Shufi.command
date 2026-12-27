@@ -3,8 +3,8 @@
 #
 # It explains in English what will happen, asks for a visible yes, then runs install.sh from
 # this folder (when it sits next to bin/shufi) or from GitHub, then ~/.local/bin/shufi start.
-# Nothing is installed before the yes. No sudo. After the install it builds the Jarvis folder (the
-# second brain) with `shufi start --quick`, opens it in Finder, and prints one sentence.
+# Nothing is installed before the yes. No sudo. After the install it builds the memory (in the
+# folder they already work in, else a new Jarvis folder) with `shufi start --quick`, opens it in Finder, and prints one sentence.
 # When Chrome with the Claude in Chrome extension is already there, the same yes also covers making a Telegram
 # bot (`shufi start --quick --telegram`); the yes window says so. Without them, nothing about Telegram is shown.
 # English by default. Hebrew only when asked: the macOS window has an "עברית" button, the Terminal
@@ -35,12 +35,12 @@ fi
 
 if he; then
   printf '\n  שופי: התקנה בלחיצה אחת\n\n  מה יקרה עכשיו:\n'
-  printf '   1. נתקין את שופי, ואם חסר גם את Claude Code.\n   2. ניצור תיקייה בשם Jarvis: המוח השני שלכם.\n'
+  printf '   1. נתקין את שופי, ואם חסר גם את Claude Code.\n   2. נבנה את הזיכרון בתיקייה שכבר עובדים בה.\n      אין תיקייה כזו? ניצור אחת בשם Jarvis.\n'
   if [ "$tg" = 1 ]; then printf '   3. ניצור לכם בוט בטלגרם.\n'; fi
   printf '  אם יבקשו, תתחברו לחשבון Claude (Pro או Max).\n  בערך 5 דקות. בלי סיסמה של המחשב.\n\n'
 else
   printf '\n  Shufi: one-click install\n\n  What happens now:\n'
-  printf '   1. Shufi is installed, and Claude Code if it is missing.\n   2. A folder named Jarvis is created: your second brain.\n'
+  printf '   1. Shufi is installed, and Claude Code if it is missing.\n   2. Its memory is built inside the folder you already work in.\n      No such folder? One named Jarvis is created.\n'
   if [ "$tg" = 1 ]; then printf '   3. A Telegram bot is created for you.\n'; fi
   printf '  If asked, sign in to your Claude account (Pro or Max).\n  About 5 minutes. No computer password.\n\n'
 fi
@@ -50,12 +50,12 @@ if [ -z "${SHUFI_NO_DIALOG:-}" ] && [ "$(uname -s)" = Darwin ] && command -v osa
   # A native window; it also shows Hebrew correctly even if this Terminal cannot do right-to-left text.
   if he; then
     b_no='לא עכשיו'; b_yes='התקן'; title='שופי'
-    q='להתקין את שופי עכשיו? ייקח בערך 5 דקות. נתקין את שופי (ואת Claude Code אם חסר) וניצור את תיקיית Jarvis, המוח השני שלכם.'
+    q='להתקין את שופי עכשיו? ייקח בערך 5 דקות. נתקין את שופי (ואת Claude Code אם חסר) ונבנה זיכרון בתיקייה שכבר עובדים בה, או בתיקייה חדשה בשם Jarvis אם אין כזו.'
     [ "$tg" = 1 ] && q="$q"' בנוסף ניצור לכם בוט בטלגרם, דרך הטלגרם שלכם ב-Chrome.'
     q="$q"' שום דבר שלכם לא נמחק.'
   else
     b_no='Not now'; b_yes='Install'; title='Shufi'; b_he='עברית'
-    q='Install Shufi now? About 5 minutes. It installs Shufi (and Claude Code if missing) and creates your Jarvis folder, your second brain.'
+    q='Install Shufi now? About 5 minutes. It installs Shufi (and Claude Code if missing) and builds its memory inside the folder you already work in, or in a new Jarvis folder if there is none.'
     [ "$tg" = 1 ] && q="$q"' It also creates a Telegram bot for you, using your Telegram in Chrome.'
     q="$q"' Nothing of yours is deleted.'
   fi
@@ -121,6 +121,9 @@ fi
 hub=""
 if [ "$rc" = 0 ]; then
   hub=$(cat "$HOME/.jarvis-hub-path" 2>/dev/null)
+  # The memory was built inside the folder they already work in: open that folder, not the memory in it.
+  place=Jarvis
+  if [ -f "$hub/.shufi-workspace" ]; then hub=$(dirname "$hub"); place=$(basename "$hub"); fi
   # Show the folder in Finder: the Claude app has no way to be told a folder, so this is the one thing left to do.
   # `claude --desktop` (Claude Code 2.1.285+, subscription sign-in) opens the Claude app on the current folder.
   # It refuses to run when its output is redirected, so it keeps this window's terminal as its output.
@@ -135,10 +138,10 @@ fi
 
 if [ "$rc" = 0 ]; then
   if [ "${desktop:-0}" = 1 ]; then
-    if he; then printf '\n  סיימנו! פתחנו את אפליקציית Claude על תיקיית Jarvis: כתבו לה שלום.\n'
-    else printf '\n  Done! I opened the Claude app on your Jarvis folder: say hello there.\n'; fi
-  elif he; then printf '\n  סיימנו! פתחנו את תיקיית Jarvis. באפליקציית Claude לחצו Code, ואז Open a folder ובחרו בה.\n'
-  else printf '\n  Done! I opened your Jarvis folder. In the Claude app click Code, then Open a folder and choose it.\n'; fi
+    if he; then printf '\n  סיימנו! פתחנו את אפליקציית Claude על תיקיית %s: כתבו לה שלום.\n' "$place"
+    else printf '\n  Done! I opened the Claude app on your %s folder: say hello there.\n' "$place"; fi
+  elif he; then printf '\n  סיימנו! פתחנו את תיקיית %s. באפליקציית Claude לחצו Code, ואז Open a folder ובחרו בה.\n' "$place"
+  else printf '\n  Done! I opened your %s folder. In the Claude app click Code, then Open a folder and choose it.\n' "$place"; fi
   if [ "$tg" = 1 ] && [ -f "${SHUFI_HOME:-$HOME/.shufi}/.telegram-started" ]; then
     if he; then printf '  את טלגרם מסיימים בדף שנפתח בדפדפן.\n'
     else printf '  Finish Telegram on the page that opened in your browser.\n'; fi

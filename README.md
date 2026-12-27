@@ -33,8 +33,8 @@ computer has none.
 2. Open the unpacked folder and double-click **`Install Shufi.command`**.
 
 That is the whole install: two clicks. A Terminal window opens, says in a few lines what will happen, and
-asks for your yes (one window, one button) before it installs anything. It then installs Shufi, creates a folder
-named **Jarvis** in your home folder (your second brain, no Obsidian needed), connects the free helper tools,
+asks for your yes (one window, one button) before it installs anything. It then installs Shufi, builds its memory
+**inside the folder you already work in** (or in a new folder named **Jarvis** when there is no clear one), connects the free helper tools,
 opens the folder and tells you what to do next in one sentence. If Claude Code is not signed in, a sign-in page
 opens once. If Chrome with the Claude in Chrome extension is already there, the same yes window also says it
 will create a Telegram bot for you (see Telegram below). Everything is in
@@ -109,15 +109,22 @@ Shufi lives in your Claude configuration folder, and the Claude app (the **Code*
 in Terminal read the same one, so there is nothing to install twice.
 
 1. Open the Claude app and click the **Code** tab at the top.
-2. If the installer already opened the app on your **Jarvis** folder (it tries `claude --desktop` from that
-   folder), you are there. Otherwise it opened the folder in Finder: under the message box click the project
-   folder, choose **Open a folder** and pick **Jarvis** in your home folder. Any folder works, because the
-   memory loads everywhere, but this one lets Claude save notes straight into it.
+2. Open the folder you always work in. The installer tries to open it for you (`claude --desktop`), or shows it
+   in Finder. Any folder works: the memory loads everywhere. New to Claude? Open the **Jarvis** folder it made.
 3. Start a new chat and say hello. If the app was already open during setup, quit it completely first
-   (`⌘Q`) and open it again, so it loads Shufi. In the Jarvis folder the first chat finds the projects you
+   (`⌘Q`) and open it again, so it loads Shufi. The first chat there finds the projects you
    already have, builds an index of them, and tells you in a few lines what is connected.
 4. Say "new project <name>" any time to make a folder for a new project in there.
 5. At the end of a chat, say "done". That is how it remembers.
+
+**Already have a work folder, or a memory?** Shufi looks at the folders Claude Code has worked in. When one of them
+clearly holds your work, the memory goes inside it as `memory/`, and your other files there are not touched. Memory
+that Claude already built for your projects stays where it is and keeps working; Shufi links it from its index
+(`existing-memory.md`) and does not copy or move it. If the folder already has a `memory/MEMORY.md` of its own, Shufi
+builds on it: it adds files and index lines and keeps every line of yours. The exception is a memory that is part of
+your git project: that one is only linked, and Shufi keeps its own in `shufi-memory/`. In a git project, Shufi's
+folder is kept out with a line in the local `.git/info/exclude`. When there is no clear answer, or the folder is a clone of an online
+repository, it uses `~/Jarvis`. To choose: `--hub <folder>` or the folder field on the setup page.
 
 What the second brain is: one folder of plain text files, no Obsidian needed. `MEMORY.md` is the index Claude
 reads at the start of every chat; `raw/` is an inbox for anything unsorted, `wiki/` holds short articles you
@@ -239,7 +246,7 @@ what each skill listens for. Optional ones are switched on in the setup screen (
 | "Research this for me: ..." | It gathers fresh sources and answers with citations | `research-notebook` |
 | "Council this: should I hire or outsource?" | Several advisors weigh in, then you get one verdict | `council` |
 | "Set up my memory" | Your second brain folders are created; nothing you wrote changes | `memory-setup` |
-| "New project: my shop" | A folder for it is made in your Jarvis folder and listed | `start-here` |
+| "New project: my shop" | A folder for it is made in your work folder and listed | `start-here` |
 | "Review how my app's motion and taps feel" | You get a fix list for movement, tap size and flow | `charles-ux-animation` (optional) |
 | "Animate this image" | You get a short video made from it, saved on your computer | `media-gen` (optional) |
 | "Check my site and take screenshots" | You get screenshots and a short report of errors and broken links | `playwright-cli` (optional) |
@@ -341,8 +348,8 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 2. לוחצים לחיצה כפולה על **`Install Shufi.command`**. אם macOS חוסם: הגדרות המערכת, אבטחה ופרטיות, **Open Anyway**, ושוב לחיצה כפולה.
 3. בחלון הקטן שנפתח לוחצים על **עברית** (זה מעביר את כל ההתקנה לעברית).
 4. מחכים כמה דקות. אם נפתח דף התחברות, מתחברים עם חשבון Claude (צריך מנוי Pro או Max).
-5. בסוף נפתחת בפיינדר תיקייה בשם **Jarvis**: זה המוח השני שלכם, בלי Obsidian.
-6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה Jarvis.
+5. אם יש תיקייה שכבר עובדים בה, הזיכרון נבנה בתוכה וממשיכים לעבוד שם כרגיל. אם אין, נוצרת תיקייה בשם **Jarvis**.
+6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה שנפתחה.
 7. אם Claude היה פתוח, סוגרים אותו לגמרי (⌘Q) ופותחים שוב, ואז כותבים לו שלום.
 8. בשיחה הראשונה הוא מכיר את הפרויקטים שכבר יש לכם ובונה להם אינדקס. אפשר לכתוב "פרויקט חדש <שם>".
 9. בסוף כל שיחה כותבים "done" כדי שיזכור.
@@ -377,7 +384,7 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 | "תחקור לי את הנושא: ..." | נאספים מקורות חדשים, ותקבלו סיכום עם הפניות | `research-notebook` |
 | "תעשה council על ההחלטה הזו" | כמה יועצים בוחנים אותה בנפרד, ואתם מקבלים פסק דין | `council` |
 | "תגדיר לי זיכרון" | תיקיות המוח השני נבנות, ושום דבר שכתבתם לא משתנה | `memory-setup` |
-| "פרויקט חדש: החנות שלי" | נוצרת לו תיקייה בתיקיית Jarvis והוא נכנס לרשימה | `start-here` |
+| "פרויקט חדש: החנות שלי" | נוצרת לו תיקייה בתיקיית העבודה שלכם והוא נכנס לרשימה | `start-here` |
 | "תבדוק איך התנועות והלחיצות באפליקציה מרגישות" | תקבלו רשימת תיקונים לתנועה, לגודל כפתורים ולמסלול | `charles-ux-animation` (לא חובה) |
 | "תהפוך את התמונה הזו לסרטון קצר" | תקבלו קליפ שנוצר מהתמונה, והוא נשמר אצלכם | `media-gen` (לא חובה) |
 | "תבדוק את האתר שלי ותצלם מסך" | תקבלו צילומי מסך ודוח קצר על שגיאות וקישורים שבורים | `playwright-cli` (לא חובה) |

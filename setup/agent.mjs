@@ -56,7 +56,7 @@ const SELF = 'sh "' + path.join(__dirname, '..', 'bin', 'shufi-node') + '" "' + 
 const USAGE = `usage: node setup/agent.mjs <command>
   status | plan | skills | tools          read the checklist (add --json for machine output)
   layers [--lang he|en]                   one line per part, then "N ready, M to set up, K broken"
-  setup [--hub <path>] [--extras]         create the memory, history, default skills, free tools (--extras: and the free optional ones)
+  setup [--hub <path>] [--extras]         create the memory (inside the folder they already work in, else ~/Jarvis), history, default skills, free tools (--extras: and the free optional ones)
   enable <id>... | disable <id>...        switch skills
   install <id>...                         install programs from the Tools list
   connect <id> [--from-clipboard]         connect a connection (a key comes from a hidden prompt or the clipboard, never an argument)
@@ -205,7 +205,7 @@ function buildPlan(s, hostRows) {
   const bySetup = (t) => !s.cfg.hub_exists && t.kind === 'mcp' && t.default && !t.secret;
   if (!s.cfg.hub_exists) {
     const also = s.tools.filter((t) => t.state !== 'ready' && bySetup(t)).map((t) => t.name);
-    steps.push({ step: 'memory', who: 'agent', what: 'Create the memory folder, turn on default skills' + (also.length ? ', connect ' + also.join(', ') : ''), how: SELF + ' setup' });
+    steps.push({ step: 'memory', who: 'agent', what: 'Create the memory in ' + s.cfg.hub + ', turn on default skills' + (also.length ? ', connect ' + also.join(', ') : ''), how: SELF + ' setup' });
   }
   const profileSteps = (s.cfg.profile && s.cfg.profile.steps) || [];
   // For Codex/Cursor the MCP servers are not Claude Code connections: one install-host step covers them.
@@ -292,6 +292,11 @@ const COMMANDS = {
     const r = await api('/api/setup-all', body);
     if (json) return console.log(JSON.stringify(r, null, 2));
     (r.steps || []).forEach((st) => line(st.ok, st.label, st.ok ? '' : (st.error || '')));
+    const made = (r.steps || []).find((st) => st.id === 'folder' && st.ok);
+    if (made && made.detail) {
+      console.log('Memory: ' + made.detail.hub);
+      if (made.detail.work) console.log('It is inside the folder they already work in (' + made.detail.work + '). They keep working there as always. Another folder: setup --hub <path>');
+    }
     return r.ok;
   },
 

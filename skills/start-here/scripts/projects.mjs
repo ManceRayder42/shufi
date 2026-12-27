@@ -19,6 +19,9 @@ const BEGIN = '<!-- shufi-projects:begin -->';
 const END = '<!-- shufi-projects:end -->';
 const MAX = 60;
 
+// Written by setup when the memory sits inside the folder the person already works in (<work>/memory).
+export const WORKSPACE_MARK = '.shufi-workspace';
+
 const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 const expand = (p, home) => (p === '~' ? home : p.startsWith('~/') ? path.join(home, p.slice(2)) : p);
@@ -33,6 +36,9 @@ export function pickHub({ flag, env = process.env, home = os.homedir() } = {}) {
   const legacy = path.join(home, 'jarvis-hub'); const fresh = path.join(home, 'Jarvis');
   return exists(legacy) && !exists(fresh) ? legacy : fresh;
 }
+
+// The work folder around this memory, or null when the memory is a folder of its own.
+export const workspaceOf = (hub) => (exists(path.join(hub, WORKSPACE_MARK)) ? path.dirname(path.resolve(hub)) : null);
 
 const SYSTEM = /^\/(tmp|private|var|usr|opt|etc|bin|sbin|System|Library|Applications)(\/|$)/;
 const NOISE = /(^|\/)(node_modules|\.[^/]+|Library)(\/|$)/;
@@ -116,7 +122,9 @@ export function slugify(name) {
 export function newProject(hub, name, home = os.homedir()) {
   const slug = slugify(name);
   if (!slug) throw new Error('give the project a name');
-  const dir = path.join(hub, 'projects', slug);
+  // Their own work folder is where projects go; only a memory folder of its own keeps them in projects/.
+  const work = workspaceOf(hub);
+  const dir = work ? path.join(work, slug) : path.join(hub, 'projects', slug);
   if (exists(dir)) return { created: false, dir, slug };
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'CLAUDE.md'), `# ${name.trim()}\n\nWhat this project is for: (not written yet)\n\nNotes for Claude: read this file first when working in this folder.\n`);
@@ -129,6 +137,13 @@ export function newProject(hub, name, home = os.homedir()) {
   fs.writeFileSync(f, cur);
   indexLine(hub);
   return { created: true, dir, slug };
+}
+
+// Memory Claude already built in these projects: list it and link it (setup/workspace.mjs), never copy it.
+async function linkExisting(hub, home) {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'setup', 'workspace.mjs');
+  if (!exists(file)) return null;
+  try { return (await import(pathToFileURL(file).href)).linkExistingMemory(hub, { home }); } catch (e) { console.error('existing memory: ' + e.message); return null; }
 }
 
 // Keep START-HERE.md current. It lives in the plugin, so a copy of this skill on its own goes without it.
@@ -155,11 +170,15 @@ async function main(argv) {
   if (argv.includes('--dry-run')) { console.log(`Would list ${rows.length} project(s).`); rows.slice(0, 10).forEach((r) => console.log(`  ${r.name}  ${short(r.path, home)}`)); return 0; }
   writeIndex(hub, renderBlock(rows, home));
   const li = indexLine(hub);
+  const linked = await linkExisting(hub, home);
   await refreshGuide(hub, home);
   fs.writeFileSync(path.join(hub, '.start-here-done'), day(Date.now()) + '\n');
   console.log(`Found ${rows.length} project(s). Index: ${short(path.join(hub, 'projects', 'index.md'), home)} (${li}).`);
   rows.slice(0, 5).forEach((r) => console.log(`  ${r.name}  ${short(r.path, home)}  last used ${day(r.when)}`));
+  if (linked && linked.found.length) console.log(`Memory that already existed, linked and left in place: ${linked.found.length} (${short(path.join(hub, 'existing-memory.md'), home)}).`);
+  if (workspaceOf(hub)) console.log(`They work in ${short(workspaceOf(hub), home)}: keep working there as always.`);
   return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) process.exitCode = await main(process.argv.slice(2));
+// Not `await main()`: the setup modules it loads import this file, and a top-level await would lock the two together.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main(process.argv.slice(2)).then((c) => { process.exitCode = c; });

@@ -92,7 +92,9 @@ async function main() {
   if (fire) st.last = st.n;
   saveState(file, st);
   if (st.fresh && st.n === 1) prune(path.dirname(file));
-  if (fire) process.stdout.write(buildInstruction(hub, os.homedir()));
+  if (!fire) return;
+  const t = typeof input.transcript_path === 'string' ? input.transcript_path : '';
+  process.stdout.write(buildInstruction(hub, os.homedir(), !!t && exists(path.join(path.dirname(t), 'memory', 'MEMORY.md'))));
 }
 
 try { await main(); } catch (e) { /* fail open */ }

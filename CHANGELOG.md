@@ -5,6 +5,24 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed (work where you already work)
+
+- Setup builds the memory inside the folder the person already works in (`<folder>/memory`) instead of making a new
+  one to work from. `setup/workspace.mjs` picks the used folder that already has a memory, else the folder that holds
+  more than half of the used projects, else the only one in use. No clear answer, or a clone of an online repository: `~/Jarvis`,
+  as before. Existing installs do not move.
+- Memory Claude already keeps for those projects is linked from `MEMORY.md` through `existing-memory.md`; it is never
+  copied, moved or edited. A correction about a project that has its own memory is saved there, not in both places.
+- In a git project Shufi's memory is kept out with `.git/info/exclude`. A memory that is part of the person's own
+  repository is linked, not written to, and `/done` never commits in a repository that is not the memory's own.
+- "New project" makes the folder in the work folder. The installer opens the work folder.
+- `SECURITY.md` lists what runs, when, and what it reads and writes.
+
+### Fixed
+
+- The launcher says "download failed" when curl reports success without saving a file.
+- A memory folder with a space in its path was not found by `/done`, voice and the Telegram bridge.
+
 ### Added (start-here page)
 
 - `START-HERE.md` at the top of the memory folder: where to work (hub, each `projects/<name>/`, `raw/`, `wiki/`,

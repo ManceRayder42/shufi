@@ -31,6 +31,8 @@ to `status`, `plan`, `skills` or `tools` for machine-readable output.
 2. **Do the `agent` items**, starting with `setup` if the memory doesn't
    exist (it also connects the recommended free tools, so don't connect those
    again). Run independent ones back to back without narrating each.
+   `setup` picks the folder they already work in and builds the memory inside it. Tell them which folder in one
+   line. If they name another one: `setup --hub <that folder>`.
 3. **Run `plan` again** to confirm what actually changed. Report from the
    command output, never from what you expected to happen.
 4. **Hand over the `person` items** as a short numbered list, each with the

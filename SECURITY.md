@@ -24,6 +24,34 @@ Nothing leaves your machine.
 - **Memory stays in your hub directory.** It is read into your own Claude Code
   session context and written back by `/done`. It is not uploaded anywhere.
 
+## What runs, and when
+
+The scripts the plugin runs by itself in Claude Code (`.claude-plugin/plugin.json` is the complete list):
+
+| When | Script | Reads | Writes |
+|---|---|---|---|
+| a chat starts | `hooks/session-start.mjs` | `MEMORY.md`, `working-rules.md` | nothing |
+| a chat starts, once a day | `hooks/memory-check.mjs` | your memory files; whether paths they name exist | a report in the memory folder |
+| a chat starts or ends | `hooks/session-recall.mjs` | off unless you turn it on | off unless you turn it on |
+| you send a message | `hooks/correction-capture.mjs` | that message, on this computer | a message counter in the temp folder |
+| you send a message | `hooks/ship-check.mjs` | off unless you turn it on | nothing in your projects |
+
+None of these opens your project files or uses the network. What `session-start` prints becomes part of that chat,
+so Claude sees it like anything you type. Setup also lists the folders Claude Code has worked in, to find your work
+folder and link memory that is already there; it reads names and paths, not your files.
+
+Asking an AI agent to install this? Many refuse to run an install script from a repository they do not know. That is a
+sound rule, not a verdict on the code. Install it yourself with Claude Code's own plugin commands instead:
+`claude plugin marketplace add ManceRayder42/shufi`, then `claude plugin install shufi`.
+
+Setup also connects the free tools marked `default` in `setup/tools-catalog.json`. Those are other people's programs with
+their own network use; see them with `claude mcp list` and drop one with `claude mcp remove <name>`.
+
+To remove Shufi: `claude plugin uninstall shufi`, delete the block between the `shufi-memory` lines in
+`~/.claude/CLAUDE.md`, and remove the tools above that you do not want. Also safe to delete: `~/.local/bin/shufi`, `~/.shufi`,
+`~/.jarvis-hub-path`, and the Shufi line in a project's `.git/info/exclude` (only after moving the memory out of that
+project). Turn the Telegram link off first if you use it. Your memory folder stays.
+
 ## Secrets
 
 API keys submitted through the setup page are written to `<hub>/.env` with

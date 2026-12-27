@@ -926,11 +926,11 @@
       "say": {
         "en": [
           "New project: my shop",
-          "A folder for it is made in your Jarvis folder and listed"
+          "A folder for it is made in your work folder and listed"
         ],
         "he": [
           "פרויקט חדש: החנות שלי",
-          "נוצרת לו תיקייה בתיקיית Jarvis והוא נכנס לרשימה"
+          "נוצרת לו תיקייה בתיקיית העבודה שלכם והוא נכנס לרשימה"
         ]
       },
       "url": "https://github.com/ManceRayder42/shufi/blob/master/skills/start-here/SKILL.md",
@@ -941,7 +941,7 @@
       "detect": null,
       "default": true,
       "category": "core",
-      "details": "First run in the Jarvis folder: reads the names of the folders Claude Code has worked in, writes projects/index.md, and reports what is connected. Never reads project files."
+      "details": "First run after Shufi is added: reads the names of the folders Claude Code has worked in, writes projects/index.md, links memory Claude already keeps there, and reports what is connected. Never reads project files."
     }
   ]
 }

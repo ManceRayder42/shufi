@@ -35,7 +35,7 @@ resolve_hub() {
   if [ -n "${JARVIS_HUB:-}" ]; then printf '%s' "$JARVIS_HUB"; return; fi
   if [ -f "$HOME/.jarvis-hub-path" ]; then
     local p
-    p="$(tr -d '[:space:]' < "$HOME/.jarvis-hub-path")"
+    p="$(tr -d '\r\n' < "$HOME/.jarvis-hub-path")"
     if [ -n "$p" ]; then printf '%s' "$p"; return; fi
   fi
   if [ -d "$HOME/jarvis-hub" ] && [ ! -d "$HOME/Jarvis" ]; then printf '%s' "$HOME/jarvis-hub"; else printf '%s' "$HOME/Jarvis"; fi
@@ -69,7 +69,15 @@ HUB_PATHS="sessions wiki patterns.md conversation-log.md CONTEXT.md daily-notes 
 # got version history unless the user remembered to `git init` it themselves
 # first. There's no reason a memory hub can't be a repo — initialize it on
 # first use instead.
-if ! git -C "$hub" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+# A memory inside the person's work folder can sit in THEIR repository. When that repository ignores it, it
+# gets a history of its own; when it does not, their commits are theirs to make: `git commit` here would
+# also sweep in whatever they have staged.
+own_repo=0
+if [ -e "$hub/.git" ]; then own_repo=1
+elif git -C "$hub" rev-parse --is-inside-work-tree >/dev/null 2>&1 && ! git -C "$hub" check-ignore -q "$hub" 2>/dev/null; then
+  echo "nothing:hub inside your own repository; notes are saved, commit them when you like"; exit 0
+fi
+if [ "$own_repo" = 0 ]; then
   if ! git -C "$hub" init -q 2>/tmp/jarvis-done-init-err; then
     echo "error:hub git init failed: $(head -1 /tmp/jarvis-done-init-err | cut -c1-120)"
     exit 0
