@@ -83,7 +83,7 @@ Code is not signed in, Shufi explains and opens the sign-in for you, then carrie
 missing. Messages and the setup page are in English; add `--he` (`shufi start --he`) or set
 `SHUFI_LANG=he` for Hebrew. The page also has a language button, and it remembers your choice.
 
-When the page is done, restart Claude Code. Rather skip the page? Restart Claude Code and say
+When the page is done, start a new chat in Claude Code. Rather skip the page? Start a new chat and say
 "set me up": Claude creates your memory folder, turns on the default skills and connects the free
 tools. It asks once before installing any software, and leaves you only what needs a person: a key
 or a sign-in.
@@ -96,7 +96,7 @@ claude plugin install shufi
 ```
 
 One step on Claude Code 2.1.275 or later: `/plugin install shufi --marketplace ManceRayder42/shufi`.
-Restart Claude Code and say "set me up", or type `/shufi-setup` for the checklist page. (Without
+Start a new chat and say "set me up", or type `/shufi-setup` for the checklist page. (Without
 Node.js the hooks do nothing and tell you to run `shufi start`; they never break a session.)
 
 <p align="center">
@@ -111,9 +111,9 @@ in Terminal read the same one, so there is nothing to install twice.
 1. Open the Claude app and click the **Code** tab at the top.
 2. Open the folder you always work in. The installer tries to open it for you (`claude --desktop`), or shows it
    in Finder. Any folder works: the memory loads everywhere. New to Claude? Open the **Jarvis** folder it made.
-3. Start a new chat and say hello. If the app was already open during setup, quit it completely first
-   (`⌘Q`) and open it again, so it loads Shufi. The first chat there finds the projects you
-   already have, builds an index of them, and tells you in a few lines what is connected.
+3. Start a new chat and say hello. The first chat there finds the projects you already have, builds an index of
+   them, and tells you in a few lines what is connected. If Shufi does not show up, quit the app completely (`⌘Q`)
+   and open it again.
 4. Say "new project <name>" any time to make a folder for a new project in there.
 5. At the end of a chat, say "done". That is how it remembers.
 
@@ -353,7 +353,7 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 4. מחכים כמה דקות. אם נפתח דף התחברות, מתחברים עם חשבון Claude (צריך מנוי Pro או Max).
 5. אם יש תיקייה שכבר עובדים בה, הזיכרון נבנה בתוכה וממשיכים לעבוד שם כרגיל. אם אין, נוצרת תיקייה בשם **Jarvis**.
 6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה שנפתחה.
-7. אם Claude היה פתוח, סוגרים אותו לגמרי (⌘Q) ופותחים שוב, ואז כותבים לו שלום.
+7. פותחים שיחה חדשה וכותבים שלום. אם שופי לא מופיע בה, סוגרים את Claude לגמרי (⌘Q) ופותחים שוב.
 8. בשיחה הראשונה הוא מכיר את הפרויקטים שכבר יש לכם ובונה להם אינדקס. אפשר לכתוב "פרויקט חדש <שם>".
 9. בסוף כל שיחה כותבים "done" כדי שיזכור. שכחתם? אם אישרתם בהתקנה סיכום אוטומטי, שופי שומר לבד את עיקר השיחה.
 

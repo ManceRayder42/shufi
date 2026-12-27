@@ -74,7 +74,7 @@ const T = {
   nothing: { en: 'Nothing to do. Memory is already set up.', he: 'אין מה לעשות. הזיכרון כבר מוגדר.' },
   done: { en: 'Done: {0} created, {1} updated.', he: 'הסתיים: {0} נוצרו, {1} עודכנו.' },
   planned: { en: 'Plan: {0} to create, {1} to update. Run without --dry-run to apply.', he: 'תוכנית: {0} ייווצרו, {1} יעודכנו. הרץ בלי --dry-run כדי להחיל.' },
-  nextStep: { en: 'Next: restart Claude Code (or start a new session). Then just work; say "done" when you finish.', he: 'הבא: הפעל מחדש את Claude Code (או פתח שיחה חדשה). אחר כך פשוט עבוד; כתוב "done" כשמסיימים.' },
+  nextStep: { en: 'Next: start a new chat. Then just work; say "done" when you finish.', he: 'הבא: פתח שיחה חדשה. אחר כך פשוט עבוד; כתוב "done" כשמסיימים.' },
   errors: { en: '{0} step(s) failed; the rest was applied. Run again after fixing the cause.', he: '{0} שלבים נכשלו; השאר הוחל. הרץ שוב אחרי תיקון הסיבה.' },
 };
 
