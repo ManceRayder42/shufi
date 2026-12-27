@@ -17,7 +17,7 @@
   <a href="https://github.com/ManceRayder42/shufi/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ManceRayder42/shufi?style=flat"></a>
 </p>
 
-> **Upgrading from the plugin's old id?** The three commands are in [CHANGELOG.md](CHANGELOG.md) under Unreleased.
+> **Upgrading from the plugin's old id?** The three commands are in [CHANGELOG.md](CHANGELOG.md) under 0.7.0.
 > Your existing memory folder and config stay as they are; nothing to migrate.
 
 ## Quick start

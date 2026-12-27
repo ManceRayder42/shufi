@@ -5,6 +5,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-27
+
+### Security (automatic summary)
+
+- A chat that contained `@` followed by a full path made Claude Code attach that file to the summary call. The `@` no longer
+  reaches it. Before this, the content of such a file could go to Claude and into the note. Update if you turned the summary on.
+
 ### Fixed (instructions)
 
 - After installing, a new chat is enough. Quitting Claude completely is only the fallback.

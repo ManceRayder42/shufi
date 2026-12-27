@@ -73,6 +73,18 @@ test('catch-up: leaves alone the open chat, a chat still in use, one from before
   assert.equal(w.count(), 0, 'no call was made');
 });
 
+test('an @path in the chat never reaches Claude as one: Claude Code would attach that file', posix, () => {
+  const w = world();
+  const sent = path.join(w.home, 'sent');
+  fs.writeFileSync(w.bin, '#!' + process.execPath + '\nconst t = require("node:fs").readFileSync(0, "utf8");\nrequire("node:fs").writeFileSync(' + JSON.stringify(sent) + ', t);\nprocess.stdout.write("# T\\n**Goal:** mail a\\uFF20b.co see \\uFF20/x/.env\\n**Takeaway:** t\\n");\n', { mode: 0o755 });
+  const row = (type, content) => ({ type, message: { content }, timestamp: new Date(Date.now() - 3 * HOUR).toISOString() });
+  w.end(w.chat('atpath00-1', { extra: [row('user', 'see @/home/me/.env.farm and @~/x'), row('assistant', [{ type: 'text', text: 'read @"/a b/.env"' }, { type: 'tool_use', name: 'Bash', input: { command: 'cat @/etc/hosts' } }])] }), 'atpath00-1');
+  const text = fs.readFileSync(sent, 'utf8');
+  assert.ok(text.includes('/home/me/.env.farm'), 'the words of the chat are still there');
+  assert.ok(!text.includes('@'));
+  assert.match(fs.readFileSync(path.join(w.hub, 'staging', 'session-notes', w.notes()[0]), 'utf8'), /mail a@b\.co see \uFF20\/x/);
+});
+
 test('catch-up: at most three calls in one run, newest first', posix, () => {
   const w = world();
   for (let i = 1; i <= 5; i++) w.chat('chat000' + i + '-x', { ago: (i + 1) * HOUR });
