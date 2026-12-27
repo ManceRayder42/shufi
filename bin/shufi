@@ -875,7 +875,7 @@ cmd_update() {
     return 0
   fi
   update_plugin
-  say "plugin checked. Start a new chat to load any update."
+  say "plugin checked. Restart Claude Code to load any update."
 }
 
 cmd_uninstall_runtime() {

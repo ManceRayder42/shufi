@@ -111,9 +111,9 @@ in Terminal read the same one, so there is nothing to install twice.
 1. Open the Claude app and click the **Code** tab at the top.
 2. Open the folder you always work in. The installer tries to open it for you (`claude --desktop`), or shows it
    in Finder. Any folder works: the memory loads everywhere. New to Claude? Open the **Jarvis** folder it made.
-3. Start a new chat and say hello. A chat that was open during setup may miss parts of it, so use a new one. If
-   Shufi does not show up there, quit the app completely (`⌘Q`) and open it again. The first chat there finds the projects you
-   already have, builds an index of them, and tells you in a few lines what is connected.
+3. Start a new chat and say hello. The first chat there finds the projects you already have, builds an index of
+   them, and tells you in a few lines what is connected. If Shufi does not show up, quit the app completely (`⌘Q`)
+   and open it again.
 4. Say "new project <name>" any time to make a folder for a new project in there.
 5. At the end of a chat, say "done". That is how it remembers.
 
