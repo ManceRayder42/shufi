@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed (instructions)
+
+- After installing, a new chat is enough. Quitting Claude completely is only the fallback.
+
 ### Added (Graphify)
 
 - A Graphify map (`graphify-out/`) in a project is linked from the memory next to memory that is already there. It is never

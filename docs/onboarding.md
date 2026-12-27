@@ -105,13 +105,13 @@ Rules for the whole job:
 5. **Hand the screen to the user.** Open the `Setup screen:` URL for them (macOS: `open '<Setup screen URL>'`;
    Linux: `xdg-open '<Setup screen URL>'`; over SSH or if that fails, give them the URL). The URL may end in
    `&lang=he` (only when Hebrew was asked for): keep it whole, the page then speaks Hebrew. Tell them to click through it. Hooks and skills
-   load when Claude Code starts, so the user must restart Claude Code afterwards (`/exit`, then `claude`).
+   load when a chat starts, so the user opens a new chat afterwards. Only if Shufi is missing there: quit Claude completely and open it again.
 
 6. **Report back in plain words, in the user's language** (the language of their last message), in a few short sentences,
    without jargon, logs or file paths unless they ask. Say:
    - what is now installed: the `shufi` command, the Shufi plugin and, only if the computer had no Node.js, a
      private copy of it that Shufi keeps to itself;
-   - what they do next: finish the page that opened in the browser, then restart Claude Code, and say
+   - what they do next: finish the page that opened in the browser, then start a new chat, and say
      "done" at the end of every work session so it gets remembered;
    - how to open the page again (`~/.local/bin/shufi start` in a terminal; a new terminal window may be needed first if
      step 2 changed a startup file) and how to undo (`shufi uninstall-runtime` removes the private Node.js;
