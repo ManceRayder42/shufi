@@ -261,6 +261,12 @@ test('a Graphify map is linked next to the memory, with or without one, and neve
     const index = read(path.join(hub, 'MEMORY.md'));
     node(home, 'setup/agent.mjs', ['setup']);
     assert.equal(read(path.join(hub, 'MEMORY.md')), index, 'a second run adds nothing');
+    if (!withMemory) {
+      fs.rmSync(out, { recursive: true });
+      node(home, 'setup/agent.mjs', ['setup']);
+      assert.doesNotMatch(read(path.join(hub, 'MEMORY.md')), /existing-memory/, 'a deleted map is not pointed to');
+      assert.doesNotMatch(read(path.join(hub, 'existing-memory.md')), /graphify-out/);
+    }
   }
 });
 
@@ -268,7 +274,10 @@ test('a memory folder of their own stays in their Graphify map, only the chat su
   const home = computer('farm');
   write(path.join(home, 'farm', 'memory', 'MEMORY.md'), '# mine\n');
   node(home, 'setup/agent.mjs', ['setup']);
-  assert.deepEqual(read(path.join(home, 'farm', 'memory', '.graphifyignore')).trim().split('\n').slice(1), ['staging/']);
+  assert.deepEqual(read(path.join(home, 'farm', 'memory', '.graphifyignore')).trim().split('\n').slice(1), ['staging/', 'sessions/']);
+  fs.rmSync(path.join(home, 'farm', 'memory', '.graphifyignore'));   // as an earlier version left it
+  node(home, 'setup/agent.mjs', ['setup']);
+  assert.match(read(path.join(home, 'farm', 'memory', '.graphifyignore')), /^\*$/m);
   const theirs = computer('farm');
   write(path.join(theirs, 'farm', 'memory', 'MEMORY.md'), '# mine\n');
   write(path.join(theirs, 'farm', 'memory', '.graphifyignore'), 'x\n');

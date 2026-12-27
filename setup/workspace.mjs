@@ -119,10 +119,12 @@ export function prepareWorkspace({ work, hub, hasGit = true }) {
   const isNew = !isFile(path.join(hub, 'MEMORY.md'));
   fs.mkdirSync(hub, { recursive: true });
   const mark = path.join(hub, WORKSPACE_MARK);
-  if (!exists(mark)) fs.writeFileSync(mark, 'The memory of the folder above. Keep working there as always.\n');
-  // Graphify maps every file in the folder, and maps get shared: keep the memory out. In a memory of their own, only the chat summaries.
+  const marked = exists(mark);
+  if (!marked) fs.writeFileSync(mark, 'The memory of the folder above. Keep working there as always.\n');
+  // Graphify maps every file in the folder, and maps get shared: keep the memory out. In a memory of their own, only the
+  // chat summaries. A folder marked by an earlier version does not say whose it was: all of it stays out.
   const skip = path.join(hub, '.graphifyignore');
-  if (!exists(skip)) fs.writeFileSync(skip, '# Shufi: personal memory, not part of a Graphify map\n' + (isNew ? '*' : 'staging/') + '\n');
+  if (!exists(skip)) fs.writeFileSync(skip, '# Shufi: personal memory, not part of a Graphify map\n' + (isNew || marked ? '*' : 'staging/\nsessions/') + '\n');
   if (!isNew || !hasGit || !repoOf(work)) return { excluded: false };
   try {
     const top = fs.realpathSync(git(work, 'rev-parse', '--show-toplevel'));
@@ -188,7 +190,18 @@ export function linkExistingMemory(hub, { home = os.homedir(), env = process.env
   const maps = graphifyMaps({ home, hub });
   const file = path.join(hub, FILE);
   const index = path.join(hub, 'MEMORY.md');
-  if ((!found.length && !maps.length) || !isFile(index)) return { found, maps, status: 'none' };
+  const has = /^- \[[^\]\n]*\]\(existing-memory\.md\).*$/m;
+  if (!isFile(index)) return { found, maps, status: 'none' };
+  if (!found.length && !maps.length) {   // what was linked is gone: take the pointer out of the index
+    const old = isFile(file) ? fs.readFileSync(file, 'utf8') : '';
+    const a = old.indexOf(BEGIN); const b = old.indexOf(END);
+    if (a >= 0 && b > a) {
+      fs.writeFileSync(file, old.slice(0, a) + BEGIN + '\nNothing is linked now.\n' + old.slice(b));
+      const mem = fs.readFileSync(index, 'utf8');
+      fs.writeFileSync(index, mem.replace(new RegExp(has.source + '\\n?', 'm'), ''));
+    }
+    return { found, maps, status: 'none' };
+  }
   const block = [BEGIN,
     'Memory that was here before Shufi. It stays where it is and stays in use: read the matching file before',
     'work on that project, update it there, and never copy it here. Facts that matter everywhere go in MEMORY.md.', '',
@@ -207,7 +220,6 @@ export function linkExistingMemory(hub, { home = os.homedir(), env = process.env
   const names = [...new Set([...found, ...maps].map((m) => m.name))];
   const line = `- [Memory that already exists](${FILE}) - ${found.length ? 'what Claude already learned' : 'the Graphify map of the files'}${found.length && maps.length ? ' and Graphify maps' : ''} in ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}; ${found.length ? 'read it before work on them' : 'open this note to see how to use it'}`;
   const mem = fs.readFileSync(index, 'utf8');
-  const has = /^- \[[^\]\n]*\]\(existing-memory\.md\).*$/m;
   const head = /^## Project[^\S\n]*$/m.exec(mem);
   const next = has.test(mem) ? mem.replace(has, () => line)
     : head ? mem.slice(0, head.index + head[0].length) + '\n' + line + mem.slice(head.index + head[0].length)
