@@ -5,6 +5,16 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed (automatic summary)
+
+- The automatic chat summary is no longer experimental. Setup asks once, on the page and through `setup-for-me`, and it stays
+  off until the person says yes. `agent.mjs summary on|off` changes it later.
+- Chats that end without a SessionEnd event (a closed app window, a shutdown) are caught up at the next chat.
+- One note per chat: a continued chat rewrites its note, a chat that was only reopened costs nothing. `claude -p` jobs are skipped.
+- Failed calls are tried again, and after two failures in a row the next chat says why (for example, signed out).
+- The call runs in an empty folder, so a project's own settings and hooks do not run in it.
+- A new chat is told where the notes of its project's recent chats are.
+
 ### Changed (work where you already work)
 
 - Setup builds the memory inside the folder the person already works in (`<folder>/memory`) instead of making a new

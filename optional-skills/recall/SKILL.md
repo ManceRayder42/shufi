@@ -1,55 +1,57 @@
 ---
 name: recall
-description: Recall what happened or was decided in earlier Claude Code sessions. Use when the user asks "what did we decide about X", "where did we stop", "what happened last session", or when the session-start index lists a relevant past session. Reads auto-written notes first, transcripts second. Answers in chat only. EXPERIMENTAL, opt-in.
+description: Recall what happened or was decided in earlier Claude Code sessions. Use when the user asks "what did we decide about X", "where did we stop", "what happened last session", or when the session-start index lists a relevant past session. Reads auto-written notes first, transcripts second. Answers in chat only.
 ---
 
-# recall (experimental, opt-in)
+# recall
 
 Answers questions about earlier sessions from two sources: short auto-written
 session notes, and the raw transcripts Claude Code already keeps. Stop as soon
 as the question is answered.
 
-## How the experimental part works
+## How the automatic summary works
 
-When the user opts in, a `SessionEnd` hook (`hooks/session-recall.mjs`)
-starts a detached worker. The worker builds a secret-filtered digest of the
-transcript (user prompts, assistant text, one-line tool summaries; all tool
-results are dropped), makes **one `claude -p` call** (model `sonnet`, effort
-`low`, no tools) and writes a note of at most 300 words to
-`<hub>/staging/session-notes/YYYY-MM-DD-<session8>.md`. A `SessionStart` hook
-prints an index of the last six sessions of the current project. Nothing is
-written to the hub proper: notes stay in `staging/` until the user promotes
-one by hand (propose-only).
+It is off until the person says yes in setup. Then a hook
+(`hooks/session-recall.mjs`) starts a detached worker when a session ends. The
+worker builds a secret-filtered digest of the transcript (user prompts,
+assistant text, one-line tool summaries; all tool results are dropped), makes
+**one `claude -p` call** (model `sonnet`, effort `low`, no tools) and writes a
+note of at most 300 words to
+`<hub>/staging/session-notes/YYYY-MM-DD-<session8>.md`.
+
+Closing an app window often ends a session without telling the hook. So each
+new session also starts a catch-up: sessions from any project that were
+untouched for 30 minutes and have no note get one, newest first, at most three
+at a time, going back 14 days and never to before the person said yes.
+
+A new session gets a short list of the last six sessions in its project and
+the path of their notes. Nothing is written to the memory proper: notes stay in
+`staging/` until the user promotes one by hand.
 
 Cost and limits, stated plainly:
 
-- **One `claude -p` call per session** that has 5 or more user messages. It
-  uses the user's Claude subscription usage (or API credit). Smaller sessions
-  are skipped and cost nothing.
-- **`claude -p` needs a valid login.** An expired sign-in makes every worker
-  call fail silently; the failure is only in `<hub>/staging/session-recall.log`.
-  Fix with `claude auth login` or `claude setup-token`.
-- **SessionEnd is not verified when a Claude Desktop window is closed** or the
-  app is quit. It is verified only by feeding the hook its JSON by hand and in
-  the CLI. If no note appears after a Desktop session, that is the likely cause.
+- **One call per session** that has 5 or more user messages. It uses the
+  user's Claude plan (or API credit). Smaller sessions, `claude -p` jobs and
+  sessions inside the memory folder are skipped and cost nothing. A session
+  that was continued after its note gets the note rewritten: one more call.
+- **It needs a valid Claude Code login.** A failed call is tried again after an
+  hour, three times at most until the session is continued. After two failures in a row the next session says
+  so. Details: `<hub>/staging/session-recall.log`.
 - Notes are written by a model from a digest. They can repeat a wrong claim
   from the transcript. Treat them as pointers, not facts.
 - Transcripts are deleted by Claude Code after its retention period
   (`cleanupPeriodDays`, 30 days by default). Notes outlive them.
-- Not tested on Windows.
+- Claude Code only. Codex and Cursor do not run it.
 
 ## Turn it on / off
 
-The hooks are registered for everyone but do nothing until opted in.
-
-- On: `touch "<hub>/.session-recall"` (the hub is `JARVIS_HUB`, else the path in
-  `~/.jarvis-hub-path`), or set `JARVIS_SESSION_RECALL=1` in the environment.
-- Off: delete that file; `JARVIS_SESSION_RECALL=0` forces it off even if the
-  file exists.
+- `sh "${CLAUDE_PLUGIN_ROOT}/bin/shufi-node" "${CLAUDE_PLUGIN_ROOT}/setup/agent.mjs" summary on`
+  (or `off`; with neither it shows the state). The same switch is on the
+  `/shufi-setup` page. Turn it on only when the user asked for it.
+- The switch is the file `<hub>/.session-recall`; deleting it turns it off.
+  `JARVIS_SESSION_RECALL=1` or `0` in the environment wins over the file.
 - Optional: `JARVIS_RECALL_MODEL` (default `sonnet`), `JARVIS_CLAUDE_BIN`
-  (path to the `claude` binary if it is not on PATH for hooks).
-- Per the working rules a new automation runs propose-only for its first week:
-  read the staging notes before relying on them or promoting any.
+  (path to the `claude` program if it is not found).
 
 ## Using it
 

@@ -25,6 +25,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
 import { detectWorkspace, resolveChosen, prepareWorkspace, insideOtherRepo } from './workspace.mjs';
+import { autoSummaryState, setAutoSummary } from './auto-summary.mjs';
 import { workspaceOf } from '../skills/start-here/scripts/projects.mjs';
 import { writeGuide } from './guide.mjs';
 import { findClaude } from './claude-bin.mjs';
@@ -140,6 +141,7 @@ const DEFAULT_CONFIG = () => ({
   features: { core: true, research: true, media: false, telegram: false },
   remote: 'remote-control',
   auto_eli5: false,
+  auto_summary: null, // null: not asked yet. A yes or no is the person's, see setup/auto-summary.mjs
 });
 
 // The per-skill install catalog -- one entry per skill the page can offer
@@ -452,7 +454,7 @@ function serveState(res) {
   // hub_exists lets the page tell "memory chosen" apart from "memory created":
   // a fresh machine has a default hub path in config before anything is on disk.
   const hubExists = Boolean(config.hub && fs.existsSync(path.join(config.hub, 'MEMORY.md')));
-  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists, work: workspaceOf(config.hub), secrets_set: savedSecretNames() });
+  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists, work: workspaceOf(config.hub), summary: autoSummaryState(config.hub, config.auto_summary), secrets_set: savedSecretNames() });
 }
 
 async function handleConfig(req, res) {
@@ -480,6 +482,7 @@ async function handleConfig(req, res) {
   if (Object.prototype.hasOwnProperty.call(body, 'auto_eli5')) {
     config.auto_eli5 = Boolean(body.auto_eli5);
   }
+  if (typeof body.auto_summary === 'boolean') config.auto_summary = body.auto_summary;
 
   try {
     writeConfig();
@@ -498,7 +501,13 @@ async function handleConfig(req, res) {
   const vaultLink = config.obsidian_vault ? linkVaultToHub(config.obsidian_vault, config.hub) : null;
   const autoEli5 = applyAutoEli5(config.hub, config.auto_eli5);
 
-  sendJSON(res, 200, { ok: true, config, hub_pointer: hubPointer, seed, vault_link: vaultLink, auto_eli5: autoEli5 });
+  // Only when this request carries the choice: the file may have been removed by hand since, and that counts.
+  if (typeof body.auto_summary === 'boolean') {
+    try { setAutoSummary(config.hub, body.auto_summary); }
+    catch (e) { return sendJSON(res, 500, { ok: false, error: 'could not save the summary choice: ' + e.message }); }
+  }
+
+  sendJSON(res, 200, { ok: true, config, hub_pointer: hubPointer, seed, vault_link: vaultLink, auto_eli5: autoEli5, summary: autoSummaryState(config.hub, config.auto_summary) });
 }
 
 function handleHeartbeat(req, res) {

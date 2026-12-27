@@ -303,9 +303,11 @@ automatically. Saying "done" tells Claude to
 write down what happened and fold it into your memory's history, so your
 *next* conversation actually knows about it.
 
-Skip it, and nothing breaks — but nothing new gets remembered either, and you
-won't see an error telling you so. That invisible failure is exactly why it's
-worth turning into a habit. **If you take one thing from this page, take
+Forgot? If you said yes to the **automatic summary** during setup, Shufi still
+saves a short summary of the chat by itself (Claude Code only; it uses a little
+of your Claude plan). Without it, a skipped "done" means nothing new gets
+remembered, and no error tells you so. "Done" is still the better record,
+because it updates the memory itself. **If you take one thing from this page, take
 this one.**
 
 ## What this is not
@@ -352,7 +354,7 @@ Three checks for anyone changing this repo. None of them calls a paid service.
 6. פותחים את אפליקציית Claude, לוחצים על **Code** ואז **Open a folder**, ובוחרים בתיקייה שנפתחה.
 7. אם Claude היה פתוח, סוגרים אותו לגמרי (⌘Q) ופותחים שוב, ואז כותבים לו שלום.
 8. בשיחה הראשונה הוא מכיר את הפרויקטים שכבר יש לכם ובונה להם אינדקס. אפשר לכתוב "פרויקט חדש <שם>".
-9. בסוף כל שיחה כותבים "done" כדי שיזכור.
+9. בסוף כל שיחה כותבים "done" כדי שיזכור. שכחתם? אם אישרתם בהתקנה סיכום אוטומטי, שופי שומר לבד את עיקר השיחה.
 
 פרטים נוספים:
 

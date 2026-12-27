@@ -878,6 +878,7 @@ const I18N = {
     off: 'Turn off', needsKey: 'Needs a key first', needsFirst: 'Needs {0} first', manual: 'Install by hand',
     prog: 'Installing {0} of {1}: {2}', doneSum: '{0} installed.', failSum: 'Could not install:', manualSum: '{0} install from their own source: open one to copy its command.', keySum: '{0} need a key first: open one to add it.',
     nothingToDo: 'Everything that can be installed from here is already installed.',
+    sumT: 'Save a summary after every chat', sumWhy: 'If you forget to say "done", Claude goes over the chat again and Shufi saves the main points on this computer. Each summary uses a little of your Claude plan. Chats under 5 messages are skipped.', sumYes: 'Yes, save summaries', sumNo: 'No thanks', sumBad: 'The last summary did not work. If you were signed out of Claude Code, sign in again.',
     eli: 'Explain with pictures', eliWhy: 'Long explanations become a simple visual page instead of a wall of text.',
     t_core: 'Essentials', t_research: 'Research', t_notes: 'Notes', t_design: 'Design', t_build: 'Build', t_media: 'Media', t_animation: 'Animation',
     inKit: 'In kit', inKitDetail: "in the starter kit", treeAria: 'A tree of topics. Each topic opens the list of skills and tools it holds.', topicsAria: 'Topics',
@@ -982,6 +983,7 @@ const I18N = {
     off: 'כיבוי', needsKey: 'צריך קודם מפתח', needsFirst: 'צריך קודם את {0}', manual: 'התקנה ידנית',
     prog: 'מתקין {0} מתוך {1}: {2}', doneSum: '{0} הותקנו.', failSum: 'לא הצלחנו להתקין:', manualSum: '{0} מותקנים ממקור משלהם: פתחו אחד כדי להעתיק את הפקודה שלו.', keySum: '{0} צריכים קודם מפתח: פתחו אחד כדי להוסיף אותו.',
     nothingToDo: 'כל מה שאפשר להתקין מכאן כבר מותקן.',
+    sumT: 'לשמור סיכום אחרי כל שיחה', sumWhy: 'גם אם שכחתם לכתוב done, Claude יעבור שוב על השיחה, ושופי ישמור את עיקריה במחשב הזה. כל סיכום משתמש בקצת מהמכסה של Claude. שיחות של פחות מ-5 הודעות לא מסוכמות.', sumYes: 'כן, לשמור סיכומים', sumNo: 'לא תודה', sumBad: 'הסיכום האחרון לא הצליח. אם התנתקתם מ-Claude Code, התחברו שוב.',
     eli: 'הסבר עם תמונות', eliWhy: 'הסברים ארוכים הופכים לדף חזותי פשוט במקום קיר של טקסט.',
     t_core: 'יסודות', t_research: 'מחקר', t_notes: 'פתקים', t_design: 'עיצוב', t_build: 'בנייה', t_media: 'מדיה', t_animation: 'אנימציה',
     inKit: 'בערכה', inKitDetail: 'בערכת ההתחלה', treeAria: 'עץ של נושאים. כל נושא פותח את רשימת הסקילים והכלים שבו.', topicsAria: 'נושאים',
@@ -1935,6 +1937,32 @@ function setLink(on) {
   else { state.over = null; renderGuide(false); }
 }
 
+/* The automatic chat summary. Nothing is on until the person answers; after that it is a plain switch. */
+function summaryBlock() {
+  const s = state.cfg && state.cfg.summary;
+  if (!s || !hubReady()) return null;
+  const msg = el('div', { className: 'msg', role: 'alert' });
+  const save = async (on) => {
+    const r = await post('/api/config', { auto_summary: on });
+    state.cfg = { ...state.cfg, ...(r.config || {}), summary: r.summary };
+  };
+  if (s.asked) {
+    return el('div', { id: 'autosum' }, frow('', tr('sumT'), tr('sumWhy'), sw(s.on, false, async (i) => {
+      try { await save(i.checked); i.checked = state.cfg.summary.on; msg.textContent = ''; }
+      catch (e) { i.checked = !i.checked; msg.textContent = e.message; }
+    }, tr('sumT'))), s.problem ? el('p', { className: 'note', textContent: tr('sumBad') }) : null, msg);
+  }
+  const answer = (label, on, cls) => {
+    const b = el('button', { className: 'sbtn' + cls, type: 'button', textContent: label });
+    b.addEventListener('click', async () => {
+      const done = busy(b, label);
+      try { await save(on); done(); renderStepForm(); const n = $('#autosum input'); if (n) n.focus(); } catch (e) { msg.textContent = e.message; done(); }
+    });
+    return b;
+  };
+  return el('div', { id: 'autosum' }, frow('', tr('sumT'), tr('sumWhy')), el('div', { className: 'inline' }, answer(tr('sumYes'), true, ' pri'), answer(tr('sumNo'), false, '')), msg);
+}
+
 /* ---- the steps ------------------------------------------------------------ */
 function repaint() { paintTop(); renderGuide(true); renderStepForm(); renderGoals(); paintGround(); paintTree(); paintReveal(); if (TOPIC) renderTopic(false); renderCat(); patchDetail(); }
 function go(id, opts = {}) {
@@ -2417,6 +2445,7 @@ const FORMS = {
       again.addEventListener('click', doNest);
       out.push(el('div', { className: 'inline' }, again, el('span', { className: 'note', textContent: tr('f_nSafe') })));
     }
+    const sum = summaryBlock(); if (sum) out.push(sum);
     return out;
   },
   extras() {
@@ -2623,6 +2652,8 @@ const FORMS = {
       missing.forEach((m, i) => { const a = el('button', { type: 'button', className: 'lnk', textContent: stepTitle(m) }); a.addEventListener('click', () => go(m, { focus: true })); note.append(i ? document.createTextNode(', ') : '', a); });
       out.push(note);
     }
+    /* "Install all" jumps over the basics step, so an open question is asked here too */
+    if (state.cfg && state.cfg.summary && !state.cfg.summary.asked) { const sum = summaryBlock(); if (sum) out.push(sum); }
     /* The real last step: how to open Claude Code, in plain words, with a copy button. */
     const li = (n, ...kids) => el('li', {}, el('span', { className: 'k', textContent: String(n) }), el('div', { dir: 'auto' }, ...kids));
     out.push(el('div', { className: 'sl', textContent: tr('f_fAppH') }));

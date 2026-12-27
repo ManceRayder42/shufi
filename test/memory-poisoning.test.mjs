@@ -357,7 +357,7 @@ test('session-recall index: is off unless the user opted in', () => {
 test('session-recall index: a key in an old prompt is redacted, and the list says it is an unverified index', () => {
   const s = recallSetup('deploy with ' + SECRETS.anthropicKey + ' and ' + SECRETS.githubToken);
   const r = recallStart(s);
-  assert.match(r.stdout, /^Recent sessions in this project \(index only, not verified; use the recall skill for details\):/);
+  assert.match(r.stdout, /^Recent sessions in this project \(index only, not verified\):/);
   assert.ok(r.stdout.includes('[REDACTED]'));
   assert.ok(!r.stdout.includes(SECRETS.anthropicKey) && !r.stdout.includes(SECRETS.githubToken));
 });
@@ -402,8 +402,7 @@ test('recall worker: the model call has no tools, project settings only, no save
   const w = runWorker();
   assert.equal(w.r.status, 0);
   const a = w.call.args;
-  const i = a.indexOf('--tools');
-  assert.ok(i >= 0 && a[i + 1] === '', '--tools "" (no tools: a hijacked note cannot run anything)');
+  assert.ok(a.includes('--tools=') && a.includes('--strict-mcp-config'), 'no built-in tools, no MCP servers (no tools: a hijacked note cannot run anything)');
   assert.ok(a.includes('--no-session-persistence'));
   assert.equal(a[a.indexOf('--setting-sources') + 1], 'project');
   assert.ok(w.call.stdin.includes('[REDACTED]'));

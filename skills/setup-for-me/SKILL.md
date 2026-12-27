@@ -17,9 +17,12 @@ to `status`, `plan`, `skills` or `tools` for machine-readable output.
 
 1. **Read the plan:** `plan --json`. Every item has `who`:
    - `agent` — run its `how` command now, no need to ask.
-   - `ask` — it installs software on their computer. List these in one
+   - `ask` — it installs software on their computer or uses their Claude plan. List these in one
      message ("I'd install GitHub CLI, qmd and ffmpeg — OK?") and run the
      ones they approve. One question for the batch, not one per tool.
+     `summary` (a short summary saved after every chat) is a yes/no question of
+     its own: say what it saves, that it stays on this computer, and that each
+     one uses a little of their plan. A no is an answer: run its `then` line.
    - `person` — a key, a sign-in, or an app only a human can operate.
      Collect these for the end.
    Items with `recommended: false` or `optional: true` are not done by
@@ -56,7 +59,8 @@ to `status`, `plan`, `skills` or `tools` for machine-readable output.
 
 Three short parts: what you did (from the output), what they need to do
 (numbered, copyable), and anything that failed with its exact error. Then
-remind them of the one habit: say "done" at the end of a session.
+remind them of the one habit: say "done" at the end of a session. If the
+summary is on, say it covers the chats where they forget.
 
 ## Don't
 

@@ -42,6 +42,29 @@ export function stagingDir(hub) {
   return path.join(hub, 'staging', 'session-notes');
 }
 
+// Bookkeeping of the automatic summary, one small file per session: <hub>/staging/.recall/<session>.json
+export function stateDir(hub) {
+  return path.join(hub, 'staging', '.recall');
+}
+
+export function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { return {}; }
+}
+
+export function writeJson(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(value) + '\n');
+  fs.renameSync(tmp, file);
+}
+
+// A session that ran inside the hub itself (memory upkeep, setup) is never summarized.
+export function insideHub(hub, cwd) {
+  if (!cwd) return false;
+  const rel = path.relative(path.resolve(hub), path.resolve(String(cwd)));
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
+}
+
 export function claudeProjectsDir() {
   const base = process.env.CLAUDE_CONFIG_DIR ? expandHome(process.env.CLAUDE_CONFIG_DIR) : path.join(os.homedir(), '.claude');
   return path.join(base, 'projects');
@@ -77,6 +100,14 @@ export function isNoise(text) {
   const t = String(text).trimStart();
   return !t || ['<system-reminder>', '<task-notification>', '<command-name>', '<local-command', 'Caveat:', '[Request interrupted']
     .some((p) => t.startsWith(p));
+}
+
+// Rows typed as "user" that no person wrote: a compaction summary, hook and image notes, messages from
+// background tasks and other sessions. A Telegram or other channel message is a person's.
+export function isSyntheticUser(row) {
+  const kind = row.origin && typeof row.origin === 'object' ? row.origin.kind : row.origin;
+  if (kind === 'channel') return false;
+  return Boolean(row.isCompactSummary || row.isMeta) || ['task-notification', 'peer', 'auto-continuation'].includes(kind);
 }
 
 // Yield parsed JSON rows from a .jsonl file, skipping unparsable lines.
