@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format follows
 
 - A Graphify map (`graphify-out/`) in a project is linked from the memory next to memory that is already there. It is never
   changed, and Graphify's own hooks and `CLAUDE.md` section stay as they are.
+- The memory folder gets a `.graphifyignore`, so personal notes and chat summaries do not end up in a map.
 
 ### Changed (automatic summary)
 

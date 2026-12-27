@@ -120,6 +120,9 @@ export function prepareWorkspace({ work, hub, hasGit = true }) {
   fs.mkdirSync(hub, { recursive: true });
   const mark = path.join(hub, WORKSPACE_MARK);
   if (!exists(mark)) fs.writeFileSync(mark, 'The memory of the folder above. Keep working there as always.\n');
+  // Graphify maps every file in the folder, and maps get shared: keep the memory out. In a memory of their own, only the chat summaries.
+  const skip = path.join(hub, '.graphifyignore');
+  if (!exists(skip)) fs.writeFileSync(skip, '# Shufi: personal memory, not part of a Graphify map\n' + (isNew ? '*' : 'staging/') + '\n');
   if (!isNew || !hasGit || !repoOf(work)) return { excluded: false };
   try {
     const top = fs.realpathSync(git(work, 'rev-parse', '--show-toplevel'));
@@ -190,8 +193,8 @@ export function linkExistingMemory(hub, { home = os.homedir(), env = process.env
     'Memory that was here before Shufi. It stays where it is and stays in use: read the matching file before',
     'work on that project, update it there, and never copy it here. Facts that matter everywhere go in MEMORY.md.', '',
     ...found.map((m) => `- **${m.name}**${m.where ? ` (${clean(short(m.where, home))})` : ''}: \`${short(m.file, home)}\`${m.notes ? `, ${m.notes} notes` : ''}`),
-    ...(maps.length ? ['', 'Graphify maps of project files. They stay as they are. For how files connect, run `graphify query "<question>"` in that',
-      'folder. For what was decided or preferred, use the memory. A word that finds nothing in the map: search the files.', '',
+    ...(maps.length ? ['', 'Graphify maps of project files. They stay as they are. For how files connect, use the map the way that project\'s CLAUDE.md',
+      'or the graphify skill says. For what was decided or preferred, use the memory. If the map finds nothing, search the files.', '',
       ...maps.map((m) => `- **${m.name}**: \`${short(m.where, home)}/graphify-out\`${m.lessons ? ', lessons in `reflections/LESSONS.md`' : ''}${m.answers ? ', saved answers in `memory/`' : ''}`)] : []),
     END].join('\n');
   let cur = '# Memory that already exists\n\n' + block + '\n';
@@ -202,7 +205,7 @@ export function linkExistingMemory(hub, { home = os.homedir(), env = process.env
     cur = old.slice(0, a) + block + old.slice(b + END.length);
   }
   const names = [...new Set([...found, ...maps].map((m) => m.name))];
-  const line = `- [Memory that already exists](${FILE}) - ${found.length ? 'what Claude already learned' : 'the Graphify map of the files'}${found.length && maps.length ? ' and Graphify maps' : ''} in ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}; read it before work on them`;
+  const line = `- [Memory that already exists](${FILE}) - ${found.length ? 'what Claude already learned' : 'the Graphify map of the files'}${found.length && maps.length ? ' and Graphify maps' : ''} in ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}; ${found.length ? 'read it before work on them' : 'open this note to see how to use it'}`;
   const mem = fs.readFileSync(index, 'utf8');
   const has = /^- \[[^\]\n]*\]\(existing-memory\.md\).*$/m;
   const head = /^## Project[^\S\n]*$/m.exec(mem);

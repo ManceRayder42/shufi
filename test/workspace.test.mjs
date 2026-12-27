@@ -255,12 +255,25 @@ test('a Graphify map is linked next to the memory, with or without one, and neve
     assert.match(linked, /\*\*farm\*\*: `~\/farm\/graphify-out`, lessons in `reflections\/LESSONS\.md`/);
     assert.equal(/projects\/.*MEMORY\.md/.test(linked), withMemory);
     assert.match(read(path.join(hub, 'MEMORY.md')), withMemory ? /already learned and Graphify maps in farm;/ : /the Graphify map of the files in farm;/);
+    assert.match(read(path.join(hub, '.graphifyignore')), /^\*$/m, 'the memory stays out of the map');
     assert.equal(hash(out), before);
     assert.equal(read(path.join(home, 'farm', 'CLAUDE.md')), '## graphify\nrules\n');
     const index = read(path.join(hub, 'MEMORY.md'));
     node(home, 'setup/agent.mjs', ['setup']);
     assert.equal(read(path.join(hub, 'MEMORY.md')), index, 'a second run adds nothing');
   }
+});
+
+test('a memory folder of their own stays in their Graphify map, only the chat summaries stay out', () => {
+  const home = computer('farm');
+  write(path.join(home, 'farm', 'memory', 'MEMORY.md'), '# mine\n');
+  node(home, 'setup/agent.mjs', ['setup']);
+  assert.deepEqual(read(path.join(home, 'farm', 'memory', '.graphifyignore')).trim().split('\n').slice(1), ['staging/']);
+  const theirs = computer('farm');
+  write(path.join(theirs, 'farm', 'memory', 'MEMORY.md'), '# mine\n');
+  write(path.join(theirs, 'farm', 'memory', '.graphifyignore'), 'x\n');
+  node(theirs, 'setup/agent.mjs', ['setup']);
+  assert.equal(read(path.join(theirs, 'farm', 'memory', '.graphifyignore')), 'x\n');
 });
 
 test('names from disk cannot add lines or markup to the index', () => {

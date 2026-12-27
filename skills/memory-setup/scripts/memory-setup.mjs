@@ -35,7 +35,7 @@ const T = {
   hubLine: { en: 'Hub: {0} ({1})', he: 'תיקיית הזיכרון: {0} ({1})' },
   src_env: { en: 'from JARVIS_HUB', he: 'מתוך JARVIS_HUB' },
   src_work: { en: 'inside the folder you already work in', he: 'בתוך התיקייה שכבר עובדים בה' },
-  n_existing: { en: '{0} earlier memories linked, left where they are', he: '{0} זיכרונות קודמים קושרו ונשארו במקומם' },
+  n_existing: { en: '{0} earlier memories or Graphify maps linked, left where they are', he: '{0} זיכרונות או מפות Graphify קודמים קושרו ונשארו במקומם' },
   src_pointer: { en: 'from ~/.jarvis-hub-path', he: 'מתוך ~/.jarvis-hub-path' },
   src_flag: { en: 'from --hub', he: 'מתוך --hub' },
   src_default: { en: 'default', he: 'ברירת מחדל' },
