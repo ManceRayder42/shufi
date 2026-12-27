@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { blocks, clip, isNoise, readJsonl, redact } from './lib.mjs';
+import { blocks, clip, isNoise, isSyntheticUser, readJsonl, redact } from './lib.mjs';
 
 const MAX_USER = 1500;
 const MAX_ASSIST = 1200;
@@ -29,18 +29,21 @@ export function buildDigest(file, maxChars = 60000) {
   const lines = [];
   const commits = [];
   const edited = [];
-  let userMsgs = 0, toolCalls = 0, firstTs = null, lastTs = null, cwd = null, sid = null;
+  let userMsgs = 0, toolCalls = 0, firstTs = null, lastTs = null, lastUserTs = null, cwd = null, sid = null, entry = null;
 
   for (const d of readJsonl(file)) {
     if (d.timestamp) { firstTs = firstTs || d.timestamp; lastTs = d.timestamp; }
     cwd = cwd || d.cwd;
     sid = sid || d.sessionId;
+    entry = entry || d.entrypoint;
     if ((d.type !== 'user' && d.type !== 'assistant') || d.isSidechain) continue;
+    if (d.type === 'user' && isSyntheticUser(d)) continue;
     for (const b of blocks((d.message || {}).content)) {
       if (d.type === 'user' && b.type === 'text') {
         const txt = String(b.text || '');
-        if (isNoise(txt)) continue;
+        if (isNoise(txt) || /^\s*<bash-(input|stdout|stderr)>/.test(txt)) continue; // a command typed with ! and its output
         userMsgs++;
+        lastUserTs = d.timestamp || lastUserTs;
         lines.push('USER: ' + clip(redact(txt), MAX_USER));
       } else if (d.type === 'assistant' && b.type === 'text') {
         const txt = String(b.text || '');
@@ -64,7 +67,9 @@ export function buildDigest(file, maxChars = 60000) {
     }
   }
 
-  if (userMsgs < MIN_USER_MSGS) return { tooSmall: true, userMsgs };
+  // `claude -p` and Agent SDK runs are jobs, not chats: nobody comes back to them.
+  const info = { userMsgs, cwd, lastTs, lastUserTs, automated: /^sdk/.test(entry || '') };
+  if (userMsgs < MIN_USER_MSGS) return { tooSmall: true, ...info };
 
   let body = lines.join('\n');
   if (body.length > maxChars) {
@@ -81,7 +86,7 @@ export function buildDigest(file, maxChars = 60000) {
     'FILES EDITED (first 15): ' + (edited.length ? edited.slice(0, 15).join(', ') : '(none)'),
     '---',
   ];
-  return { tooSmall: false, text: meta.join('\n') + '\n' + body };
+  return { tooSmall: false, ...info, text: meta.join('\n') + '\n' + body };
 }
 
 // realpath on both sides: the skill is run through a symlink (enabled optional skill) or from a temp dir

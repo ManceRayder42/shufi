@@ -32,11 +32,13 @@ The scripts the plugin runs by itself in Claude Code (`.claude-plugin/plugin.jso
 |---|---|---|---|
 | a chat starts | `hooks/session-start.mjs` | `MEMORY.md`, `working-rules.md` | nothing |
 | a chat starts, once a day | `hooks/memory-check.mjs` | your memory files; whether paths they name exist | a report in the memory folder |
-| a chat starts or ends | `hooks/session-recall.mjs` | off unless you turn it on | off unless you turn it on |
+| a chat starts or ends | `hooks/session-recall.mjs`, only if you said yes to the automatic summary | the saved chats Claude Code keeps on this computer | a short note per chat, and its log, in `staging/` in the memory folder |
 | you send a message | `hooks/correction-capture.mjs` | that message, on this computer | a message counter in the temp folder |
 | you send a message | `hooks/ship-check.mjs` | off unless you turn it on | nothing in your projects |
 
-None of these opens your project files or uses the network. What `session-start` prints becomes part of that chat,
+None of these opens your project files. Only the automatic summary uses the network: it sends the text of the chat
+and one line per command or edited file, with tool results dropped and key-shaped strings removed, to Claude through your own Claude Code sign-in, with no tools and no connections (MCP servers)
+allowed. What `session-start` prints becomes part of that chat,
 so Claude sees it like anything you type. Setup also lists the folders Claude Code has worked in, to find your work
 folder and link memory that is already there; it reads names and paths, not your files.
 

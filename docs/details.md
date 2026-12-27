@@ -180,11 +180,13 @@ everything), so Claude Code only ever sees it once it's genuinely turned on.
   software (tens of megabytes), the same "not in the first minute" bar
   `media-gen` is held to.
 - `voice` — needs your own ElevenLabs key, same reasoning as `media-gen`.
-- `recall` — **experimental.** Writes a short note for each finished session
-  into `<hub>/staging/session-notes/` (staging only, never your memory) and
-  lets you search past sessions. It costs one `claude -p` call per session,
-  so it stays off until you turn it on: `touch <hub>/.session-recall` or set
-  `JARVIS_SESSION_RECALL=1`. Details in `optional-skills/recall/SKILL.md`.
+- `recall` — searches past sessions, only useful to people who go back to them.
+  It reads the notes of the **automatic summary**, which is a separate switch:
+  setup asks about it once, because it costs one `claude -p` call per chat of 5
+  or more messages. Notes go to `<hub>/staging/session-notes/` (staging only,
+  never your memory). Turn it on or off on the setup page or with
+  `node setup/agent.mjs summary on|off`. Details in
+  `optional-skills/recall/SKILL.md`.
 - `obsidian-markdown` / `obsidian-bases` / `json-canvas` / `obsidian-cli` —
   useless, and just clutter in your skill list, if you don't use Obsidian.
   Detected automatically (the app is installed, or you gave setup a vault

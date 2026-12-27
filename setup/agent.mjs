@@ -57,6 +57,7 @@ const USAGE = `usage: node setup/agent.mjs <command>
   status | plan | skills | tools          read the checklist (add --json for machine output)
   layers [--lang he|en]                   one line per part, then "N ready, M to set up, K broken"
   setup [--hub <path>] [--extras]         create the memory (inside the folder they already work in, else ~/Jarvis), history, default skills, free tools (--extras: and the free optional ones)
+  summary [on|off]                        the automatic chat summary: show it, or save the person's yes or no
   enable <id>... | disable <id>...        switch skills
   install <id>...                         install programs from the Tools list
   connect <id> [--from-clipboard]         connect a connection (a key comes from a hidden prompt or the clipboard, never an argument)
@@ -207,6 +208,11 @@ function buildPlan(s, hostRows) {
     const also = s.tools.filter((t) => t.state !== 'ready' && bySetup(t)).map((t) => t.name);
     steps.push({ step: 'memory', who: 'agent', what: 'Create the memory in ' + s.cfg.hub + ', turn on default skills' + (also.length ? ', connect ' + also.join(', ') : ''), how: SELF + ' setup' });
   }
+  // Asked once, only where the hook that does it runs (Claude Code). A no is saved and not asked again.
+  if (s.cfg.hub_exists && !HOST && s.cfg.summary && !s.cfg.summary.asked) {
+    steps.push({ step: 'summary', who: 'ask', what: 'Automatic summary: after each chat of 5 or more messages, Shufi saves a short summary on this computer, so nothing is lost when they forget to say "done". Each summary is one short call to Claude on their own plan',
+      how: SELF + ' summary on', then: 'If they say no, run this instead, so it is not asked again: ' + SELF + ' summary off' });
+  }
   const profileSteps = (s.cfg.profile && s.cfg.profile.steps) || [];
   // For Codex/Cursor the MCP servers are not Claude Code connections: one install-host step covers them.
   const tools = s.tools.filter((t) => t.state !== 'ready' && !bySetup(t) && !(HOST && t.kind === 'mcp'));
@@ -304,6 +310,22 @@ const COMMANDS = {
     const { skills } = await api('/api/skills');
     if (json) return console.log(JSON.stringify(skills, null, 2));
     skills.forEach((k) => line(k.enabled, `${k.id}`, k.description + (k.install ? ' (recommended install: ' + k.install.join(' ; ') + ')' : '') + (k.precondition_met === false ? ' (needs ' + (k.requires_tool || 'a tool') + ')' : '')));
+  },
+
+  async summary() {
+    if (rest[0] && !['on', 'off'].includes(rest[0])) throw usage('summary takes on or off');
+    if (rest[0]) {
+      const { hub_exists: made } = await api('/api/state');
+      if (!made) throw new Error('the memory does not exist yet. Run `setup` first');
+      await api('/api/config', { auto_summary: rest[0] === 'on' });
+    }
+    const { summary: s, hub } = await api('/api/state');
+    if (json) console.log(JSON.stringify(s, null, 2));
+    else {
+      line(s.on || null, 'Automatic summary', (s.on ? 'on' : s.asked ? 'off' : 'off, not asked yet') + ', ' + s.notes + ' saved in ' + path.join(hub, 'staging', 'session-notes'));
+      if (s.problem) line(false, 'The last summary failed', s.problem === 'sign-in' ? 'sign in again: claude auth login' : s.problem + '; see ' + path.join(hub, 'staging', 'session-recall.log'));
+    }
+    return !rest[0] || s.on === (rest[0] === 'on');
   },
 
   async enable() { return toggle(true); },

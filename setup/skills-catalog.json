@@ -733,7 +733,7 @@
     },
     {
       "id": "recall",
-      "name": "Session Recall (experimental)",
+      "name": "Session Recall",
       "description": "Finds what you decided in earlier sessions",
       "say": {
         "en": ["What did we decide about ...?","The answer comes from your earlier sessions"],
@@ -747,7 +747,7 @@
       "detect": null,
       "default": false,
       "category": "research",
-      "details": "EXPERIMENTAL and opt-in. After enabling it with a flag file in your hub, each session of 5+ messages makes one `claude -p` call (uses your subscription usage) to write a short note into the hub's staging/ folder only, never the hub itself; a start-of-session index lists recent sessions. Needs a valid `claude` login; session-end capture is not verified when closing a Claude Desktop window."
+      "details": "Searches the notes and transcripts of earlier sessions. It works best with the automatic summary, which setup asks about separately: each chat of 5+ messages makes one `claude -p` call (uses your subscription usage) and writes a short note into the memory folder's staging/ only."
     },
     {
       "id": "media-nano-banana",
