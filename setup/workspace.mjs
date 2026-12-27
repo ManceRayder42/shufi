@@ -170,25 +170,39 @@ export function existingMemories({ home = os.homedir(), hub, env = process.env }
   return out;
 }
 
+// A Graphify map (graphify-out/) in a project they work in. It maps files, it is not a memory of what was decided, so it
+// is named next to the memories: use it for its own questions, keep decisions here. Never built, updated or read by Shufi.
+export function graphifyMaps({ home = os.homedir(), hub } = {}) {
+  const folders = new Set(findProjects({ home, hub }).map((p) => p.path));
+  const work = workspaceOf(hub);
+  if (work) folders.add(work);
+  return [...folders].filter((f) => !/[\u0000-\u001f`]/.test(f) && isFile(path.join(f, 'graphify-out', 'graph.json'))).sort()
+    .map((f) => ({ name: clean(path.basename(f)), where: f, lessons: isFile(path.join(f, 'graphify-out', 'reflections', 'LESSONS.md')), answers: isDir(path.join(f, 'graphify-out', 'memory')) }));
+}
+
 export function linkExistingMemory(hub, { home = os.homedir(), env = process.env } = {}) {
   const found = existingMemories({ home, hub, env });
+  const maps = graphifyMaps({ home, hub });
   const file = path.join(hub, FILE);
   const index = path.join(hub, 'MEMORY.md');
-  if (!found.length || !isFile(index)) return { found, status: 'none' };
+  if ((!found.length && !maps.length) || !isFile(index)) return { found, maps, status: 'none' };
   const block = [BEGIN,
     'Memory that was here before Shufi. It stays where it is and stays in use: read the matching file before',
     'work on that project, update it there, and never copy it here. Facts that matter everywhere go in MEMORY.md.', '',
     ...found.map((m) => `- **${m.name}**${m.where ? ` (${clean(short(m.where, home))})` : ''}: \`${short(m.file, home)}\`${m.notes ? `, ${m.notes} notes` : ''}`),
+    ...(maps.length ? ['', 'Graphify maps of project files. They stay as they are. For how files connect, run `graphify query "<question>"` in that',
+      'folder. For what was decided or preferred, use the memory. A word that finds nothing in the map: search the files.', '',
+      ...maps.map((m) => `- **${m.name}**: \`${short(m.where, home)}/graphify-out\`${m.lessons ? ', lessons in `reflections/LESSONS.md`' : ''}${m.answers ? ', saved answers in `memory/`' : ''}`)] : []),
     END].join('\n');
   let cur = '# Memory that already exists\n\n' + block + '\n';
   if (exists(file)) {
     const old = fs.readFileSync(file, 'utf8');
     const a = old.indexOf(BEGIN); const b = old.indexOf(END);
-    if (a < 0 || b < a) return { found, status: 'skipped' };   // their own file of that name
+    if (a < 0 || b < a) return { found, maps, status: 'skipped' };   // their own file of that name
     cur = old.slice(0, a) + block + old.slice(b + END.length);
   }
-  const names = [...new Set(found.map((m) => m.name))];
-  const line = `- [Memory that already exists](${FILE}) - what Claude already learned in ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}; read it before work on them`;
+  const names = [...new Set([...found, ...maps].map((m) => m.name))];
+  const line = `- [Memory that already exists](${FILE}) - ${found.length ? 'what Claude already learned' : 'the Graphify map of the files'}${found.length && maps.length ? ' and Graphify maps' : ''} in ${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''}; read it before work on them`;
   const mem = fs.readFileSync(index, 'utf8');
   const has = /^- \[[^\]\n]*\]\(existing-memory\.md\).*$/m;
   const head = /^## Project[^\S\n]*$/m.exec(mem);
@@ -198,5 +212,5 @@ export function linkExistingMemory(hub, { home = os.homedir(), env = process.env
   let changed = false;
   if (!exists(file) || fs.readFileSync(file, 'utf8') !== cur) { fs.writeFileSync(file, cur); changed = true; }
   if (next !== mem) { fs.writeFileSync(index, next); changed = true; }
-  return { found, status: changed ? 'linked' : 'unchanged' };
+  return { found, maps, status: changed ? 'linked' : 'unchanged' };
 }

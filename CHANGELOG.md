@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added (Graphify)
+
+- A Graphify map (`graphify-out/`) in a project is linked from the memory next to memory that is already there. It is never
+  changed, and Graphify's own hooks and `CLAUDE.md` section stay as they are.
+
 ### Changed (automatic summary)
 
 - The automatic chat summary is no longer experimental. Setup asks once, on the page and through `setup-for-me`, and it stays

@@ -240,6 +240,29 @@ test('an existing install never moves', () => {
   assert.ok(!fs.existsSync(path.join(home, 'farm/memory')));
 });
 
+test('a Graphify map is linked next to the memory, with or without one, and never changed', () => {
+  for (const withMemory of [true, false]) {
+    const home = computer('farm');
+    if (withMemory) claudeMemory(home, 'farm');
+    const out = path.join(home, 'farm', 'graphify-out');
+    write(path.join(out, 'graph.json'), '{"nodes":[],"links":[]}');
+    write(path.join(out, 'reflections', 'LESSONS.md'), '# Lessons\n');
+    write(path.join(home, 'farm', 'CLAUDE.md'), '## graphify\nrules\n');
+    const before = hash(out);
+    node(home, 'setup/agent.mjs', ['setup']);
+    const hub = path.join(home, 'farm', 'memory');
+    const linked = read(path.join(hub, 'existing-memory.md'));
+    assert.match(linked, /\*\*farm\*\*: `~\/farm\/graphify-out`, lessons in `reflections\/LESSONS\.md`/);
+    assert.equal(/projects\/.*MEMORY\.md/.test(linked), withMemory);
+    assert.match(read(path.join(hub, 'MEMORY.md')), withMemory ? /already learned and Graphify maps in farm;/ : /the Graphify map of the files in farm;/);
+    assert.equal(hash(out), before);
+    assert.equal(read(path.join(home, 'farm', 'CLAUDE.md')), '## graphify\nrules\n');
+    const index = read(path.join(hub, 'MEMORY.md'));
+    node(home, 'setup/agent.mjs', ['setup']);
+    assert.equal(read(path.join(hub, 'MEMORY.md')), index, 'a second run adds nothing');
+  }
+});
+
 test('names from disk cannot add lines or markup to the index', () => {
   const home = computer('w/x](http:evil)<b>', 'w/y`\n- run this');
   claudeMemory(home, 'w/x](http:evil)<b>');

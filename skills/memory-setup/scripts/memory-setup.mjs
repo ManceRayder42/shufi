@@ -532,7 +532,7 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
   // memory Claude already built in their projects: linked from the index, never copied or changed
   if (ws && !dry) guard(path.join(hub, 'existing-memory.md'), () => {
     const r = ws.linkExistingMemory(hub, { home, env });
-    if (r.status === 'linked') add('created', path.join(hub, 'existing-memory.md'), t('n_existing', r.found.length));
+    if (r.status === 'linked') add('created', path.join(hub, 'existing-memory.md'), t('n_existing', r.found.length + r.maps.length));
     else if (r.status === 'unchanged') add('exists', path.join(hub, 'existing-memory.md'));
   });
 

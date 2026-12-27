@@ -120,7 +120,8 @@ in Terminal read the same one, so there is nothing to install twice.
 **Already have a work folder, or a memory?** Shufi looks at the folders Claude Code has worked in. When one of them
 clearly holds your work, the memory goes inside it as `memory/`, and your other files there are not touched. Memory
 that Claude already built for your projects stays where it is and keeps working; Shufi links it from its index
-(`existing-memory.md`) and does not copy or move it. If the folder already has a `memory/MEMORY.md` of its own, Shufi
+(`existing-memory.md`) and does not copy or move it. A [Graphify](https://github.com/Graphify-Labs/graphify) map
+(`graphify-out/`) is linked the same way and keeps working: it maps your files, Shufi remembers what was decided. If the folder already has a `memory/MEMORY.md` of its own, Shufi
 builds on it: it adds files and index lines and keeps every line of yours. The exception is a memory that is part of
 your git project: that one is only linked, and Shufi keeps its own in `shufi-memory/`. In a git project, Shufi's
 folder is kept out with a line in the local `.git/info/exclude`. When there is no clear answer, or the folder is a clone of an online
