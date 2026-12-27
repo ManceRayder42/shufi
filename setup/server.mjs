@@ -24,6 +24,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync, execFile, execFileSync } from 'node:child_process';
+import { detectWorkspace, resolveChosen, prepareWorkspace, insideOtherRepo } from './workspace.mjs';
+import { workspaceOf } from '../skills/start-here/scripts/projects.mjs';
 import { writeGuide } from './guide.mjs';
 import { findClaude } from './claude-bin.mjs';
 
@@ -122,10 +124,15 @@ const PROFILE = loadProfile();
 
 // New installs get a folder named Jarvis in the home folder. A computer that already has the older
 // ~/jarvis-hub (and no Jarvis folder yet) keeps it, so nobody's memory moves.
+let foundWork = null;   // { work, hub }: the folder they already work in, when there is a clear one
 const DEFAULT_HUB = (() => {
   const d = expandHome(PROFILE.hub_default);
   const legacy = expandHome('~/jarvis-hub');
-  return path.basename(d) === 'Jarvis' && fs.existsSync(legacy) && !fs.existsSync(d) ? legacy : d;
+  if (path.basename(d) !== 'Jarvis' || fs.existsSync(d)) return d;
+  if (fs.existsSync(legacy)) return legacy;
+  // Someone who already works in a folder keeps working there: the memory goes inside it (setup/workspace.mjs).
+  try { foundWork = detectWorkspace(); } catch (e) { console.error('work folder: ' + e.message); }
+  return foundWork ? foundWork.hub : d;
 })();
 const DEFAULT_CONFIG = () => ({
   hub: DEFAULT_HUB,
@@ -239,8 +246,27 @@ function loadConfig(hub) {
   }
 }
 
-function writeConfig() {
+// A folder a person named (page field, --hub). Where the memory goes in it is one rule: setup/workspace.mjs.
+function chooseHub(text) {
+  const chosen = expandHome(text.trim());
+  if (path.resolve(chosen) === path.resolve(config.hub)) return;
+  const r = resolveChosen(chosen);
+  config.hub = r.hub;
+  foundWork = r.work ? r : null;
+}
+
+// Before the FIRST write into the memory folder, whichever button caused it (a key, a setting, the whole
+// setup): mark a memory inside a work folder, keep it out of that folder's git, and remember the choice.
+function makeHub() {
+  if (foundWork && foundWork.hub === config.hub && !workspaceOf(config.hub)) {
+    prepareWorkspace({ ...foundWork, hasGit: hasCommand('git') });
+    writeHubPointer(config.hub);
+  }
   fs.mkdirSync(config.hub, { recursive: true });
+}
+
+function writeConfig() {
+  makeHub();
   const file = path.join(config.hub, 'jarvis-config.json');
   fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
 }
@@ -426,7 +452,7 @@ function serveState(res) {
   // hub_exists lets the page tell "memory chosen" apart from "memory created":
   // a fresh machine has a default hub path in config before anything is on disk.
   const hubExists = Boolean(config.hub && fs.existsSync(path.join(config.hub, 'MEMORY.md')));
-  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists, secrets_set: savedSecretNames() });
+  sendJSON(res, 200, { ...config, profile: PROFILE, hub_exists: hubExists, work: workspaceOf(config.hub), secrets_set: savedSecretNames() });
 }
 
 async function handleConfig(req, res) {
@@ -438,9 +464,7 @@ async function handleConfig(req, res) {
     return sendJSON(res, 400, { ok: false, error: 'invalid JSON' });
   }
 
-  if (typeof body.hub === 'string' && body.hub.trim()) {
-    config.hub = expandHome(body.hub.trim());
-  }
+  if (typeof body.hub === 'string' && body.hub.trim()) chooseHub(body.hub);
   if (Object.prototype.hasOwnProperty.call(body, 'obsidian_vault')) {
     const v = body.obsidian_vault;
     config.obsidian_vault = v && String(v).trim() ? expandHome(String(v).trim()) : null;
@@ -902,6 +926,7 @@ async function handleSecret(req, res) {
   }
 
   try {
+    makeHub();
     writeSecretToEnvFile(config.hub, name, value);
   } catch {
     return sendJSON(res, 500, { ok: false, error: 'failed to save secret' });
@@ -984,12 +1009,12 @@ async function handleSecretCheck(req, res) {
 // We never touch the user's global config.
 async function handleGitInit(req, res) {
   try {
-    fs.mkdirSync(config.hub, { recursive: true });
+    makeHub();
   } catch (e) {
     return sendJSON(res, 500, { ok: false, error: 'failed to create hub directory: ' + e.message });
   }
 
-  const alreadyRepo = fs.existsSync(path.join(config.hub, '.git'));
+  const alreadyRepo = fs.existsSync(path.join(config.hub, '.git')) || insideOtherRepo(config.hub);
   if (!alreadyRepo) {
     const init = runCommand('git', ['-C', config.hub, 'init']);
     if (!init.ok) {
@@ -1291,7 +1316,7 @@ async function handleSetupAll(req, res) {
     body = raw ? JSON.parse(raw) : {};
   } catch { /* an empty body is the normal case -- use the defaults */ }
 
-  if (typeof body.hub === 'string' && body.hub.trim()) config.hub = expandHome(body.hub.trim());
+  if (typeof body.hub === 'string' && body.hub.trim()) chooseHub(body.hub);
 
   const steps = [];
   const step = (id, label, fn) => {
@@ -1304,11 +1329,10 @@ async function handleSetupAll(req, res) {
   };
 
   step('folder', 'Making a place for its memory', () => {
-    fs.mkdirSync(config.hub, { recursive: true });
     writeConfig();
     const pointer = writeHubPointer(config.hub);
     const seed = seedHub(config.hub);
-    return { hub: config.hub, pointer, seed };
+    return { hub: config.hub, work: workspaceOf(config.hub), pointer, seed };
   });
 
   // The second brain: knowledge/, raw/ and wiki/ folders, the short block in the user's own
@@ -1332,6 +1356,8 @@ async function handleSetupAll(req, res) {
     // not a failed step.
     if (!hasCommand('git')) return { skipped: true, reason: 'git not installed' };
     const alreadyRepo = fs.existsSync(path.join(config.hub, '.git'));
+    // Never a repository inside theirs: a memory they already keep in their own repository stays in it.
+    if (!alreadyRepo && insideOtherRepo(config.hub)) return { skipped: true, reason: 'already part of your own repository' };
     if (!alreadyRepo) {
       const init = runCommand('git', ['-C', config.hub, 'init']);
       if (!init.ok) return { skipped: true, reason: init.output || 'git init failed' };

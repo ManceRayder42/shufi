@@ -15,6 +15,8 @@ One deterministic script does all the work. Do not recreate its steps by hand.
 
 2. Relay the summary table it prints, in the user's language, without rewriting the paths. Say in
    one line what changed: `created`, `updated` or "nothing to do".
+   The memory is built inside the folder they already work in when there is a clear one, and memory Claude
+   already keeps for their projects is linked, not copied. Never tell them to move their work.
 3. If a row says `error` or `skipped`, quote that row and the fix it names. Never edit the user's
    `CLAUDE.md` yourself: the script only touches its own marked block.
 4. Close with the one habit: just correct me ("no, I said...") and it becomes a rule, say "undo"

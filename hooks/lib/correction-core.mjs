@@ -222,9 +222,11 @@ export function detectCorrection(raw) {
 
 // The injected instruction. Built from constants and the hub path only: no prompt text, no memory
 // text, so nothing a user pasted can ride along into the context.
-export function buildInstruction(hub, home = '') {
+// ownMemory: this project already has a memory Claude keeps for it; a rule about it belongs there, not in a second place.
+export function buildInstruction(hub, home = '', ownMemory = false) {
   const shown = home && (hub === home || hub.startsWith(home + '/')) ? '~' + hub.slice(home.length) : hub;
   return '[shufi] If this corrects you: save ' + shown + '/feedback_<slug>.md ' +
     '(type: feedback, violations: 0; Why; How to apply) + index line. Exists? violations +1. ' +
+    (ownMemory ? 'Only about this project? Save it in the project\'s own auto-memory instead, not in both. ' : '') +
     'Reply: Saved as a rule: <rule> (say \'undo\' to remove).\n';
 }

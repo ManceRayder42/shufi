@@ -209,6 +209,7 @@ Parse its output for the confirmation:
 | `cleaned:hub <files>` | one-time placeholder removal fired this run (see below) — name the files in the confirmation |
 | `committed:hub <hash> <n> files` | landed |
 | `nothing:hub` | clean, nothing owed |
+| `nothing:hub inside your own repository; ...` | the memory lives in a repository the user owns: the notes are saved, committing them is the user's call. Say so in one line; do not commit there yourself |
 | `pushed:hub <branch> -> <remote>` | synced |
 | `nopush:hub <reason>` | deliberately not pushed — report the reason verbatim |
 | `error:hub <msg>` | say so plainly in the confirmation; don't retry, don't force |

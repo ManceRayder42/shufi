@@ -34,6 +34,8 @@ const T = {
   title: { en: 'Memory setup', he: 'הגדרת זיכרון' },
   hubLine: { en: 'Hub: {0} ({1})', he: 'תיקיית הזיכרון: {0} ({1})' },
   src_env: { en: 'from JARVIS_HUB', he: 'מתוך JARVIS_HUB' },
+  src_work: { en: 'inside the folder you already work in', he: 'בתוך התיקייה שכבר עובדים בה' },
+  n_existing: { en: '{0} earlier memories linked, left where they are', he: '{0} זיכרונות קודמים קושרו ונשארו במקומם' },
   src_pointer: { en: 'from ~/.jarvis-hub-path', he: 'מתוך ~/.jarvis-hub-path' },
   src_flag: { en: 'from --hub', he: 'מתוך --hub' },
   src_default: { en: 'default', he: 'ברירת מחדל' },
@@ -462,8 +464,17 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
   const t = (k, ...a) => fmt(T[k][L], ...a);
   const dry = opt.dry;
   const short = (p) => (p === home ? '~' : p.startsWith(home + path.sep) ? '~' + p.slice(home.length) : p);
-  const { hub, source } = pickHub({ flag: opt.hub, env, home });
+  let { hub, source } = pickHub({ flag: opt.hub, env, home });
   const root = findPluginRoot(env);
+  // setup/workspace.mjs: build the memory in the folder they already work in (absent in a copied-out skill)
+  let ws = null;
+  const wsFile = root && path.join(root, 'setup', 'workspace.mjs');
+  if (wsFile && isFile(wsFile)) { try { ws = await import(pathToFileURL(wsFile).href); } catch (e) { /* go on without it */ } }
+  let work = null;
+  if (ws && source === 'default' && !exists(hub)) {
+    const found = ws.detectWorkspace({ home });
+    if (found) { work = found.work; hub = found.hub; source = 'work'; }
+  } else if (ws && source === 'flag') ({ hub, work } = ws.resolveChosen(hub));   // the same rule as the setup page
   const rows = []; // { status, what, note }
   const add = (status, what, note = '') => rows.push({ status, what: short(what), note });
   let errors = 0;
@@ -492,6 +503,9 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
     else seedFile(pointer, hub + '\n', t('n_pointer'));
   }
 
+  if (work && !dry) guard(hub, () => { ws.prepareWorkspace({ work, hub, hasGit: onPath('git', env) && !(process.platform === 'darwin' && !exists('/Library/Developer/CommandLineTools') && !exists('/Applications/Xcode.app')) }); });
+  const inWork = Boolean(work) || exists(path.join(hub, '.shufi-workspace'));
+
   // 1. memory index + seed files (only for a hub that has no MEMORY.md yet)
   const memoryFile = path.join(hub, 'MEMORY.md');
   if (exists(memoryFile)) {
@@ -509,10 +523,18 @@ export async function run({ argv = process.argv.slice(2), env = process.env, hom
   seedFile(path.join(hub, 'knowledge', 'README.md'), FILES.knowledgeReadme[L]);
   seedFile(path.join(hub, 'knowledge', 'index.md'), FILES.knowledgeIndex[L]);
   seedFile(path.join(hub, 'knowledge', 'memory-conventions.md'), FILES.memoryConventions[L]);
-  seedFile(path.join(hub, 'CLAUDE.md'), FILES.hubClaude[L]);
+  // that page tells a chat to work from the memory folder; people with a work folder of their own stay in it
+  if (!inWork) seedFile(path.join(hub, 'CLAUDE.md'), FILES.hubClaude[L]);
   seedFile(path.join(hub, 'raw', 'README.md'), FILES.rawReadme[L]);
   seedFile(path.join(hub, 'wiki', 'README.md'), FILES.wikiReadme[L]);
   seedFile(path.join(hub, 'wiki', 'index.md'), FILES.wikiIndex[L]);
+
+  // memory Claude already built in their projects: linked from the index, never copied or changed
+  if (ws && !dry) guard(path.join(hub, 'existing-memory.md'), () => {
+    const r = ws.linkExistingMemory(hub, { home, env });
+    if (r.status === 'linked') add('created', path.join(hub, 'existing-memory.md'), t('n_existing', r.found.length));
+    else if (r.status === 'unchanged') add('exists', path.join(hub, 'existing-memory.md'));
+  });
 
   // the one page that says where to work and what to use when (setup/guide.mjs; absent in a copied-out skill)
   if (root && isFile(path.join(root, 'setup', 'guide.mjs'))) {

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { workspaceOf } from '../skills/start-here/scripts/projects.mjs';
 
 export const GUIDE_FILE = 'START-HERE.md';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,8 +23,11 @@ const S = {
     title: 'Start here', intro: 'Where to work, and what to use when. Shufi rewrites this block when you add or remove tools.',
     where: 'Where to work', folder: 'Folder or file', when: 'Use it when',
     hub: 'This folder. Open it for anything that is not a specific project: questions, research, planning.',
+    work: 'Your work folder. Keep working here as always; Shufi only added its memory inside.',
+    inside: 'Shufi\'s memory. You never need to open it.',
     project: 'Work on this project. Open this folder first.',
     newProject: 'No project folders yet. Say "new project <name>" and one is made under `projects/`.',
+    newProjectWork: 'Say "new project <name>" and a folder for it is made in your work folder.',
     index: 'The list of your projects, including folders elsewhere on this computer.',
     raw: 'Inbox. Drop anything unsorted here.', wiki: 'Short finished articles. Look here before searching the web.',
     knowledge: 'Reference packs on one subject. Claude reads them before a task on that subject.',
@@ -37,8 +41,11 @@ const S = {
     title: 'מתחילים כאן', intro: 'איפה עובדים, ובמה משתמשים מתי. Shufi מעדכן את החלק הזה כשמוסיפים או מסירים כלים.',
     where: 'איפה עובדים', folder: 'תיקייה או קובץ', when: 'מתי',
     hub: 'התיקייה הזו. פותחים אותה לכל מה שאינו פרויקט מסוים: שאלות, מחקר, תכנון.',
+    work: 'תיקיית העבודה שלכם. ממשיכים לעבוד כאן כרגיל; Shufi רק הוסיף את הזיכרון בפנים.',
+    inside: 'הזיכרון של Shufi. אין צורך לפתוח אותו.',
     project: 'עבודה על הפרויקט הזה. פותחים קודם את התיקייה הזו.',
     newProject: 'אין עדיין תיקיות פרויקט. כתבו "פרויקט חדש <שם>" ותיווצר תיקייה תחת `projects/`.',
+    newProjectWork: 'כתבו "פרויקט חדש <שם>" ותיווצר לו תיקייה בתוך תיקיית העבודה שלכם.',
     index: 'רשימת הפרויקטים, כולל תיקיות במקומות אחרים במחשב.',
     raw: 'תיבת קלט. זורקים לכאן כל דבר לא ממוין.', wiki: 'מאמרים קצרים וגמורים. מסתכלים כאן לפני חיפוש ברשת.',
     knowledge: 'חבילות ידע על נושא אחד. Claude קורא אותן לפני משימה בנושא.',
@@ -97,14 +104,15 @@ export function buildGuide(hub, { lang = 'en', root = ROOT, home = os.homedir(),
   const tools = (readJson(path.join(root, 'setup', 'tools-catalog.json'))?.tools || []).filter((tool) => { try { return has(tool); } catch { return false; } });
   const projects = [...projectRows(hub, t), ...outsideRows(hub, t)];
 
-  const folders = [['`./`', t.hub], ...projects];
+  const work = workspaceOf(hub);
+  const folders = [...(work ? [['`../`', t.work], ['`./`', t.inside]] : [['`./`', t.hub]]), ...projects];
   if (exists(path.join(hub, 'projects', 'index.md'))) folders.push(['`projects/index.md`', t.index]);
   folders.push(['`raw/`', t.raw], ['`wiki/`', t.wiki], ['`knowledge/`', t.knowledge], ['`MEMORY.md`', t.memory]);
 
   return [
     `<!-- shufi-guide:begin lang=${S[lang] ? lang : 'en'} -->`,
     `# ${t.title}`, '', t.intro, '',
-    `## ${t.where}`, '', table([t.folder, t.when], folders), ...(projects.length ? [] : ['', t.newProject]), '',
+    `## ${t.where}`, '', table([t.folder, t.when], folders), ...(projects.length ? [] : ['', work ? t.newProjectWork : t.newProject]), '',
     `## ${t.skills}`, '', table([t.say, t.gets], skills.map((s) => { const [say, gets] = s.say[lang] || s.say.en; return [`\`${say}\``, gets]; })), '',
     `## ${t.tools}`, '', tools.length ? table([t.tool, t.use], tools.map((x) => [x.name, x.why])) : t.noTools, '',
     `## ${t.auto}`, '', ...t.autoRows.map((r) => `- ${r}`), '',

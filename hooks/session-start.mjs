@@ -133,11 +133,14 @@ function emitMemory(hub) {
 function firstRunNudge(hub) {
   try {
     const here = fs.realpathSync(process.cwd());
-    if (here !== fs.realpathSync(hub)) return;
+    const home = fs.realpathSync(hub);
+    // A memory inside a work folder (setup/workspace.mjs): the first chat is in that folder, not in the memory.
+    const work = fs.existsSync(path.join(hub, '.shufi-workspace')) ? path.dirname(home) : null;
+    if (here !== home && !(work && (here === work || here.startsWith(work + path.sep)))) return;
     if (fs.existsSync(path.join(hub, '.start-here-done'))) return;
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     if (!fs.existsSync(path.join(root, 'skills', 'start-here', 'SKILL.md'))) return;
-    emit('[shufi] First chat in the memory folder. Before you answer anything, even a greeting, run the start-here skill (Skill tool, name shufi:start-here). Then tell the user what it found in a few short lines, in their language, and then answer them.');
+    emit('[shufi] First chat ' + (work ? 'since Shufi was added to this work folder' : 'in the memory folder') + '. Before you answer anything, even a greeting, run the start-here skill (Skill tool, name shufi:start-here). Then tell the user what it found in a few short lines, in their language, and then answer them.');
   } catch (e) { /* never break a session start */ }
 }
 
